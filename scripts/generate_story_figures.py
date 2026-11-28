@@ -157,7 +157,7 @@ def make_fig_act1() -> Path:
     pairs.to_csv(out_csv, index=False)
     df.to_csv(RES / "paper_tables" / "act1_engine_configs.csv", index=False)
 
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(7.1, 2.75), gridspec_kw={"width_ratios": [1.0, 0.72, 1.18], "wspace": 0.95})
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(7.6, 2.78), gridspec_kw={"width_ratios": [1.0, 0.72, 1.15], "wspace": 1.06})
     # (A) mean recall vs attainment
     sub = df[df["family"].isin(["IVF", "Graph"]) & df["rec"].between(0.85, 1.0)]
     hidden = sub[(sub["rec"] >= 0.95) & (sub["att"] < FLOOR)]
