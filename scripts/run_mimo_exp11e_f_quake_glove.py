@@ -18,9 +18,9 @@ from typing import Any, Dict, List
 
 import numpy as np
 
-WORK_DIR = Path(os.environ.get("DYNVECAUDIT_ROOT", str(Path(__file__).resolve().parents[1])))
-EXT_SRC = Path(os.environ.get("DYNVECAUDIT_ENGINES_DIR", str(Path(__file__).resolve().parents[1] / "engines")))
-DATA_BASE = Path(os.environ.get("DYNVECAUDIT_DATA_ROOT", "./data"))
+WORK_DIR = Path(".")
+EXT_SRC = Path("./external")
+DATA_BASE = Path("data")
 BASE_PROBE_MS = 5.973
 
 
@@ -187,7 +187,7 @@ def main() -> int:
         "LD_LIBRARY_PATH": f"{quake_lib}:{old_ld}" if old_ld else quake_lib,
         "PYTHONPATH": f"{pydeps}:{EXT_SRC / 'tools'}:{EXT_SRC / 'build' / 'quake_pkg'}",
     })
-    py_exe = os.environ.get("DYNVECAUDIT_PYTHON", sys.executable)
+    py_exe = "python3"
     rows = []
     for i, job in enumerate(jobs, 1):
         wait_quiet_host(max_load=args.max_load)

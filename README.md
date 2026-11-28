@@ -2,13 +2,13 @@
 
 Official reproducibility artifact for the **PVLDB Volume 20 (VLDB 2027)** Experiment, Analysis & Benchmark (EA&B) submission:
 
-> **When Dynamic Vector Index Benchmarks Mislead: Recall Floors, Placement, and Budget Pacing in Maintenance Evaluation [Experiment, Analysis \& Benchmark]**
+> **When Dynamic Vector Index Benchmarks Mislead: Measurement Hygiene, Predictability Limits, and Cross-Engine Maintenance Auditing [Experiment, Analysis \& Benchmark]**
 
 ---
 
 ## Overview
 
-**DynVecAudit** is an open-source measurement-hygiene suite, 8-backend dynamic lifecycle harness (`7` codebases), and deterministic counterfactual replay simulator for dynamic approximate nearest neighbor (ANN) vector indexes under shifting workloads, mixed CRUD/runbook churn, and real-timestamp streams (`5,462` bare-metal runs + `2,400` counterfactual replay traces across `100K–10M` vectors and `128–960` dimensions).
+**DynVecAudit** is an open-source measurement-hygiene suite, 8-backend dynamic lifecycle harness (`7` codebases), and deterministic counterfactual replay simulator for dynamic approximate nearest neighbor (ANN) vector indexes under shifting workloads, mixed CRUD/runbook churn, and real-timestamp streams (`5,772` bare-metal runs + `2,400` counterfactual replay traces + `480` multi-check factorial replays + `240` phase-boundary traces across `100K–10M` vectors and `128–960` dimensions).
 
 ### Five Audit Checks (`hygiene/audit_hygiene.py`)
 
@@ -26,7 +26,7 @@ Official reproducibility artifact for the **PVLDB Volume 20 (VLDB 2027)** Experi
 - `engines/` — Unified multi-engine lifecycle harness (`window_harness.py`, `qbam_io.py`, `diskann_driver.cpp`, `backends/{faiss_ivf,hnswlib_mut,annoy_rebuild,usearch_mut}.py`, plus `quake` and `diskann`).
 - `replay/` — Deterministic C++17 counterfactual replay simulator (`qbam_replay` + 8 core unit tests, CMake + `build.sh`).
 - `rust/` — Zero-FFI Rust harness (`dynvec-bench`, `dynvec-audit`) covering `usearch_rust` and `hnsw_rs`.
-- `scripts/` — Orchestration, pacing & orthogonal decomposition (`run_exp11a_pacing_generality.py`, `run_exp11d_adaptive_pacing.py`, `run_r3_exp1_orthogonal_decomp.py`, `run_r3_exp2_real_streams_cost_phase.py`), live 16-shard engine bridges (`run_llm01_exp11b_paced_bridge.py`, `run_mimo_supplement_real_engines.py`), bare-metal 768-d & floor calibration (`run_llm01_exp11_b1_parallel.py`, `run_mimo_exp11e_f_quake_glove.py`, `analyze_floor_sensitivity.py`), Ranking-Flip Matrix (`compute_flip_matrix.py`), hygiene recleaning (`reclean_and_summarize.py`), and paper table/figure builders (`build_paper_tables.py`, `build_story_tables.py`, `generate_paper_figures.py`, `generate_story_figures.py`, `build_fig1_framework.py`).
+- `scripts/` — Orchestration, pacing & orthogonal decomposition (`run_exp11a_pacing_generality.py`, `run_exp11d_adaptive_pacing.py`, `run_exp12c_gate_interactions.py`, `run_r3_exp1_orthogonal_decomp.py`, `run_r3_exp2_real_streams_cost_phase.py`), live 16-shard & native-maintenance engine bridges (`run_llm01_exp11b_paced_bridge.py`, `run_mimo_r3_exp6a_native_maint_pacing.py`, `run_mimo_supplement_real_engines.py`), bare-metal 768-d, high-dim & $Q/u$ calibration (`run_llm01_exp11_b1_parallel.py`, `run_mimo_r3_exp11c_clean.py`, `run_mimo_exp11e_f_quake_glove.py`, `run_mimo_r3_exp4_qu_regime_map.py`, `analyze_floor_sensitivity.py`), Ranking-Flip Matrix (`compute_flip_matrix.py`), hygiene recleaning (`reclean_and_summarize.py`), and paper table/figure builders (`build_paper_tables.py`, `build_story_tables.py`, `generate_paper_figures.py`, `generate_story_figures.py`, `build_fig1_framework.py`).
 - `requirements.txt` — Python dependencies for engines, predictors, MILP optimization, and plotting.
 - `reproduce.sh` — End-to-end self-test, C++ simulator build, syntax verification, and paper artifact reproduction entrypoint.
 
@@ -99,9 +99,10 @@ Dynamic ANN timings and tail latencies ($p_{95}, p_{99}$) are sensitive to hyper
 ### Paper Tables, Figures, and Decomposition Analyses
 
 ```bash
-# Exact 2x2 orthogonal decomposition (Where / When / Foresight) & real-stream/phase-boundary replay
+# Exact 2x2 orthogonal decomposition (Where / When / Foresight), multi-check factorial (Exp 12-C), & real-stream/phase-boundary replay
 python3 scripts/run_r3_exp1_orthogonal_decomp.py
 python3 scripts/run_r3_exp2_real_streams_cost_phase.py
+python3 scripts/run_exp12c_gate_interactions.py
 python3 scripts/analyze_floor_sensitivity.py
 
 # Regenerate unified flip matrix, protocol re-audits, LaTeX tables/macros, and paper figures
@@ -126,9 +127,12 @@ OMP_NUM_THREADS=1 python3 scripts/run_llm01_real_engine_traps.py --suite ALL
 # Live 16-shard paced scheduling bridge (FAISS-IVF, USearch, hnswlib)
 OMP_NUM_THREADS=1 python3 scripts/run_llm01_exp11b_paced_bridge.py
 
-# Bare-metal 768-d Wikipedia (140K-1M) and floor-calibrated Quake / GloVe-100 runs
+# Bare-metal 768-d Wikipedia (140K-1M), high-dim GIST-960/GloVe-100, Q/u crossover, and native maintenance (R3-Exp 6A)
 OMP_NUM_THREADS=1 python3 scripts/run_llm01_exp11_b1_parallel.py
+OMP_NUM_THREADS=1 python3 scripts/run_mimo_r3_exp11c_clean.py
 OMP_NUM_THREADS=1 python3 scripts/run_mimo_exp11e_f_quake_glove.py --mode exp11e_quake
+OMP_NUM_THREADS=1 python3 scripts/run_mimo_r3_exp4_qu_regime_map.py
+OMP_NUM_THREADS=1 python3 scripts/run_mimo_r3_exp6a_native_maint_pacing.py
 ```
 
 ### Counterfactual Replay & Pacing Generality (2,400 Traces)

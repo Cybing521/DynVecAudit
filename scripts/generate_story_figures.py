@@ -267,7 +267,11 @@ def make_fig_act3() -> Path:
 
     if has_c:
         ax3 = axes[2]
-        b = pd.read_csv(b_path)
+        frames = [pd.read_csv(b_path)]
+        hp = RES / "exp11" / "exp11b_hnsw_paced_bridge.csv"
+        if hp.exists():
+            frames.append(pd.read_csv(hp))
+        b = pd.concat(frames, ignore_index=True)
         b["grp"] = np.where(b["trace"].str.startswith("abrupt") & (b["tsw"] >= 20), "Shift after\nexhaustion", np.where(b["trace"].str.startswith("abrupt"), "Shift\nbefore", "No\nshift"))
         noop = b[b["policy"] == "noop"].set_index(["engine", "trace", "tsw"])["total_cpu_s"]
         b = b.join(noop.rename("noop_cpu"), on=["engine", "trace", "tsw"])
