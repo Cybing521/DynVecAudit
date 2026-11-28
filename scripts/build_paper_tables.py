@@ -150,15 +150,15 @@ def build_tab_exp5() -> Dict[str, object]:
         "\\begin{table*}[t]",
         "\\centering",
         "\\small",
-        "\\renewcommand{\\arraystretch}{0.92}",
-        "\\caption{Cross-engine lifecycle benchmark on SIFT-128 drifting inserts (110 runs) and mixed deletion churn (CRUD-30\\%, CRUD-50\\%, and Deletion Runbook [Clustered/Sliding], 50 runs; Core-8 pinned). Attainment measures the percentage of windows achieving Recall@10 $\\ge 0.965$. Below-floor configs ($<95\\%$ attainment, marked $^\\dagger$) are excluded from cost, latency, and RSS ranking; default CRUD-30\\%/50\\% knobs fall below floor (see Table~\\ref{tab:real_engines_1m_arxiv}a for floor-calibrated CRUD).}",
+        "\\renewcommand{\\arraystretch}{0.86}",
+        "\\caption{Cross-engine lifecycle benchmark on SIFT-128 drifting inserts ($100\\text{K}\\to 500\\text{K}$, $Q/u{=}0.25$, 110 runs) and mixed deletion churn (CRUD-30\\%, CRUD-50\\%, and Deletion Runbook [Clustered/Sliding], 100K init, $Q/u{=}0.25$, 50 runs; Core-8 pinned). Attainment measures the percentage of windows achieving Recall@10 $\\ge 0.965$. Below-floor configs ($<95\\%$ attainment, marked $^\\dagger$) are excluded from ranking; default CRUD-30\\%/50\\% knobs fall below floor (see Table~\\ref{tab:real_engines_1m_arxiv}a for floor-calibrated CRUD).}",
         "\\label{tab:exp5_unified}",
         "\\resizebox{\\textwidth}{!}{%",
         "\\begin{tabular}{lrrrrrrrr}",
         "\\toprule",
         "Workload / Engine (Config) & Query (s) $\\downarrow$ & Maint. (s) $\\downarrow$ & Total (s) $\\downarrow$ & Mean Rec. $\\uparrow$ & Min Rec. $\\uparrow$ & Attain. (\\%) $\\uparrow$ & $p_{99}$ ($\\mu$s) $\\downarrow$ & RSS (MB) $\\downarrow$ \\\\",
         "\\midrule",
-        "\\multicolumn{9}{l}{\\textit{(a) SIFT-128 Drifting Inserts (10 traces/config, 110 Core-8 runs)}} \\\\",
+        "\\multicolumn{9}{l}{\\textit{(a) SIFT-128 Drifting Inserts ($100\\text{K}\\to 500\\text{K}$, $Q/u{=}0.25$, 10 traces/config, 110 Core-8 runs)}} \\\\",
     ]
     for i, r in g.iterrows():
         ok = elig_a[i]
@@ -181,18 +181,17 @@ def build_tab_exp5() -> Dict[str, object]:
     )
     wl_disp = {"crud30v2": "CRUD-30\\%", "crud50v2": "CRUD-50\\%", "runbook": "Del. Runbook"}
     lines.append("\\midrule")
-    lines.append("\\multicolumn{9}{l}{\\textit{(b) Mixed Deletion Churn (CRUD-30\\%, CRUD-50\\%, and Deletion Runbook [Clustered/Sliding], 50 Core-8 runs)}} \\\\")
+    lines.append("\\multicolumn{9}{l}{\\textit{(b) Mixed Deletion Churn (CRUD-30\\%, CRUD-50\\%, and Deletion Runbook [Clustered/Sliding], 100K init, $Q/u{=}0.25$, 50 Core-8 runs)}} \\\\")
     for wl in ["crud30v2", "crud50v2", "runbook"]:
         sub = gc_full[gc_full["workload"] == wl].sort_values(["status", "total_cpu_s"]).reset_index(drop=True)
         ok_mask = sub["status"] == "ok"
-        elig_rec = [bool(r["status"] == "ok") for _, r in sub.iterrows()]
         elig_cost = [bool(r["status"] == "ok" and r["attainment_pct"] >= 95.0) for _, r in sub.iterrows()]
         qf = _rank_format([r["query_cpu_s"] if r["status"] == "ok" else np.nan for _, r in sub.iterrows()], False, ".1f", eligible=elig_cost)
         mf = _rank_format([r["maint_cpu_s"] if r["status"] == "ok" else np.nan for _, r in sub.iterrows()], False, ".1f", eligible=elig_cost)
         tf = _rank_format([r["total_cpu_s"] if r["status"] == "ok" else np.nan for _, r in sub.iterrows()], False, ".1f", eligible=elig_cost)
-        rf = _rank_format([r["mean_recall"] if r["status"] == "ok" else np.nan for _, r in sub.iterrows()], True, ".4f", eligible=elig_rec)
-        mrf = _rank_format([r["min_recall"] if r["status"] == "ok" else np.nan for _, r in sub.iterrows()], True, ".4f", eligible=elig_rec)
-        af = _rank_format([r["attainment_pct"] if r["status"] == "ok" else np.nan for _, r in sub.iterrows()], True, ".1f", eligible=elig_rec)
+        rf = _rank_format([r["mean_recall"] if r["status"] == "ok" else np.nan for _, r in sub.iterrows()], True, ".4f", eligible=elig_cost)
+        mrf = _rank_format([r["min_recall"] if r["status"] == "ok" else np.nan for _, r in sub.iterrows()], True, ".4f", eligible=elig_cost)
+        af = _rank_format([r["attainment_pct"] if r["status"] == "ok" else np.nan for _, r in sub.iterrows()], True, ".1f", eligible=elig_cost)
         pf = _rank_format([r["p99_us"] if r["status"] == "ok" else np.nan for _, r in sub.iterrows()], False, ".1f", eligible=elig_cost)
         for i, r in sub.iterrows():
             ok_c = elig_cost[i]
@@ -313,7 +312,7 @@ def build_tab_trap4_combined() -> Dict[str, object]:
         "\\centering",
         "\\small",
         "\\renewcommand{\\arraystretch}{0.92}",
-        "\\caption{Trap 4 symmetric contention: (a) Dual Xeon 8352V placement regimes ($n=186$, ratios vs.\\ Isolated NUMA-0 No-Op; under Same-Socket 8w, \\texttt{Past-QMass} inverts above \\texttt{No-Op} and \\texttt{c=2} in wall time and $p_{99}$ but not in CPU); (b) Exp 10-B4 ($n=45$): for each $t_{\\text{sw}}$, all five policies run on the same core-0 regime, either idle (Clean), with a GEMV loop on its HT sibling (HT-sib.), or oversubscribed on both siblings (Oversub.). CPU inflates $1.52\\times$--$1.78\\times$ and the \\texttt{Past-QMass}/\\texttt{GBRT-Causal} order flips in 4 of 6 contended columns, while wall/CPU stays $\\le 1.002$; a co-scheduled $17.6$\\,ms GEMV probe slows $1.46\\times$--$1.91\\times$ (clean $\\le 1.05\\times$). Bold/underline rank non-oracle policies per column.}",
+        "\\caption{Symmetric placement and contention: (a) Dual Xeon 8352V placement regimes ($n=186$, ratios vs.\\ Isolated NUMA-0 No-Op; under Same-Socket 8w, \\texttt{Past-QMass} inverts above \\texttt{No-Op} and \\texttt{c=2} in wall time and $p_{99}$ but not in CPU); (b) Same-regime contention ($n=45$: $n{=}1$ run per $t_{\\text{sw}}\\times$policy$\\times$regime across 3 traces): all five policies run on the same core-0 regime, either idle (Clean), with a GEMV loop on its HT sibling (HT-sib.), or oversubscribed on both siblings (Oversub.). CPU inflates $1.52\\times$--$1.78\\times$ and the \\texttt{Past-QMass}/\\texttt{GBRT-Causal} point-estimate order swaps in 4 of 6 contended columns (paired \\texttt{GBRT}--\\texttt{PQ} spans $[-4.7,-2.8]$\\,s clean vs.\\ $[-0.4,+1.0]$\\,s HT-sib.\\ and $[-1.4,+15.9]$\\,s oversub.), while wall/CPU stays $\\le 1.002$; a co-scheduled $17.6$\\,ms GEMV probe slows $1.46\\times$--$1.91\\times$ (clean $\\le 1.05\\times$, 0/211 OOS FPR). Bold/underline rank non-oracle policies per column.}",
         "\\label{tab:trap4_contention}",
         "\\begin{minipage}[t]{0.49\\textwidth}",
         "\\centering",
@@ -340,7 +339,7 @@ def build_tab_trap4_combined() -> Dict[str, object]:
         "\\resizebox{\\linewidth}{!}{%",
         "\\begin{tabular}{llrrrrr}",
         "\\toprule",
-        "\\multicolumn{7}{c}{\\textbf{(b) Same-Regime Contention, All Policies (Exp 10-B4, $n=45$)}} \\\\",
+        "\\multicolumn{7}{c}{\\textbf{(b) Same-Regime Contention, All Policies ($n=45$, $n{=}1$/cell)}} \\\\",
         "\\midrule",
         "$t_{\\text{sw}}$ & Policy & Clean (s) $\\downarrow$ & HT-sib.\\ (s) $\\downarrow$ & Oversub.\\ (s) $\\downarrow$ & Max w/C & Probe \\\\",
         "\\midrule",
@@ -974,21 +973,22 @@ def build_tab_real_engines_1m_arxiv() -> Dict[str, object]:
     }
 
     lines = [
-        "% Auto-generated from results/exp6_real_engine_traps/, exp9_rust_and_scale/ (Xeon Core-0), exp8_colab_large_scale/ (A100 GPU-GT), & colab_1m_audit/",
+        "% Auto-generated from results/exp6_real_engine_traps/, exp9_rust_and_scale/ (Xeon Core-0), & exp11/exp11b1* (NUMA-1)",
         "\\begin{table*}[t]",
         "\\centering",
-        "\\small",
-        "\\renewcommand{\\arraystretch}{0.86}",
-        "\\caption{Floor-calibrated engine comparisons. (a) Dual Xeon 8352V, Check-P clean ($\\text{w/C}\\le 1.105$): 100K SIFT drift and CRUD (Core-0; 100K CRUD \\texttt{FAISS-IVF (np24)} on isolated core 40, w/C $\\le 1.018$), BigANN 1M (Core-0), and BigANN 5M/10M (NUMA-0, 8 threads). (b) Wikipedia 768-d embeddings on isolated Xeon NUMA-1 physical cores (52/56/58/60, idle HT siblings), mean of 3 seeds (w/C $\\le 1.0005$). Configurations that miss the floor in any run ($^\\dagger$) are excluded from cost and latency ranking; Maint.\\ is the maintenance share of CPU.}",
+        "\\footnotesize",
+        "\\setlength{\\tabcolsep}{2.3pt}",
+        "\\renewcommand{\\arraystretch}{0.88}",
+        "\\caption{Floor-calibrated engine comparisons on Dual Xeon 8352V (Check-P clean, full grid in artifact). (a) SIFT/BigANN 100K--10M: 100K--1M single-threaded on Core-0 ($\\text{w/C}\\le 1.105$; 100K CRUD IVF on core 40, $\\text{w/C}\\le 1.018$) and 5M--10M on NUMA-0 (8 threads, ranked by process CPU); latency in $\\mu$s. (b) Wikipedia 768-d on isolated NUMA-1 cores (52/56/58/60, idle HT, mean of 3 seeds, $\\text{w/C}\\le 1.0005$); Maint.\\ is maintenance CPU share and latency is ms. $Q/u$ gives queries per mutation; below-floor runs ($^\\dagger$) are excluded from ranking.}",
         "\\label{tab:real_engines_1m_arxiv}",
-        "\\begin{minipage}[t]{0.49\\textwidth}",
+        "\\begin{minipage}[t]{0.495\\textwidth}",
         "\\centering",
         "\\resizebox{\\linewidth}{!}{%",
-        "\\begin{tabular}{llrrrrr}",
+        "\\begin{tabular}{lrlrrrrr}",
         "\\toprule",
-        "\\multicolumn{7}{c}{\\textbf{(a) Xeon 8352V: Core-0 Floor, Rust \\& 1M--10M BigANN}} \\\\",
+        "\\multicolumn{8}{c}{\\textbf{(a) Xeon 8352V: Core-0 Floor, Rust \\& 1M--10M BigANN ($p_{99}$ in $\\mu$s)}} \\\\",
         "\\midrule",
-        "Workload & Engine (Cfg) & CPU (s) $\\downarrow$ & Rec. $\\uparrow$ & Att.@.965 $\\uparrow$ & $p_{99}$ ($\\mu$s) $\\downarrow$ & RSS $\\downarrow$ \\\\",
+        "Workload & $Q/u$ & Engine (Cfg) & CPU $\\downarrow$ & Rec. $\\uparrow$ & Att. $\\uparrow$ & $p_{99}$ $\\downarrow$ & RSS $\\downarrow$ \\\\",
         "\\midrule",
     ]
     a4_elig = [bool(r["attainment_0965_pct"] >= 95.0) for _, r in a4_sub.iterrows()]
@@ -998,19 +998,20 @@ def build_tab_real_engines_1m_arxiv() -> Dict[str, object]:
     p_f = _rank_format(a4_sub["mean_p99_us"].tolist(), False, ".1f", eligible=a4_elig)
     rss_f = _rank_format(a4_sub["peak_rss_mb"].tolist(), False, ".0f", eligible=a4_elig)
     for i, r in a4_sub.iterrows():
-        wl_c = "100K Drift" if i == 0 else ""
+        wl_c = "100K$\\to$500K" if i == 0 else ("Drift" if i == 1 else "")
+        qu_c = "0.25" if i == 0 else ""
         tag = r["param_tag"].replace("_", "\\_")
         eng = f"{sys_disp[r['system']]} ({tag})"
         ok = a4_elig[i]
         prefix = "\\ccrow " if ok and r["system"] in ("faiss_ivf", "diskann", "usearch_rust") else ""
         dag = "" if ok else "$^\\dagger$"
-        lines.append(f"{prefix}{wl_c} & {eng} & {c_f[i]} & {r_f[i]} & {a_f[i]}\\%{dag} & {p_f[i]} & {rss_f[i]} \\\\")
+        lines.append(f"{prefix}{wl_c} & {qu_c} & {eng} & {c_f[i]} & {r_f[i]} & {a_f[i]}\\%{dag} & {p_f[i]} & {rss_f[i]} \\\\")
 
     a3_picks = {
-        "crud30v2": [("faiss_ivf", "np16"), ("faiss_ivf", "np24"), ("diskann", "L64_cons1"), ("usearch_rust", "ef96")],
-        "crud50v2": [("faiss_ivf", "np16"), ("faiss_ivf", "np24"), ("diskann", "L64_cons1"), ("usearch_rust", "ef96")],
+        "crud30v2": [("faiss_ivf", "np24"), ("diskann", "L64_cons1"), ("usearch_rust", "ef96")],
+        "crud50v2": [("faiss_ivf", "np24"), ("diskann", "L64_cons1")],
     }
-    a3_wl_disp = {"crud30v2": "100K CRUD30", "crud50v2": "100K CRUD50"}
+    a3_wl_disp = {"crud30v2": ("100K CRUD30", "0.25"), "crud50v2": ("100K CRUD50", "0.25")}
     for wl in ["crud30v2", "crud50v2"]:
         lines.append("\\midrule")
         sub = a3_all[(a3_all["workload"] == wl) & a3_all.apply(lambda r: (r["system"], r["param_tag"]) in a3_picks[wl], axis=1)].copy()
@@ -1025,22 +1026,20 @@ def build_tab_real_engines_1m_arxiv() -> Dict[str, object]:
         pf = _rank_format(sub["mean_p99_us"].tolist(), False, ".1f", eligible=elig_a3_cost)
         rssf_a3 = _rank_format(sub["peak_rss_mb"].tolist(), False, ".0f", eligible=elig_a3_cost)
         for i, r in sub.iterrows():
-            wl_c = a3_wl_disp[wl] if i == 0 else ""
-            tag = r["param_tag"].replace("_", "\\_")
+            wl_c = a3_wl_disp[wl][0] if i == 0 else ""
+            qu_c = a3_wl_disp[wl][1] if i == 0 else ""
+            tag = r["param_tag"].replace("_cons1", "_c1").replace("_", "\\_")
             eng = f"{sys_disp[r['system']]} ({tag})"
-            if r["status"] != "ok":
-                lines.append(f"{wl_c} & {eng} & \\multicolumn{{2}}{{c}}{{\\texttt{{unsupp.\\_erase}}}} & 0.0\\%$^\\dagger$ & -- & {r['peak_rss_mb']:.0f} \\\\")
-            else:
-                ok = elig_a3[i]
-                dag = "" if ok else "$^\\dagger$"
-                prefix = "\\ccrow " if r["attainment_0965_pct"] >= 99.9 and r["system"] in ("diskann", "faiss_ivf", "usearch_rust") else ""
-                lines.append(f"{prefix}{wl_c} & {eng} & {cf[i]} & {rf[i]} & {af[i]}\\%{dag} & {pf[i]} & {rssf_a3[i]} \\\\")
+            ok = elig_a3[i]
+            dag = "" if ok else "$^\\dagger$"
+            prefix = "\\ccrow " if r["attainment_0965_pct"] >= 99.9 and r["system"] in ("faiss_ivf",) else ""
+            lines.append(f"{prefix}{wl_c} & {qu_c} & {eng} & {cf[i]} & {rf[i]} & {af[i]}\\%{dag} & {pf[i]} & {rssf_a3[i]} \\\\")
 
     s1_picks = {
         "bigann_1m_drift": [("faiss_ivf", "np32"), ("hnswlib", "ef128"), ("diskann", "L64"), ("usearch_rust", "ef128")],
         "bigann_1m_crud20": [("faiss_ivf", "np64"), ("usearch_rust", "ef128"), ("hnswlib", "ef128"), ("diskann", "L64_cons1")],
     }
-    s1_disp = {"bigann_1m_drift": "1M Drift", "bigann_1m_crud20": "1M CRUD20"}
+    s1_disp = {"bigann_1m_drift": ("0.9$\\to$1M Drift", "0.05"), "bigann_1m_crud20": ("1M CRUD20", "0.025")}
     for wl in ["bigann_1m_drift", "bigann_1m_crud20"]:
         lines.append("\\midrule")
         sub = s1_raw[(s1_raw["trace"] == wl) & s1_raw.apply(lambda r: (r["engine"], r["config"]) in s1_picks[wl], axis=1)].copy()
@@ -1053,25 +1052,25 @@ def build_tab_real_engines_1m_arxiv() -> Dict[str, object]:
         pf = _rank_format(sub["p99_us"].tolist(), False, ".1f", eligible=elig_s1)
         rssf = _rank_format(sub["peak_rss_mb"].tolist(), False, ".0f", eligible=elig_s1)
         for i, r in sub.iterrows():
-            wl_c = s1_disp[wl] if i == 0 else ""
-            tag = r["config"].replace("_", "\\_")
+            wl_c = s1_disp[wl][0] if i == 0 else ""
+            qu_c = s1_disp[wl][1] if i == 0 else ""
+            tag = r["config"].replace("_cons1", "_c1").replace("_", "\\_")
             eng = f"{sys_disp[r['engine']]} ({tag})"
             ok = elig_s1[i]
             dag = "" if ok else "$^\\dagger$"
-            prefix = "\\ccrow " if ok and r["engine"] in ("faiss_ivf", "usearch_rust") else ""
-            lines.append(f"{prefix}{wl_c} & {eng} & {cf[i]} & {rf[i]} & {af[i]}\\%{dag} & {pf[i]} & {rssf[i]} \\\\")
+            prefix = "\\ccrow " if ok and r["engine"] in ("faiss_ivf",) else ""
+            lines.append(f"{prefix}{wl_c} & {qu_c} & {eng} & {cf[i]} & {rf[i]} & {af[i]}\\%{dag} & {pf[i]} & {rssf[i]} \\\\")
 
     s2_raw = pd.read_csv(RES / "exp9_rust_and_scale" / "s2_scale_1m_to_10m.csv")
     s2_raw.to_csv(OUT_CSV / "tab_s2_scale_1m_to_10m.csv", index=False)
-    # ef calibration (ef96 -> ef192) for the graph engines at 5M/10M
     s2_cal = pd.read_csv(RES / "exp9_rust_and_scale" / "s2_5m_10m_ef_calibration.csv")
     s2_raw = pd.concat([s2_raw, s2_cal[s2_cal["config"] == "ef192"]], ignore_index=True)
     s2_picks = {
         "bigann_5m_drift": [("faiss_ivf", "np64"), ("hnswlib", "ef96"), ("hnswlib", "ef192"), ("usearch_rust", "ef192")],
         "bigann_10m_drift": [("faiss_ivf", "np64"), ("hnswlib", "ef96"), ("hnswlib", "ef192"), ("usearch_rust", "ef192")],
-        "bigann_10m_crud20": [("faiss_ivf", "np64"), ("usearch_rust", "ef96"), ("usearch_rust", "ef192")],
+        "bigann_10m_crud20": [("faiss_ivf", "np64"), ("usearch_rust", "ef192")],
     }
-    s2_disp = {"bigann_5m_drift": "5M Drift (8t)", "bigann_10m_drift": "10M Drift (8t)", "bigann_10m_crud20": "10M CRUD20"}
+    s2_disp = {"bigann_5m_drift": ("4.5$\\to$5M (8t)", "0.01"), "bigann_10m_drift": ("9$\\to$10M (8t)", "0.005"), "bigann_10m_crud20": ("10M CRUD20", "0.0025")}
     for wl in ["bigann_5m_drift", "bigann_10m_drift", "bigann_10m_crud20"]:
         sub = s2_raw[(s2_raw["trace"] == wl) & s2_raw.apply(lambda r: (r["engine"], r["config"]) in s2_picks[wl], axis=1)].drop_duplicates(subset=["engine", "config"], keep="first").copy()
         if sub.empty:
@@ -1087,26 +1086,27 @@ def build_tab_real_engines_1m_arxiv() -> Dict[str, object]:
         pf = _rank_format(sub["p99_us"].tolist(), False, ".0f", eligible=elig_s2_cost)
         rssf = _rank_format(sub["peak_rss_mb"].tolist(), False, ".0f", eligible=elig_s2_cost)
         for i, r in sub.iterrows():
-            wl_c = s2_disp[wl] if i == 0 else ""
+            wl_c = s2_disp[wl][0] if i == 0 else ""
+            qu_c = s2_disp[wl][1] if i == 0 else ""
             tag = r["config"].replace("_", "\\_")
             eng = f"{sys_disp[r['engine']]} ({tag})"
             ok = elig_s2[i]
             dag = "" if ok else "$^\\dagger$"
             prefix = "\\ccrow " if ok and r["engine"] == "faiss_ivf" else ""
-            lines.append(f"{prefix}{wl_c} & {eng} & {cf[i]} & {rf[i]} & {af[i]}\\%{dag} & {pf[i]} & {rssf[i]} \\\\")
+            lines.append(f"{prefix}{wl_c} & {qu_c} & {eng} & {cf[i]} & {rf[i]} & {af[i]}\\%{dag} & {pf[i]} & {rssf[i]} \\\\")
 
     lines.extend([
         "\\bottomrule",
         "\\end{tabular}}",
         "\\end{minipage}\\hfill",
-        "\\begin{minipage}[t]{0.49\\textwidth}",
+        "\\begin{minipage}[t]{0.495\\textwidth}",
         "\\centering",
         "\\resizebox{\\linewidth}{!}{%",
-        "\\begin{tabular}{llrrrrrr}",
+        "\\begin{tabular}{lrlrrrrr}",
         "\\toprule",
-        "\\multicolumn{8}{c}{\\textbf{(b) Wikipedia 768-d, Xeon bare metal (Exp 11-B1, $n=3$ seeds)}} \\\\",
+        "\\multicolumn{8}{c}{\\textbf{(b) Wikipedia 768-d, Xeon NUMA-1 ($n=3$ seeds, $p_{99}$ in ms)}} \\\\",
         "\\midrule",
-        "Workload & Engine (Cfg) & CPU (s) $\\downarrow$ & $\\pm$sd & Rec. $\\uparrow$ & Att.@.965 $\\uparrow$ & Maint. & $p_{99}$ (ms) $\\downarrow$ \\\\",
+        "Workload & $Q/u$ & Engine (Cfg) & CPU $\\downarrow$ & $\\pm$sd & Rec. $\\uparrow$ & Att. $\\uparrow$ & Maint./$p_{99}$ \\\\",
         "\\midrule",
     ])
     b1_parts = [pd.read_csv(RES / "exp11" / "exp11b1_baremetal_real768.csv")]
@@ -1127,9 +1127,9 @@ def build_tab_real_engines_1m_arxiv() -> Dict[str, object]:
         ("diskann", "L64"), ("diskann", "L128"),
         ("usearch", "ef64"), ("usearch", "ef128"),
     ]
-    b1_wl = [("140K_Drift", "140K drift"), ("500K_Drift", "500K drift"), ("500K_CRUD20", "500K CRUD-20"), ("1M_Drift", "1M drift")]
+    b1_wl = [("140K_Drift", "60$\\to$140K", "drift", "0.063"), ("500K_Drift", "300$\\to$500K", "drift", "0.025"), ("500K_CRUD20", "300$\\to$460K", "CRUD20", "0.021"), ("1M_Drift", "600K$\\to$1M", "drift", "0.013")]
     b1_disp = {"faiss_ivf": "FAISS-IVF", "hnswlib": "hnswlib", "faiss_hnsw": "FAISS-HNSW", "diskann": "FreshDiskANN", "usearch": "USearch"}
-    for idx_w, (wl, wl_lab) in enumerate(b1_wl):
+    for idx_w, (wl, wl_lab1, wl_lab2, qu_v) in enumerate(b1_wl):
         sub = b1g[(b1g["workload"] == wl) & b1g.apply(lambda r: (r["system"], r["param_tag"]) in b1_picks, axis=1)].copy()
         sub["ord"] = sub.apply(lambda r: b1_picks.index((r["system"], r["param_tag"])), axis=1)
         sub = sub.sort_values("ord").reset_index(drop=True)
@@ -1137,10 +1137,11 @@ def build_tab_real_engines_1m_arxiv() -> Dict[str, object]:
         cf = _rank_format(sub["cpu"].tolist(), False, ".1f", eligible=elig)
         pf = _rank_format((sub["p99"] / 1000.0).tolist(), False, ".2f", eligible=elig)
         for i, r in sub.iterrows():
-            wl_c = wl_lab if i == 0 else ""
+            wl_c = wl_lab1 if i == 0 else (wl_lab2 if i == 1 else "")
+            qu_c = qu_v if i == 0 else ""
             dag = "" if elig[i] else "$^\\dagger$"
             prefix = "\\ccrow " if elig[i] and r["system"] == "faiss_ivf" else ""
-            lines.append(f"{prefix}{wl_c} & {b1_disp[r['system']]} ({r['param_tag']}) & {cf[i]} & {r['sd']:.1f} & {r['rec']:.4f} & {r['att']:.1f}\\%{dag} & {r['maint']:.0f}\\% & {pf[i]} \\\\")
+            lines.append(f"{prefix}{wl_c} & {qu_c} & {b1_disp[r['system']]} ({r['param_tag']}) & {cf[i]} & {r['sd']:.1f} & {r['rec']:.4f} & {r['att']:.1f}\\%{dag} & {r['maint']:.0f}\\% / {pf[i]} \\\\")
         if idx_w < len(b1_wl) - 1:
             lines.append("\\midrule")
     lines.extend([

@@ -10,6 +10,7 @@ muted amber (#C7722B/#FDF1E6), neutral grays (#F2F3F5/#E5E7EB).
 """
 from __future__ import annotations
 
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -199,7 +200,7 @@ def build() -> None:
         slide, 0.14, 0.09, 6.92, 0.21,
         [([
             ("DynVecAudit", False, True, False, INK),
-            ("  —  End-to-End Evaluation & Auditing Pipeline (5,772 Bare-Metal Runs + 2,400 Replay Traces, 100K–10M, 128–960-d)", False, False, False, INK),
+            ("  —  End-to-End Evaluation & Auditing Pipeline (5,603 Bare-Metal Runs + 2,400 Replay Traces, 100K–10M, 128–960-d)", False, False, False, INK),
         ], 7.4, False, False, INK)],
         fill=HDR_BG, border=None,
     )
@@ -299,8 +300,8 @@ def build() -> None:
     add_rect(
         slide, xa + 0.08, 3.16, 2.12, 0.56,
         [
-            ("Mean match: 12/17 config winner flips", 7.4, False, False, CORAL),
-            ("Floor match: IVF wins CPU, Graph p99", 7.5, True, False, TEAL),
+            ("Mean match: 12/17 config winner flips", 7.3, False, False, CORAL),
+            ("Floor (Q/u<=5): IVF CPU, Graph p99", 7.2, True, False, TEAL),
         ],
         fill=HDR_BG, border=INK, line_pt=0.8, ml=0.02, mr=0.02,
     )
@@ -354,8 +355,8 @@ def build() -> None:
     add_rect(
         slide, xb + 0.08, 3.16, 2.12, 0.56,
         [
-            ("CPU 1.4–2.0x, p99 3.3–31x (clean <=1.05x)", 7.1, False, False, CORAL),
-            ("Reverses 4/6 scheduler near-ties", 7.3, True, False, INK),
+            ("CPU 1.4–2.0x, p99 3.3–31x (0/211 OOS FPR)", 7.1, False, False, CORAL),
+            ("Blurs 3–5% near-ties (4/6 point swaps)", 7.3, True, False, INK),
         ],
         fill=HDR_BG, border=INK, line_pt=0.8, ml=0.02, mr=0.02,
     )
@@ -406,7 +407,7 @@ def build() -> None:
     tsw_lbl = [("t", False, True, True, CORAL), ("sw", True, True, False, CORAL), (" shift", False, True, False, CORAL)]
     add_txt(slide, x_tsw - 0.36, 2.65, 0.80, 0.16, [(tsw_lbl, 6.9, True, False, CORAL)], align="center")
 
-    # Orthogonal decomposition stacked proportional bar (total 92.7% = 10.6 + 51.9 + 24.4 + 5.8)
+    # Sequential decomposition stacked proportional bar (total 92.7% = 10.6 + 51.9 + 24.4 + 5.8)
     bx0, bw_tot, by, bh = xc + 0.14, 2.00, 2.86, 0.22
     segs = [
         (10.6 / 92.7, "10.6", HDR_BG, INK, 6.4),
@@ -424,7 +425,7 @@ def build() -> None:
         slide, xc + 0.08, 3.16, 2.12, 0.56,
         [
             ("Leakage +34.6 pp -> -0.7 pp under audit", 7.2, False, False, MUTED),
-            ("Live bridge: +26.3 pp GCR (13/13 traces)", 7.4, True, False, TEAL),
+            ("Live engines: 9.3–14.0% CPU saved (35/39)", 7.3, True, False, TEAL),
         ],
         fill=HDR_BG, border=INK, line_pt=0.8, ml=0.02, mr=0.02,
     )
@@ -433,14 +434,16 @@ def build() -> None:
     prs.save(str(pptx_path))
     print(f"Saved {pptx_path}")
 
+    soffice = shutil.which("soffice") or "soffice"
+    pdftoppm = shutil.which("pdftoppm") or "pdftoppm"
     subprocess.run(
-        ["/opt/homebrew/bin/soffice", "--headless", "--convert-to", "pdf", "--outdir", str(FIG_DIR), str(pptx_path)],
+        [soffice, "--headless", "--convert-to", "pdf", "--outdir", str(FIG_DIR), str(pptx_path)],
         check=True,
     )
     pdf_path = FIG_DIR / "fig1_framework.pdf"
     png_prefix = FIG_DIR / "fig1_framework"
     subprocess.run(
-        ["/opt/homebrew/bin/pdftoppm", "-png", "-r", "400", "-singlefile", str(pdf_path), str(png_prefix)],
+        [pdftoppm, "-png", "-r", "400", "-singlefile", str(pdf_path), str(png_prefix)],
         check=True,
     )
     print(f"Rendered {pdf_path} and {png_prefix}.png")

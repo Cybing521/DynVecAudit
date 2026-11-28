@@ -86,16 +86,36 @@ def engine_configs() -> pd.DataFrame:
 
 
 def calibrated_pairs(df: pd.DataFrame) -> pd.DataFrame:
+    wl_meta = {
+        "SIFT 100K drift (Ryzen)": (0.25, "drift"),
+        "SIFT 100K drift (Xeon)": (0.25, "drift"),
+        "SIFT 100K CRUD-30 (Xeon)": (0.25, "drift+CRUD"),
+        "SIFT 100K CRUD-50 (Xeon)": (0.25, "drift+CRUD"),
+        "SIFT 100K CRUD-30 (Ryzen)": (0.25, "drift+CRUD"),
+        "SIFT 100K CRUD-50 (Ryzen)": (0.25, "drift+CRUD"),
+        "GIST-960 100K (Ryzen)": (0.25, "drift"),
+        "BigANN 1M drift (Xeon)": (0.05, "localized"),
+        "BigANN 1M CRUD-20 (Xeon)": (0.025, "localized+CRUD"),
+        "BigANN 5M drift (8t)": (0.01, "localized"),
+        "BigANN 5M CRUD-20 (8t)": (0.005, "localized+CRUD"),
+        "BigANN 10M drift (8t)": (0.005, "localized"),
+        "BigANN 10M CRUD-20 (8t)": (0.0025, "localized+CRUD"),
+        "Wiki-768 140K Drift (Xeon)": (0.0625, "stream"),
+        "Wiki-768 500K Drift (Xeon)": (0.025, "stream"),
+        "Wiki-768 500K CRUD20 (Xeon)": (0.0208, "stream+CRUD"),
+        "Wiki-768 1M Drift (Xeon)": (0.0125, "stream"),
+    }
     rows = []
     for wl, s in df.groupby("workload", sort=False):
+        q_to_u, q_dist = wl_meta.get(wl, (np.nan, "unknown"))
         ok = s[s["att"] >= FLOOR]
         ivf, gr = ok[ok["family"] == "IVF"], ok[ok["family"] == "Graph"]
         if ivf.empty or gr.empty:
-            rows.append({"workload": wl, "ivf_ok": not ivf.empty, "graph_ok": not gr.empty})
+            rows.append({"workload": wl, "q_to_u": q_to_u, "query_dist": q_dist, "ivf_ok": not ivf.empty, "graph_ok": not gr.empty})
             continue
         bi, bg = ivf.loc[ivf["cpu_s"].idxmin()], gr.loc[gr["cpu_s"].idxmin()]
         bgp = gr.loc[gr["p99_us"].idxmin()]
-        rows.append({"workload": wl, "ivf_ok": True, "graph_ok": True,
+        rows.append({"workload": wl, "q_to_u": q_to_u, "query_dist": q_dist, "ivf_ok": True, "graph_ok": True,
                      "ivf_cfg": f"{bi['system']} {bi['tag']}", "ivf_cpu": bi["cpu_s"], "ivf_p99": bi["p99_us"],
                      "graph_cfg": f"{bg['system']} {bg['tag']}", "graph_cpu": bg["cpu_s"],
                      "graph_p99_cfg": f"{bgp['system']} {bgp['tag']}", "graph_p99": bgp["p99_us"],
@@ -230,9 +250,9 @@ def make_fig_act3() -> Path:
     }
     m = pd.DataFrame({k: v.groupby(level="gen").mean() for k, v in series.items()}).loc[GEN_ORDER]
     dec = pd.DataFrame({
-        "Where (+PQ greedy)": (p[("past_qmass", "none")] - p[rr_col]).groupby(level="gen").mean(),
-        "When (+pacing)": (p[("past_qmass", "uniform")] - p[("past_qmass", "none")]).groupby(level="gen").mean(),
-        "Foresight (+oracle)": (p[("oracle_1blk", "uniform")] - p[("past_qmass", "uniform")]).groupby(level="gen").mean(),
+        "1. Where (+PQ)": (p[("past_qmass", "none")] - p[rr_col]).groupby(level="gen").mean(),
+        "2. When (+pacing)": (p[("past_qmass", "uniform")] - p[("past_qmass", "none")]).groupby(level="gen").mean(),
+        "3. Foresight (+oracle)": (p[("oracle_1blk", "uniform")] - p[("past_qmass", "uniform")]).groupby(level="gen").mean(),
     }).loc[GEN_ORDER]
     m.to_csv(RES / "paper_tables" / "act3_pacing_by_gen.csv")
     dec.to_csv(RES / "paper_tables" / "act3_where_when_foresight.csv")
@@ -254,14 +274,16 @@ def make_fig_act3() -> Path:
     ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7.3, columnspacing=0.8, handlelength=1.0)
     panel_tag(ax1, "A", x=-0.16, y=1.24)
 
-    dcols = [(PAL["peri_fill"], PAL["peri_edge"]), (PAL["mint_fill"], PAL["mint_edge"]), (PAL["iris_fill"], PAL["iris_edge"])]
+    dcols = [(PAL["sage_fill"], PAL["sage_edge"]), (PAL["mint_fill"], PAL["mint_edge"]), (PAL["iris_fill"], PAL["iris_edge"])]
     yy = np.arange(len(GEN_ORDER))[::-1]
     h = 0.26
     for i, (lab, (fc, ec)) in enumerate(zip(dec.columns, dcols)):
         ax2.barh(yy + (1 - i) * h, dec[lab], height=h, facecolor=fc, edgecolor=ec, linewidth=0.6, label=lab)
     ax2.set_yticks(yy)
     ax2.set_yticklabels([GEN_LABEL[g].replace("\n", " ") for g in GEN_ORDER], fontsize=7.8)
-    ax2.set_xlabel("GCR gained (pp)")
+    when_rr_pp = float((p[("rr", "uniform")] - p[rr_col]).mean()) if ("rr", "uniform") in p.columns else -0.1
+    sh_when_pp = float(0.5 * ((p[("rr", "uniform")] - p[rr_col]) + (p[("past_qmass", "uniform")] - p[("past_qmass", "none")])).mean()) if ("rr", "uniform") in p.columns else 12.1
+    ax2.set_xlabel(f"Sequential GCR gain (pp)\n(When on RR: {when_rr_pp:+.1f}; Shapley: {sh_when_pp:+.1f})", fontsize=8.0)
     ax2.legend(loc="lower center", bbox_to_anchor=(0.4, 1.0), ncol=1, fontsize=7.2, handlelength=1.0, labelspacing=0.15)
     panel_tag(ax2, "B", x=-0.38, y=1.24)
 
@@ -280,11 +302,11 @@ def make_fig_act3() -> Path:
         grps = [g for g in ("Shift after\nexhaustion", "Shift\nbefore", "No\nshift") if g in set(b["grp"])]
         xg = np.arange(len(grps))
         for i, (pol, lab, fc, ec) in enumerate(pols):
-            vals = [b[(b["grp"] == g) & (b["policy"] == pol)]["gcr_ops_pct"].mean() for g in grps]
+            vals = [b[(b["grp"] == g) & (b["policy"] == pol)]["saved_pct"].mean() for g in grps]
             ax3.bar(xg + (i - 1) * 0.26, vals, width=0.26, facecolor=fc, edgecolor=ec, linewidth=0.6, label=lab)
         ax3.set_xticks(xg)
         ax3.set_xticklabels(grps, fontsize=7.2)
-        ax3.set_ylabel("Live-engine GCR (%)")
+        ax3.set_ylabel("Live CPU saved vs. No-Op (%)")
         ax3.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=1, fontsize=7.2, handlelength=1.0, labelspacing=0.15)
         panel_tag(ax3, "C", x=-0.34, y=1.24)
     return save_both(fig, "fig_act3_pacing")

@@ -34,6 +34,9 @@ FLOORS = [
     ("95% windows >= 0.95", lambda s: s["att95"] >= 95.0),
     ("all windows >= 0.95", lambda s: s["att95"] >= 100.0),
     ("min window recall >= 0.90", lambda s: s["min_rec"] >= 0.90),
+    ("all windows >= 0.97", lambda s: s["min_rec"] >= 0.97),
+    ("all windows >= 0.98", lambda s: s["min_rec"] >= 0.98),
+    ("all windows >= 0.99", lambda s: s["min_rec"] >= 0.99),
     ("mean recall >= 0.95 (no floor)", lambda s: s["rec"] >= 0.95),
 ]
 

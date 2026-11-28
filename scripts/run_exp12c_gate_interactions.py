@@ -321,7 +321,10 @@ def run_engine_qp_interaction() -> Tuple[pd.DataFrame, Dict[str, Any]]:
     q_flips = fm[fm["metric"].str.contains("att|floor", case=False) | fm["suite_id"].str.contains("att|floor")]
     p_flips = fm[fm["suite_id"].str.contains("trap4|numa|ht|cloud", case=False)]
     df_qp = pd.DataFrame(rows)
-    cell_summary = df_qp.groupby(["Q_floor", "P_iso"])[["pair_flip_pct", "tau", "top1_flip"]].mean().round(3).reset_index().to_dict(orient="records") if len(df_qp) else []
+    df_qp["is_mt"] = df_qp["suite"].str.contains("_mt_")
+    df_st = df_qp[~df_qp["is_mt"]]
+    cell_summary = df_st.groupby(["Q_floor", "P_iso"])[["pair_flip_pct", "tau", "top1_flip"]].mean().round(3).reset_index().to_dict(orient="records") if len(df_st) else []
+    cell_summary_with_mt = df_qp.groupby(["Q_floor", "P_iso"])[["pair_flip_pct", "tau", "top1_flip"]].mean().round(3).reset_index().to_dict(orient="records") if len(df_qp) else []
     cdict = {(c["Q_floor"], c["P_iso"]): c["pair_flip_pct"] for c in cell_summary}
     inter = {}
     if len(cdict) == 4:
@@ -331,7 +334,13 @@ def run_engine_qp_interaction() -> Tuple[pd.DataFrame, Dict[str, Any]]:
             "interaction_QxP": round(0.5 * ((cdict[(1, 1)] - cdict[(0, 1)]) - (cdict[(1, 0)] - cdict[(0, 0)])), 2),
         }
     return df_qp, {
-        "cell_means": cell_summary, "interaction_effects": inter,
+        "n_suites_st": int(len(df_st)),
+        "n_suites_all": int(len(df_qp)),
+        "cell_means": cell_summary,
+        "cell_means_with_mt": cell_summary_with_mt,
+        "interaction_effects": inter,
+        "including_mt_pair_flip_pct": round(float(df_qp[(df_qp["Q_floor"] == 1) & (df_qp["P_iso"] == 0)]["pair_flip_pct"].mean()), 2) if len(df_qp) else None,
+        "including_mt_tau": round(float(df_qp[(df_qp["Q_floor"] == 1) & (df_qp["P_iso"] == 0)]["tau"].mean()), 3) if len(df_qp) else None,
         "flip_matrix_floor_mean_pct": round(float(q_flips["pairwise_flip_pct"].mean()), 2) if len(q_flips) else None,
         "flip_matrix_placement_mean_pct": round(float(p_flips["pairwise_flip_pct"].mean()), 2) if len(p_flips) else None,
     }

@@ -52,15 +52,15 @@ def build_tab_sched_live() -> None:
         "\\setlength{\\tabcolsep}{3.5pt}",
         "\\renewcommand{\\arraystretch}{0.92}",
         f"\\caption{{Live 16-shard scheduler bridges (unmodified engine per shard plus an exact-scan delta buffer, $B{{=}}5$ merges over 10 blocks). "
-        "(a) Exp~9 M1 on Ryzen Core-8 with greedy spending: learned \\texttt{GBRT-Causal} and realized-history \\texttt{Past-QMass} are within 0.5\\,s. "
-        f"(b) Exp~11-B across {n_eng} engines on Xeon NUMA-1 (one job per isolated core, w/C $\\le {max_wc:.3f}$): GCR (\\%) / CPU saved vs.\\ \\texttt{{No-Op}} (\\%), averaged over traces whose hotspot shift comes after budget exhaustion ($n{{=}}9$), before ($n{{=}}2$), or never ($n{{=}}2$). "
+        "(a) Greedy live bridge on Ryzen Core-8: learned \\texttt{GBRT-Causal} and realized-history \\texttt{Past-QMass} lie within 0.5\\,s. "
+        f"(b) Paced live bridge across {n_eng} engines on Xeon NUMA-1 (one job per isolated core, w/C $\\le {max_wc:.3f}$): GCR (\\%) / CPU saved vs.\\ \\texttt{{No-Op}} (\\%), averaged over traces whose hotspot shift comes after budget exhaustion ($n{{=}}9$), before ($n{{=}}2$), or never ($n{{=}}2$). "
         "Paced variants cap spend at $\\lfloor B j/(J{-}1)\\rfloor$; \\texttt{EWMA} selects the same shards as \\texttt{Past-QMass}.}",
         "\\label{tab:sched_live}",
         "\\begin{minipage}[t]{0.38\\textwidth}",
         "\\centering",
         "\\begin{tabular}{llrrr}",
         "\\toprule",
-        "\\multicolumn{5}{c}{\\textbf{(a) Greedy, Exp 9 M1 (Ryzen)}} \\\\",
+        "\\multicolumn{5}{c}{\\textbf{(a) Greedy live bridge (Ryzen)}} \\\\",
         "\\midrule",
         "Engine ($n$) & Policy & CPU (s) $\\downarrow$ & GCR $\\uparrow$ & Att. \\\\",
         "\\midrule",
@@ -83,7 +83,7 @@ def build_tab_sched_live() -> None:
             lines.append("\\midrule")
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{minipage}\\hfill", "\\begin{minipage}[t]{0.60\\textwidth}", "\\centering",
               "\\begin{tabular}{llccccc}", "\\toprule",
-              "\\multicolumn{7}{c}{\\textbf{(b) Pacing on live engines, Exp 11-B (Xeon): GCR / CPU saved}} \\\\", "\\midrule",
+              "\\multicolumn{7}{c}{\\textbf{(b) Paced live bridge (Xeon): GCR / CPU saved (\\%)}} \\\\", "\\midrule",
               "Engine & Shift & $c{=}2$ & PQ-G & PQ-P & Ora-G & Ora-P \\\\", "\\midrule"]
     noop = b[b["policy"] == "noop"].set_index(["engine", "trace", "tsw"])["total_cpu_s"]
     b = b.join(noop.rename("noop_cpu"), on=["engine", "trace", "tsw"])
@@ -138,7 +138,7 @@ def build_tab_audit_checks() -> None:
         "Check & Rule & Calibration evidence \\\\",
         "\\midrule",
         f"Q: quality floor & $\\ge 95\\%$ of windows reach Recall@10 $\\ge 0.965$ & {calib_q} \\\\",
-        "P: placement & physical core, idle sibling, w/C $\\le 1.18$, probe $\\le 1.25\\times$ & probe separates 45/45 Exp 10-B4 runs \\\\",
+        "P: placement & physical core, idle sibling, w/C $\\le 1.18$, probe $\\le 1.25\\times$ & probe: 45/45 calib., 0/211 OOS FPR \\\\",
         "C: cadence & compare only against executed $c, c{+}1$ & interpolation error $-10.6\\%$ to $+18.3\\%$ \\\\",
         "S: split & randomize hotspots and $t_{\\text{sw}}$; $|\\rho(f,j)| < 0.70$ & leaky edge $+10.9 \\to +0.01$\\,pp \\\\",
         "H: horizon & credit actions to trace end; separate \\texttt{refresh} & 4-block horizon flips 7.9\\% \\\\",
@@ -226,7 +226,7 @@ def build_story_macros() -> None:
         qk_att = float(qk_995["att_0965_pct"].mean())
         qk_pass = f"{int((qk_995['att_0965_pct'] >= 95.0).sum())} of {len(qk_995)}"
     m = {
-        "AllRuns": f"{all_corpus_runs:,}", "NewRuns": f"{n_exp11_r3:,}", "ReplayTraces": f"{len(p):,}",
+        "AllRuns": f"{all_corpus_runs:,}", "BareMetalRuns": f"{all_corpus_runs - 169:,}", "NewRuns": f"{n_exp11_r3:,}", "ReplayTraces": f"{len(p):,}",
         "HiddenCfgs": str(len(hidden)), "NCfgs": str(len(cfg)),
         "FloorSuites": str(len(fr)), "FloorTopOne": str(int(fr["cfg_change"].sum())),
         "FloorEngineSame": f"{int((~fr['engine_change']).sum())}/{len(fr)}",
@@ -236,6 +236,8 @@ def build_story_macros() -> None:
         "FloorExtraMax": f"{fr['extra_cpu_pct'].max():.0f}",
         "FloorDefs": str(len(fs_ok)), "FloorDefsIVFWins": "all" if bool((fs_ok['ivf_cpu_wins'] == fs_ok['pairs']).all()) else "not all",
         "FloorDefsRatioMin": f"{fs_ok['cpu_ratio_min'].min():.1f}", "FloorDefsRatioMax": f"{fs_ok['cpu_ratio_max'].max():.1f}",
+        "StrictNineEightPairs": str(int(fs_ok.loc[fs_ok["floor"] == "all windows >= 0.98", "pairs"].iloc[0])) if (fs_ok["floor"] == "all windows >= 0.98").any() else "0",
+        "StrictNineNinePairs": str(int(fs_ok.loc[fs_ok["floor"] == "all windows >= 0.99", "pairs"].iloc[0])) if (fs_ok["floor"] == "all windows >= 0.99").any() else "0",
         "CPURatioMin": f"{pairs['cpu_ratio_graph_over_ivf'].min():.1f}", "CPURatioMax": f"{pairs['cpu_ratio_graph_over_ivf'].max():.1f}",
         "PNNRatioMin": f"{pairs['p99_ratio_ivf_over_graph'].min():.1f}", "PNNRatioMax": f"{pairs['p99_ratio_ivf_over_graph'].max():.1f}",
         "NPairs": str(len(pairs)),
@@ -243,6 +245,12 @@ def build_story_macros() -> None:
         "WhenGain": f"{when.mean():.1f}", "WhereGain": f"{where.mean():.1f}", "ForesightGain": f"{fore.mean():.1f}",
         "OraclePacedGCR": f"{(rr_base + where + when + fore).mean():.1f}",
         "WhenGainLamZero": f"{when_lam.mean():.1f}", "WhereGainLamZero": f"{where_lam.mean():.1f}", "ForesightGainLamZero": f"{fore_lam.mean():.1f}",
+        "WhenFirstOnRRLamZero": f"{(p_lam[('rr', 'uniform')] - p_lam[('rr', 'none')]).mean():+.1f}" if r3_1_path.exists() else "+0.0",
+        "ShapleyWhere": f"{0.5 * ((p_orth[('past_qmass', 'none')] - rr_base) + (p_orth[('past_qmass', 'uniform')] - p_orth[('rr', 'uniform')])).mean():.1f}" if r3_1_path.exists() else f"{where.mean():.1f}",
+        "ShapleyWhen": f"{0.5 * ((p_orth[('rr', 'uniform')] - rr_base) + (p_orth[('past_qmass', 'uniform')] - p_orth[('past_qmass', 'none')])).mean():.1f}" if r3_1_path.exists() else f"{when.mean():.1f}",
+        "WhereWhenInter": f"{((p_orth[('past_qmass', 'uniform')] - p_orth[('past_qmass', 'none')]) - (p_orth[('rr', 'uniform')] - rr_base)).mean():+.1f}" if r3_1_path.exists() else "+0.0",
+        "ShapleyWhereLamZero": f"{0.5 * ((p_lam[('past_qmass', 'none')] - p_lam[('rr', 'none')]) + (p_lam[('past_qmass', 'uniform')] - p_lam[('rr', 'uniform')])).mean():.1f}" if r3_1_path.exists() else "0.0",
+        "ShapleyWhenLamZero": f"{0.5 * ((p_lam[('rr', 'uniform')] - p_lam[('rr', 'none')]) + (p_lam[('past_qmass', 'uniform')] - p_lam[('past_qmass', 'none')])).mean():.1f}" if r3_1_path.exists() else "0.0",
         "WhenWinPct": f"{100 * (when > 0).mean():.0f}", "WhenLossPct": f"{100 * (when < -1).mean():.0f}",
         "PacedBeatsOraclePct": f"{100 * (p[('past_qmass', 'uniform')] > p[('oracle_1blk', 'none')]).mean():.0f}",
         "LiveGain": f"{live.mean():.1f}", "LiveWins": f"{int((live > 0).sum())}/{len(live)}",
@@ -250,10 +258,38 @@ def build_story_macros() -> None:
         "LiveCPUWins": f"{int(cpu_win.sum())}/{len(cpu_win)}",
         "LiveHnswGreedySaved": f"{h_gr:.1f}" if pd.notna(h_gr) else "0.0",
         "LiveHnswPacedSaved": f"{h_pc:.1f}" if pd.notna(h_pc) else "0.0",
+        "LiveCPUAfterMin": f"{b_saved[ab_mask & (b_saved['policy'] == 'past_qmass_paced')].groupby('engine')['saved'].mean().min():.1f}",
+        "LiveCPUAfterMax": f"{b_saved[ab_mask & (b_saved['policy'] == 'past_qmass_paced')].groupby('engine')['saved'].mean().max():.1f}",
+        "LiveCPUGreedyAfterMin": f"{b_saved[ab_mask & (b_saved['policy'] == 'past_qmass')].groupby('engine')['saved'].mean().min():.1f}",
+        "LiveCPUGreedyAfterMax": f"{b_saved[ab_mask & (b_saved['policy'] == 'past_qmass')].groupby('engine')['saved'].mean().max():.1f}",
         "QuakeCleanCPU": f"{qk_cpu:.1f}",
         "QuakeCleanAtt": f"{qk_att:.1f}",
         "QuakeCleanPassTraces": qk_pass,
     }
+    # Out-of-sample probe validation across independent clean bare-metal suites
+    oos_probe_files = [
+        "exp11/exp10e1_baremetal_vectordb_crud30.csv",
+        "exp11/exp11c_gist_clean_core8.csv",
+        "exp11/exp11e_quake_clean.csv",
+        "exp11/exp11f_glove_clean.csv",
+        "exp11/r3_exp4_qu_regime_map.csv",
+        "exp11/r3_exp6a_native_maint_pacing.csv",
+    ]
+    oos_vals = [pd.to_numeric(pd.read_csv(RES / fp)["probe_slowdown"], errors="coerce").dropna() for fp in oos_probe_files if (RES / fp).exists()]
+    oos_all = pd.concat(oos_vals, ignore_index=True) if oos_vals else pd.Series(dtype=float)
+    m["ProbeOOSClean"] = str(len(oos_all))
+    m["ProbeOOSMax"] = f"{oos_all.max():.2f}" if len(oos_all) else "0.00"
+    # Per-engine effective rebuild penalty lambda / lambda_0 from initial 100K shard build cost and measured query s/op
+    lam_ratios = {}
+    for eng_k, grp in b.groupby("engine"):
+        n_df = grp[grp["policy"] == "noop"].set_index(["trace", "tsw"])
+        p_df = grp[grp["policy"] == "past_qmass_paced"].set_index(["trace", "tsw"])
+        s_per_op = float(((n_df["query_cpu_s"] - p_df["query_cpu_s"]) / (n_df["exact_scan_ops"] - p_df["exact_scan_ops"])).median())
+        lam_eng = (float(grp["build_cpu_s"].mean()) / 100000.0) / s_per_op
+        lam_ratios[eng_k] = lam_eng / 3700.0
+    m["LamRatioIVF"] = f"{lam_ratios.get('sharded_faiss_ivf', 0.0):.2f}"
+    m["LamRatioHnsw"] = f"{lam_ratios.get('sharded_hnswlib', 0.0):.2f}"
+    m["LamRatioUsearch"] = f"{lam_ratios.get('sharded_usearch', 0.0):.2f}"
     dpath = RES / "exp11" / "exp11d_adaptive_pacing.csv"
     if dpath.exists():
         d = pd.read_csv(dpath)
@@ -310,7 +346,7 @@ def build_story_macros() -> None:
 
 
 def build_tab_exp12c_interactions() -> None:
-    """Compact 2^3 scheduler factorial + 2x2 engine QxP interaction table (Exp 12-C)."""
+    """Compact 2^3 scheduler factorial + 2x2 engine QxP interaction table."""
     import json as _json
     p = RES / "exp12" / "exp12c_interaction_summary.json"
     if not p.exists():
@@ -319,12 +355,15 @@ def build_tab_exp12c_interactions() -> None:
     cells = {(c["S_clean"], c["H_full"], c["P_paced"]): c for c in d["scheduler_2x3_factorial"]["cell_means"]}
     eff = d["scheduler_2x3_factorial"]["effects"]["gbrt_minus_pq_pp"]
     qp = {(c["Q_floor"], c["P_iso"]): c for c in d["engine_QxP_interaction"]["cell_means"]}
+    n_st = int(d["engine_QxP_interaction"].get("n_suites_st", 28))
+    mt_flip = d["engine_QxP_interaction"].get("including_mt_pair_flip_pct", 8.9)
+    mt_tau = d["engine_QxP_interaction"].get("including_mt_tau", 0.822)
     pick_cells = [
         (0, 0, 0, "Unaudited (0,0,0)"),
         (0, 1, 0, "Horizon only (0,1,0)"),
         (0, 0, 1, "Paced leaky (0,0,1)"),
         (1, 1, 0, "Greedy clean (1,1,0)"),
-        (1, 1, 1, "Full audit (1,1,1)"),
+        (1, 1, 1, "Audited + paced (1,1,1)"),
     ]
     lines = [
         "% Auto-generated by experiments/build_story_tables.py from exp12/exp12c_interaction_summary.json",
@@ -332,14 +371,14 @@ def build_tab_exp12c_interactions() -> None:
         "\\centering",
         "\\small",
         "\\renewcommand{\\arraystretch}{0.90}",
-        "\\caption{Multi-check interaction audit (Exp~12-C). (a) Scheduler $2^3$ factorial over 60 traces ($n{=}480$ replays): \\texttt{GBRT} minus \\texttt{Past-QMass} GCR (pp) under Check~S ($S$), Check~H ($H$), and pacing ($P$), plus bootstrap 95\\% CI effects. (b) Engine Check~$Q{\\times}P$ ($n{=}36$ Xeon runs): quality floor ($Q$) vs.\\ core isolation ($P$).}",
+        f"\\caption{{Multi-check interaction audit. (a) Scheduler $2^3$ factorial over 60 traces ($n{{=}}480$ replays): \\texttt{{GBRT}} minus \\texttt{{Past-QMass}} GCR (pp) under Check~S ($S$), Check~H ($H$), and policy pacing ($\\Pi$), plus bootstrap 95\\% CI effects. (b) Engine Check~$Q{{\\times}}P$ ($n{{=}}{n_st}$ single-threaded/fixed-thread Xeon runs): quality floor ($Q$) vs.\\ core isolation ($P$); pooling 4t/8t concurrency runs raises wall-time flips to {mt_flip:.1f}\\% ($\\tau{{=}}{mt_tau:.3f}$).}}",
         "\\label{tab:exp12c}",
         "\\resizebox{\\columnwidth}{!}{%",
         "\\begin{tabular}{lrrr}",
         "\\toprule",
-        "\\multicolumn{4}{c}{\\textbf{(a) Scheduler Factorial ($S{\\times}H{\\times}P$, $n{=}480$)}} \\\\",
+        "\\multicolumn{4}{c}{\\textbf{(a) Scheduler Factorial ($S{\\times}H{\\times}\\Pi$, $n{=}480$)}} \\\\",
         "\\midrule",
-        "Regime ($S, H, P$) & GBRT (\\%) & PQ (\\%) & $\\Delta$ (pp) \\\\",
+        "Regime ($S, H, \\Pi$) & GBRT (\\%) & PQ (\\%) & $\\Delta$ (pp) \\\\",
         "\\midrule",
     ]
     for s, h, pc, lab in pick_cells:
@@ -350,12 +389,12 @@ def build_tab_exp12c_interactions() -> None:
         "\\midrule",
         "\\multicolumn{4}{l}{\\textit{ANOVA (pp):} "
         f"$S={eff['S_clean']['effect']:+.1f}$ [{eff['S_clean']['ci95'][0]:.1f}, {eff['S_clean']['ci95'][1]:.1f}], "
-        f"$H={eff['H_full']['effect']:+.1f}$, $P={eff['P_paced']['effect']:+.1f}$}} \\\\",
+        f"$H={eff['H_full']['effect']:+.1f}$, $\\Pi={eff['P_paced']['effect']:+.1f}$}} \\\\",
         "\\multicolumn{4}{l}{\\textit{Interactions:} "
-        f"$S\\times P={eff['SxP']['effect']:+.1f}$, $S\\times H={eff['SxH']['effect']:+.1f}$, "
-        f"$H\\times P={eff['HxP']['effect']:+.1f}$, $S\\times H\\times P={eff['SxHxP']['effect']:+.1f}$}} \\\\",
+        f"$S\\times \\Pi={eff['SxP']['effect']:+.1f}$, $S\\times H={eff['SxH']['effect']:+.1f}$, "
+        f"$H\\times \\Pi={eff['HxP']['effect']:+.1f}$, $S\\times H\\times \\Pi={eff['SxHxP']['effect']:+.1f}$}} \\\\",
         "\\midrule",
-        "\\multicolumn{4}{c}{\\textbf{(b) Engine $Q{\\times}P$ Interaction (Xeon, $n{=}36$)}} \\\\",
+        f"\\multicolumn{{4}}{{c}}{{\\textbf{{(b) Engine $Q{{\\times}}P$ Interaction (Xeon, $n{{=}}{n_st}$) }}}} \\\\",
         "\\midrule",
         "Check ($Q, P$) & Pair flip (\\%) & Kendall $\\tau$ & Top-1 flip \\\\",
         "\\midrule",
@@ -369,7 +408,7 @@ def build_tab_exp12c_interactions() -> None:
 
 
 def build_tab_highdim_floor() -> None:
-    """High-dimensional clean floor calibration on GIST-960 and GloVe-100 (Exp 11-C/F)."""
+    """High-dimensional clean floor calibration on GIST-960 and GloVe-100."""
     c_p = RES / "exp11" / "exp11c_gist_clean_core8.csv"
     f_p = RES / "exp11" / "exp11f_glove_clean.csv"
     if not (c_p.exists() and f_p.exists()):
@@ -385,7 +424,7 @@ def build_tab_highdim_floor() -> None:
         "\\centering",
         "\\small",
         "\\renewcommand{\\arraystretch}{0.90}",
-        "\\caption{High-dimensional floor calibration on Ryzen Core-8 ($w/C \\le 1.012$, probe $\\le 1.10\\times$). GIST-960 averages \\texttt{abrupt} and \\texttt{gradual} drift (within $n{=}24$ clean Core-8 runs); GloVe-100 ($n{=}30$) averages three traces. Below-floor rows ($<95\\%$ att.) are marked $^\\dagger$; bold/underline rank compliant configs per metric.}",
+        "\\caption{High-dimensional floor calibration on Ryzen Core-8 ($100\\text{K}\\to 500\\text{K}$, $Q/u{=}0.25$, $w/C \\le 1.012$, probe $\\le 1.10\\times$). GIST-960 averages \\texttt{abrupt} and \\texttt{gradual} drift (within $n{=}24$ clean Core-8 runs); GloVe-100 ($n{=}30$) averages three traces. Below-floor rows ($<95\\%$ att.) are marked $^\\dagger$; bold/underline rank compliant configs per metric.}",
         "\\label{tab:highdim_floor}",
         "\\resizebox{\\columnwidth}{!}{%",
         "\\begin{tabular}{llrrrr}",
@@ -437,29 +476,29 @@ def build_tab_highdim_floor() -> None:
 
 
 def build_tab_qu_regime() -> None:
-    """Query-to-insert (Q/u) CPU crossover map (R3-Exp 4, 72 clean Ryzen Core-8 runs)."""
+    """Query-to-insert (Q/u) CPU crossover map (72 clean Ryzen Core-8 runs)."""
     qp = RES / "exp11" / "r3_exp4_qu_regime_map.csv"
     if not qp.exists():
         return
     qdf = pd.read_csv(qp)
     qdf["qdist"] = np.where(qdf["trace"].str.startswith("uniform"), "Uniform", "Hotspot")
-    ratios = [2.5, 3.75, 5.0, 7.5, 10.0]
+    ratios = [2.5, 3.75, 5.0, 6.25, 7.5, 10.0]
     lines = [
         "% Auto-generated by experiments/build_story_tables.py from r3_exp4_qu_regime_map.csv",
         "\\begin{table}[t]",
         "\\centering",
         "\\small",
         "\\renewcommand{\\arraystretch}{0.90}",
-        "\\caption{Floor-compliant CPU (s) $\\downarrow$ across query-to-insert ratios $Q/u$ (R3-Exp~4, $n{=}72$ Ryzen Core-8 runs, $w/C \\le 0.996$, probe $\\le 1.05\\times$, all rows $\\ge 95\\%$ att.). \\texttt{IVF-SQ8} keeps the lowest CPU under uniform queries until $Q/u{\\approx}10$, and \\texttt{IVF-Flat (np16)} wins all hotspot ratios.}",
+        "\\caption{Floor-compliant CPU (s) $\\downarrow$ across query-to-insert ratios $Q/u$ (SIFT-128, $2\\%$ inserts/win, $n{=}72$ clean Ryzen Core-8 runs, $w/C \\le 0.996$, probe $\\le 1.05\\times$, all rows $\\ge 95\\%$ att.). Under uniform queries, \\texttt{FAISS-IVF (np16)} beats \\texttt{hnswlib (ef64)} through $Q/u{=}5.0$ (crossover at $Q/u{\\approx}5.5$), and \\texttt{IVF-SQ8 (np32)} stays cheapest until $Q/u{\\approx}10$; under hotspot queries, \\texttt{FAISS-IVF (np16)} wins all tested ratios.}",
         "\\label{tab:qu_regime}",
         "\\resizebox{\\columnwidth}{!}{%",
-        "\\begin{tabular}{llrrrrr}",
+        "\\begin{tabular}{llrrrrrr}",
         "\\toprule",
-        "Queries & Engine (Knob) & 2.5 & 3.75 & 5.0 & 7.5 & 10.0 \\\\",
+        "Queries & Engine (Knob) & 2.5 & 3.75 & 5.0 & 6.25 & 7.5 & 10.0 \\\\",
         "\\midrule",
     ]
     specs = [
-        ("Uniform", [("faiss_ivf", "np32", "FAISS-IVF (np32)"), ("faiss_ivf_sq8", "np32", "IVF-SQ8 (np32)"), ("hnswlib", "ef64", "hnswlib (ef64)"), ("hnswlib", "ef128", "hnswlib (ef128)")]),
+        ("Uniform", [("faiss_ivf", "np16", "FAISS-IVF (np16)"), ("faiss_ivf", "np32", "FAISS-IVF (np32)"), ("faiss_ivf_sq8", "np32", "IVF-SQ8 (np32)"), ("hnswlib", "ef64", "hnswlib (ef64)"), ("hnswlib", "ef128", "hnswlib (ef128)")]),
         ("Hotspot", [("faiss_ivf", "np16", "FAISS-IVF (np16)"), ("faiss_ivf", "np32", "FAISS-IVF (np32)"), ("faiss_ivf_sq8", "np32", "IVF-SQ8 (np32)"), ("hnswlib", "ef64", "hnswlib (ef64)"), ("hnswlib", "ef128", "hnswlib (ef128)")]),
     ]
     for qidx, (qd, arms) in enumerate(specs):

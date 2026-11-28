@@ -8,12 +8,12 @@ Official reproducibility artifact for the **PVLDB Volume 20 (VLDB 2027)** Experi
 
 ## Overview
 
-**DynVecAudit** is an open-source measurement-hygiene suite, 8-backend dynamic lifecycle harness (`7` codebases), and deterministic counterfactual replay simulator for dynamic approximate nearest neighbor (ANN) vector indexes under shifting workloads, mixed CRUD/runbook churn, and real-timestamp streams (`5,772` bare-metal runs + `2,400` counterfactual replay traces + `480` multi-check factorial replays + `240` phase-boundary traces across `100K–10M` vectors and `128–960` dimensions).
+**DynVecAudit** is an open-source measurement-hygiene suite, 8-backend dynamic lifecycle harness (`7` codebases), and deterministic counterfactual replay simulator for dynamic approximate nearest neighbor (ANN) vector indexes under shifting workloads, mixed CRUD/runbook churn, and real-timestamp streams (`5,772` audited runs = `5,603` bare-metal runs + `169` cloud GPU-GT ratio runs, plus `2,400` counterfactual replay traces, `480` multi-check factorial replays, and `240` phase-boundary traces across `100K–10M` vectors and `128–960` dimensions).
 
 ### Five Audit Checks (`hygiene/audit_hygiene.py`)
 
-1. **Quality Floor (`Recall@10 >= 0.965` in `>= 95%` of windows per run)**: Filters sub-floor configurations (`†`) before comparing engine cost, preventing mean-recall masking of late-window collapses.
-2. **Check P — Placement & Symmetric Contention (`check_contamination`)**: Enforces single-thread execution (`OMP_NUM_THREADS=1`), physical core pinning within one NUMA node, zero cross-batch pooling, $\text{wall}/\text{CPU} \le 1.18$, and a co-scheduled 17.6 ms L2-GEMV probe slowdown $\le 1.25\times$ (catching silent hyper-thread contention where $\text{wall}/\text{CPU} \approx 1.00$), with paired-bootstrap confidence intervals (`paired_bootstrap_ci`).
+1. **Quality Floor (`Recall@10 >= 0.965` in `>= 95%` of windows per run)**: Filters sub-floor configurations (`†`) before comparing engine cost, preventing mean-recall masking of late-window collapses (sensitivity verified across `10` floor definitions up to strict `0.98` and `0.99` floors).
+2. **Check P — Placement & Symmetric Contention (`check_contamination`)**: Enforces single-thread execution (`OMP_NUM_THREADS=1`), physical core pinning within one NUMA node, zero cross-batch pooling, $\text{wall}/\text{CPU} \le 1.18$, and a co-scheduled 17.6 ms L2-GEMV probe slowdown $\le 1.25\times$ (catching silent hyper-thread contention where $\text{wall}/\text{CPU} \approx 1.00$; `45/45` calibration separation and `0/211` out-of-sample false positives across independent clean bare-metal runs), with paired-bootstrap confidence intervals (`paired_bootstrap_ci`).
 3. **Check C — Executed Cadence Bracket (`check_cadence_bracket`)**: Requires every budgeted policy spend $M(\pi)$ to be bracketed between two *executed* adjacent integer cadences ($M(c{+}1) \le M(\pi) \le M(c)$), preventing linear-interpolation distortion across concave cost frontiers.
 4. **Check S — Split & Clock Leakage (`check_clock_leak`)**: Requires train/test splits that randomize both hotspot shards and switch times ($t_{\text{sw}}$), alongside Spearman rank correlation filtering ($|\rho_{\text{Spearman}}(f, j)| < 0.70$), quarantining leaky counters from causal comparisons.
 5. **Check H — End-of-Trace Counterfactual Horizon & Tombstone Semantics**: Accumulates counterfactual credit to the end of the trace ($H = \infty$) and separates tombstone-reclaiming `refresh` from append-compacting `merge` under deletions.
@@ -99,11 +99,27 @@ Dynamic ANN timings and tail latencies ($p_{95}, p_{99}$) are sensitive to hyper
 ### Paper Tables, Figures, and Decomposition Analyses
 
 ```bash
-# Exact 2x2 orthogonal decomposition (Where / When / Foresight), multi-check factorial (Exp 12-C), & real-stream/phase-boundary replay
+# Sequential decomposition (Where / When / Foresight), multi-check factorial, & real-stream/phase-boundary replay
 python3 scripts/run_r3_exp1_orthogonal_decomp.py
 python3 scripts/run_r3_exp2_real_streams_cost_phase.py
 python3 scripts/run_exp12c_gate_interactions.py
 python3 scripts/analyze_floor_sensitivity.py
+```
+
+### Paper-to-Script Mapping
+
+| Paper Section / Table | Descriptive Suite | Script |
+| :--- | :--- | :--- |
+| Sec. 2.3 / Table 4 | Multi-check interaction audit ($S \times H \times \Pi$, $Q \times P$) | `scripts/run_exp12c_gate_interactions.py` |
+| Sec. 3.1–3.2 / Table 6 | Six-engine lifecycle & CRUD (`100K -> 500K`, $Q/u{=}0.25$) | `scripts/run_exp5_multi_engine_audit.py` |
+| Sec. 3.2 | Ten-definition quality-floor sensitivity (`0.90`–`0.99`) | `scripts/analyze_floor_sensitivity.py` |
+| Sec. 3.3 / Table 7 | Xeon Core-0, Rust, BigANN 1M–10M, & Wikipedia 768-d | `scripts/run_llm01_real_engine_traps.py`, `scripts/run_llm01_exp11_b1_parallel.py` |
+| Sec. 3.3 / Table 8 | High-dimensional floor calibration (`GIST-960`, `GloVe-100`) | `scripts/run_mimo_r3_exp11c_clean.py`, `scripts/run_mimo_exp11e_f_quake_glove.py` |
+| Sec. 3.3 / Table 9 | Query-to-insert ($Q/u$) crossover sweep | `scripts/run_mimo_r3_exp4_qu_regime_map.py` |
+| Sec. 4 / Table 10 | Placement & same-regime contention + GEMV probe | `scripts/run_llm01_real_engine_traps.py` |
+| Sec. 5.1–5.2 / Table 11 | Core-8 predictors, executed cadences, & $2\times 2$ split de-leakage | `scripts/run_exp2_predictors_and_cadence.py` |
+| Sec. 5.3 / Fig. 7, Table 13 | Sequential decomposition (`2,400` traces), phase boundary, & real streams | `scripts/run_exp11a_pacing_generality.py`, `scripts/run_r3_exp1_orthogonal_decomp.py`, `scripts/run_r3_exp2_real_streams_cost_phase.py` |
+| Sec. 5.3 / Table 12 | Live 16-shard pacing bridge & native per-shard maintenance | `scripts/run_llm01_exp11b_paced_bridge.py`, `scripts/run_mimo_r3_exp6a_native_maint_pacing.py` |
 
 # Regenerate unified flip matrix, protocol re-audits, LaTeX tables/macros, and paper figures
 python3 scripts/compute_flip_matrix.py
