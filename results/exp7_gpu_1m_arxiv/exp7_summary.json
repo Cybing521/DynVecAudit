@@ -1,0 +1,23 @@
+{
+  "status": "complete",
+  "phase": "sift1m_crud30",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "engines": {
+    "faiss": "1.9.0",
+    "hnswlib": "installed",
+    "usearch": "installed",
+    "annoy": "installed",
+    "diskann": "installed"
+  },
+  "artifacts": [
+    "arxiv_5engines_summary.csv",
+    "arxiv_minilm384_exact_ops_and_dp.csv",
+    "arxiv_minilm384_gate2_spearman.json",
+    "arxiv_minilm384_predictor_diagnostics.csv",
+    "arxiv_minilm384_uncap_ops_and_dp.csv",
+    "arxiv_provenance.json",
+    "exp7_env_metadata.json",
+    "exp7_summary.json",
+    "sift1m_5engines_summary.csv"
+  ]
+}

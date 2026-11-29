@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "phase": "c4_milp",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "ram_gb": 83.47,
+  "artifacts": [
+    "arxiv140k_768d_engines.csv",
+    "arxiv140k_768d_provenance.json",
+    "arxiv1m_384d_engines.csv",
+    "arxiv1m_384d_provenance.json",
+    "exp8_env_metadata.json",
+    "exp8_summary.json",
+    "semantic_scale_gate2_spearman.json",
+    "semantic_scale_milp_headroom.csv"
+  ]
+}

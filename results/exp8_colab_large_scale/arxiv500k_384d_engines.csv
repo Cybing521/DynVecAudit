@@ -1,0 +1,16 @@
+workload,system,param_tag,n_windows,mean_recall,min_recall,attainment_0965_pct,attainment_095_pct,query_cpu_pct,maint_cpu_pct,maint_to_query_ratio,peak_rss_mb,status,rel_cpu_vs_faiss_base
+arxiv500k_drift,faiss_ivf,np16,40,0.9583,0.9527,0.0,100.0,91.91,8.09,0.088,2032.41,ok,1.0
+arxiv500k_drift,faiss_ivf,np32,40,0.9846,0.9813,100.0,100.0,96.02,3.98,0.0415,2032.11,ok,1.8378
+arxiv500k_drift,faiss_ivf,np64,40,0.9954,0.9939,100.0,100.0,97.84,2.16,0.022,2032.18,ok,3.4994
+arxiv500k_drift,faiss_hnsw,ef64,40,0.985,0.9801,100.0,100.0,10.05,89.95,8.9474,1796.95,ok,2.7903
+arxiv500k_drift,faiss_hnsw,ef128,40,0.9949,0.9917,100.0,100.0,16.22,83.78,5.1662,1797.08,ok,2.9775
+arxiv500k_drift,hnswlib,ef64,40,0.9836,0.9779,100.0,100.0,10.28,89.72,8.7264,1802.0,ok,2.7263
+arxiv500k_drift,hnswlib,ef128,40,0.9947,0.9924,100.0,100.0,16.71,83.29,4.9859,1802.59,ok,2.9855
+arxiv500k_drift,diskann,L64,40,0.9925,0.9878,100.0,100.0,9.19,90.81,9.8868,1848.38,ok,5.1398
+arxiv500k_drift,usearch,ef64,40,0.9834,0.9775,100.0,100.0,12.09,87.91,7.2746,1807.24,ok,4.9519
+arxiv500k_drift,annoy,sk16000_re10,40,0.9053,0.8267,12.5,20.0,50.55,49.45,0.9783,2707.54,ok,6.5663
+arxiv500k_crud30,faiss_ivf,np32,40,0.9839,0.9812,100.0,100.0,96.64,3.36,0.0348,1897.36,ok,1.0
+arxiv500k_crud30,faiss_hnsw,ef64,40,0.0,0.0,0.0,0.0,0.0,0.0,,837.32,unsupported_erase,
+arxiv500k_crud30,hnswlib,ef64,40,0.9811,0.9773,100.0,100.0,6.3,93.7,14.8659,1802.7,ok,2.7247
+arxiv500k_crud30,diskann,L64,40,0.9924,0.9876,100.0,100.0,12.77,87.23,6.8328,1848.4,ok,2.4009
+arxiv500k_crud30,diskann,L64_cons10,40,0.9924,0.9876,100.0,100.0,6.28,93.72,14.925,1844.39,ok,4.7565

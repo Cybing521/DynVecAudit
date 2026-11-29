@@ -226,8 +226,9 @@ def run_cell(args: Tuple[str, str, int, int, int, int]) -> List[Dict[str, object
 
 
 def main() -> int:
+    root = Path(__file__).resolve().parents[1]
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out-dir", default="results/exp11")
+    ap.add_argument("--out-dir", default=str(root / "results" / "exp11"))
     ap.add_argument("--procs", type=int, default=8)
     ap.add_argument("--seeds", type=int, default=20)
     args = ap.parse_args()

@@ -1,0 +1,9 @@
+trace,model,n_blocks,top1_agree_all,mean_jsd
+arxiv_cs_minilm384,past_mean,9,0.7778,0.0026
+arxiv_cs_minilm384,ewma_a03,9,0.8889,0.0022
+arxiv_cs_minilm384,ewma_a07,9,0.6667,0.0024
+arxiv_cs_minilm384,cusum_reset,9,0.6667,0.0025
+arxiv_cs_minilm384,ridge_ar,9,0.7778,0.0021
+arxiv_cs_minilm384,gbrt_causal,9,0.7778,0.0029
+arxiv_cs_minilm384,gbrt_leaky,9,1.0,0.0
+arxiv_cs_minilm384,oracle_clairvoyant,9,1.0,0.0

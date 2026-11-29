@@ -1,0 +1,26 @@
+[
+  {
+    "file": "a1d_raw_runs.csv",
+    "n_isolated": 20,
+    "max_wall_cpu_ratio": 1.1036,
+    "n_gt_1_18": 0
+  },
+  {
+    "file": "a2_cadence_brackets.csv",
+    "n_isolated": 39,
+    "max_wall_cpu_ratio": 1.0141,
+    "n_gt_1_18": 0
+  },
+  {
+    "file": "a3_crud_engines.csv",
+    "n_isolated": 36,
+    "max_wall_cpu_ratio": 1.0247,
+    "n_gt_1_18": 0
+  },
+  {
+    "file": "a4_attainment_sweep.csv",
+    "n_isolated": 51,
+    "max_wall_cpu_ratio": 1.0102,
+    "n_gt_1_18": 0
+  }
+]

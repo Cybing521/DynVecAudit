@@ -1,0 +1,128 @@
+[
+  {
+    "dataset": "wiki_rag384_win1",
+    "trace": "real",
+    "file": "wiki_rag384_win1__real.npz",
+    "T": 80,
+    "R": 16
+  },
+  {
+    "dataset": "wiki_rag384_win2",
+    "trace": "real",
+    "file": "wiki_rag384_win2__real.npz",
+    "T": 80,
+    "R": 16
+  },
+  {
+    "dataset": "wiki_rag384_win3",
+    "trace": "real",
+    "file": "wiki_rag384_win3__real.npz",
+    "T": 80,
+    "R": 16
+  },
+  {
+    "dataset": "wiki_sift128_win1",
+    "trace": "real",
+    "file": "wiki_sift128_win1__real.npz",
+    "T": 80,
+    "R": 16
+  },
+  {
+    "dataset": "wiki_sift128_win2",
+    "trace": "real",
+    "file": "wiki_sift128_win2__real.npz",
+    "T": 80,
+    "R": 16
+  },
+  {
+    "dataset": "wiki_sift128_win3",
+    "trace": "real",
+    "file": "wiki_sift128_win3__real.npz",
+    "T": 80,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "abrupt_s05",
+    "file": "clinc150__abrupt_s05.npz",
+    "T": 40,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "abrupt_s06",
+    "file": "clinc150__abrupt_s06.npz",
+    "T": 40,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "abrupt_s07",
+    "file": "clinc150__abrupt_s07.npz",
+    "T": 40,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "gradual_s05",
+    "file": "clinc150__gradual_s05.npz",
+    "T": 40,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "gradual_s06",
+    "file": "clinc150__gradual_s06.npz",
+    "T": 40,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "gradual_s07",
+    "file": "clinc150__gradual_s07.npz",
+    "T": 40,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "periodic_s05",
+    "file": "clinc150__periodic_s05.npz",
+    "T": 40,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "periodic_s06",
+    "file": "clinc150__periodic_s06.npz",
+    "T": 40,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "periodic_s07",
+    "file": "clinc150__periodic_s07.npz",
+    "T": 40,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "uniform_s05",
+    "file": "clinc150__uniform_s05.npz",
+    "T": 40,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "uniform_s06",
+    "file": "clinc150__uniform_s06.npz",
+    "T": 40,
+    "R": 16
+  },
+  {
+    "dataset": "clinc150",
+    "trace": "uniform_s07",
+    "file": "clinc150__uniform_s07.npz",
+    "T": 40,
+    "R": 16
+  }
+]

@@ -13,19 +13,6 @@ import pandas as pd
 
 import generate_story_figures as g
 
-_orig_std = g._std
-
-
-def _std_ext(df, sys_c, tag_c, cpu_s, att_c, rec_c, p99_c, label, min_att=None):
-    out = _orig_std(df, sys_c, tag_c, cpu_s, att_c, rec_c, p99_c, label, min_att)
-    a95 = next((c for c in ("att_0950_pct", "attainment_0950_pct") if c in df.columns), None)
-    out["att95"] = df[a95].astype(float).values if a95 else np.nan
-    out["min_rec"] = df["min_recall"].astype(float).values if "min_recall" in df.columns else np.nan
-    return out
-
-
-g._std = _std_ext
-
 FLOORS = [
     ("95% windows >= 0.965 (main)", lambda s: s["att"] >= 95.0),
     ("90% windows >= 0.965", lambda s: s["att"] >= 90.0),

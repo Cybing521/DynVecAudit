@@ -1,0 +1,297 @@
+{
+  "trace": "arxiv_cs_minilm384",
+  "R": 16,
+  "nprobe": 4,
+  "T": 40,
+  "K": 4,
+  "clock_leak_audit": {
+    "gbrt_causal": {
+      "passed": true,
+      "step_col": "_step_j",
+      "threshold": 0.85,
+      "flagged_features": {},
+      "all_rhos": {
+        "qmean8": 0.0016,
+        "qstd8": 0.1439,
+        "slope": -0.0647,
+        "q_lag4": -0.0031,
+        "q_lag3": -0.003,
+        "q_lag2": 0.0007,
+        "q_lag1": -0.003,
+        "dinc4": -0.018,
+        "base_n": 0.0,
+        "glob_qmean8": 0.0,
+        "glob_dinc4": 0.0
+      }
+    },
+    "gbrt_leaky": {
+      "passed": false,
+      "step_col": "_step_j",
+      "threshold": 0.85,
+      "flagged_features": {
+        "leak_block_j": 1.0,
+        "leak_dcum_total": 1.0
+      },
+      "all_rhos": {
+        "qmean8": 0.0016,
+        "qstd8": 0.1439,
+        "slope": -0.0647,
+        "q_lag4": -0.0031,
+        "q_lag3": -0.003,
+        "q_lag2": 0.0007,
+        "q_lag1": -0.003,
+        "dinc4": -0.018,
+        "base_n": 0.0,
+        "glob_qmean8": 0.0,
+        "glob_dinc4": 0.0,
+        "leak_block_j": 1.0,
+        "leak_dcum_shard": 0.8103,
+        "leak_dcum_total": 1.0
+      }
+    }
+  },
+  "predictor_diagnostics": [
+    {
+      "trace": "arxiv_cs_minilm384",
+      "model": "past_mean",
+      "n_blocks": 9,
+      "top1_agree_all": 0.7778,
+      "mean_jsd": 0.0026
+    },
+    {
+      "trace": "arxiv_cs_minilm384",
+      "model": "ewma_a03",
+      "n_blocks": 9,
+      "top1_agree_all": 0.8889,
+      "mean_jsd": 0.0022
+    },
+    {
+      "trace": "arxiv_cs_minilm384",
+      "model": "ewma_a07",
+      "n_blocks": 9,
+      "top1_agree_all": 0.6667,
+      "mean_jsd": 0.0024
+    },
+    {
+      "trace": "arxiv_cs_minilm384",
+      "model": "cusum_reset",
+      "n_blocks": 9,
+      "top1_agree_all": 0.6667,
+      "mean_jsd": 0.0025
+    },
+    {
+      "trace": "arxiv_cs_minilm384",
+      "model": "ridge_ar",
+      "n_blocks": 9,
+      "top1_agree_all": 0.7778,
+      "mean_jsd": 0.0021
+    },
+    {
+      "trace": "arxiv_cs_minilm384",
+      "model": "gbrt_causal",
+      "n_blocks": 9,
+      "top1_agree_all": 0.7778,
+      "mean_jsd": 0.0029
+    },
+    {
+      "trace": "arxiv_cs_minilm384",
+      "model": "gbrt_leaky",
+      "n_blocks": 9,
+      "top1_agree_all": 1.0,
+      "mean_jsd": 0.0
+    },
+    {
+      "trace": "arxiv_cs_minilm384",
+      "model": "oracle_clairvoyant",
+      "n_blocks": 9,
+      "top1_agree_all": 1.0,
+      "mean_jsd": 0.0
+    }
+  ],
+  "gate1_cadence_brackets_ops": {
+    "past_qmass_k5": {
+      "bracketed": true,
+      "policy_spend_ms": 179308135.0,
+      "lower_cadence": "c1",
+      "lower_spend_ms": 175786678.0,
+      "upper_cadence": "c2",
+      "upper_spend_ms": 200973001.0,
+      "extrapolation_risk": false
+    },
+    "forecast_ewma_a03_k5": {
+      "bracketed": true,
+      "policy_spend_ms": 179308135.0,
+      "lower_cadence": "c1",
+      "lower_spend_ms": 175786678.0,
+      "upper_cadence": "c2",
+      "upper_spend_ms": 200973001.0,
+      "extrapolation_risk": false
+    },
+    "forecast_ewma_a07_k5": {
+      "bracketed": true,
+      "policy_spend_ms": 178932221.0,
+      "lower_cadence": "c1",
+      "lower_spend_ms": 175786678.0,
+      "upper_cadence": "c2",
+      "upper_spend_ms": 200973001.0,
+      "extrapolation_risk": false
+    },
+    "forecast_cusum_reset_k5": {
+      "bracketed": true,
+      "policy_spend_ms": 180146201.0,
+      "lower_cadence": "c1",
+      "lower_spend_ms": 175786678.0,
+      "upper_cadence": "c2",
+      "upper_spend_ms": 200973001.0,
+      "extrapolation_risk": false
+    },
+    "forecast_ridge_ar_k5": {
+      "bracketed": true,
+      "policy_spend_ms": 179308135.0,
+      "lower_cadence": "c1",
+      "lower_spend_ms": 175786678.0,
+      "upper_cadence": "c2",
+      "upper_spend_ms": 200973001.0,
+      "extrapolation_risk": false
+    },
+    "forecast_gbrt_causal_k5": {
+      "bracketed": true,
+      "policy_spend_ms": 180483306.0,
+      "lower_cadence": "c1",
+      "lower_spend_ms": 175786678.0,
+      "upper_cadence": "c2",
+      "upper_spend_ms": 200973001.0,
+      "extrapolation_risk": false
+    },
+    "forecast_gbrt_leaky_k5": {
+      "bracketed": true,
+      "policy_spend_ms": 181964790.0,
+      "lower_cadence": "c1",
+      "lower_spend_ms": 175786678.0,
+      "upper_cadence": "c2",
+      "upper_spend_ms": 200973001.0,
+      "extrapolation_risk": false
+    },
+    "forecast_oracle_clairvoyant_k5": {
+      "bracketed": true,
+      "policy_spend_ms": 181964790.0,
+      "lower_cadence": "c1",
+      "lower_spend_ms": 175786678.0,
+      "upper_cadence": "c2",
+      "upper_spend_ms": 200973001.0,
+      "extrapolation_risk": false
+    },
+    "past_qmass_uncap": {
+      "bracketed": false,
+      "policy_spend_ms": 152916897.0,
+      "min_executed": [
+        "c1",
+        175786678.0
+      ],
+      "max_executed": [
+        "c8",
+        221621676.0
+      ],
+      "extrapolation_risk": true,
+      "reason": "below_min"
+    },
+    "forecast_ewma_a03_uncap": {
+      "bracketed": false,
+      "policy_spend_ms": 152827116.0,
+      "min_executed": [
+        "c1",
+        175786678.0
+      ],
+      "max_executed": [
+        "c8",
+        221621676.0
+      ],
+      "extrapolation_risk": true,
+      "reason": "below_min"
+    },
+    "forecast_ewma_a07_uncap": {
+      "bracketed": false,
+      "policy_spend_ms": 153513115.0,
+      "min_executed": [
+        "c1",
+        175786678.0
+      ],
+      "max_executed": [
+        "c8",
+        221621676.0
+      ],
+      "extrapolation_risk": true,
+      "reason": "below_min"
+    },
+    "forecast_cusum_reset_uncap": {
+      "bracketed": false,
+      "policy_spend_ms": 153175679.0,
+      "min_executed": [
+        "c1",
+        175786678.0
+      ],
+      "max_executed": [
+        "c8",
+        221621676.0
+      ],
+      "extrapolation_risk": true,
+      "reason": "below_min"
+    },
+    "forecast_ridge_ar_uncap": {
+      "bracketed": false,
+      "policy_spend_ms": 152827116.0,
+      "min_executed": [
+        "c1",
+        175786678.0
+      ],
+      "max_executed": [
+        "c8",
+        221621676.0
+      ],
+      "extrapolation_risk": true,
+      "reason": "below_min"
+    },
+    "forecast_gbrt_causal_uncap": {
+      "bracketed": false,
+      "policy_spend_ms": 152654351.0,
+      "min_executed": [
+        "c1",
+        175786678.0
+      ],
+      "max_executed": [
+        "c8",
+        221621676.0
+      ],
+      "extrapolation_risk": true,
+      "reason": "below_min"
+    },
+    "forecast_gbrt_leaky_uncap": {
+      "bracketed": false,
+      "policy_spend_ms": 154577781.0,
+      "min_executed": [
+        "c1",
+        175786678.0
+      ],
+      "max_executed": [
+        "c8",
+        221621676.0
+      ],
+      "extrapolation_risk": true,
+      "reason": "below_min"
+    },
+    "forecast_oracle_clairvoyant_uncap": {
+      "bracketed": false,
+      "policy_spend_ms": 154577781.0,
+      "min_executed": [
+        "c1",
+        175786678.0
+      ],
+      "max_executed": [
+        "c8",
+        221621676.0
+      ],
+      "extrapolation_risk": true,
+      "reason": "below_min"
+    }
+  }
+}

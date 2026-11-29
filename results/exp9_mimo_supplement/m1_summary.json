@@ -1,0 +1,12 @@
+{
+  "sharded_faiss_ivf": {
+    "n_runs": 45,
+    "spearman_ops_vs_cpu": 0.6989,
+    "gate4_pass": "45/45"
+  },
+  "sharded_hnswlib": {
+    "n_runs": 18,
+    "spearman_ops_vs_cpu": 0.8763,
+    "gate4_pass": "18/18"
+  }
+}

@@ -26,14 +26,14 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import lil_matrix
 
-sys.path.insert(0, "/workspace/pvldb/pydeps")
-sys.path.insert(0, "/workspace/qbam/external/tools")
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "engines"))
 import qbam_io as qio  # noqa: E402
 
-DATA_BASE = Path("/workspace/qbam/data")
+DATA_BASE = Path(os.environ.get("DYNVECAUDIT_DATA_BASE", str(ROOT / "data")))
 SIFT_DATA = DATA_BASE / "sift100k_u10_q2500_v2"
-OUT_DIR = Path("/workspace/pvldb/results/r3_exp3_clean_bridge")
-PY_EXE = "/workspace/qbam/external/venv/bin/python"
+OUT_DIR = Path(os.environ.get("DYNVECAUDIT_OUT_DIR", str(ROOT / "results" / "exp11")))
+PY_EXE = os.environ.get("DYNVECAUDIT_PYTHON", sys.executable)
 BASE_PROBE_MS = 5.973
 K_BLOCK = 4
 BUDGET = 5
@@ -433,7 +433,7 @@ def main() -> int:
         if (dr / "traces" / tr / "trace.bin").exists()
     ]
     env = os.environ.copy()
-    env["PYTHONPATH"] = "/workspace/pvldb/pydeps:/workspace/qbam/external/tools"
+    env["PYTHONPATH"] = str(ROOT / "engines") + (":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     log(f"=== R3-Exp 3 (bare-metal host Core-{args.core}): {len(jobs)} isolated calibrated runs ===")
     for i, (eng, knob, dr, tr, tsw, pol) in enumerate(jobs, 1):
         if (eng, tr, str(tsw), pol) in done:

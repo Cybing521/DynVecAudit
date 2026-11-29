@@ -29,13 +29,13 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import lil_matrix
 
-sys.path.insert(0, "/workspace/pvldb/pydeps")
-sys.path.insert(0, "/workspace/qbam/external/tools")
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "engines"))
 import qbam_io as qio  # noqa: E402
 
-SIFT_DATA = Path("/workspace/qbam/data/sift100k_u10_q2500_v2")
-REAL_QD_DIR = Path("/workspace/pvldb/real_stream_qd")
-OUT_DIR = Path("/workspace/pvldb/results/r4_exp12")
+SIFT_DATA = Path(os.environ.get("DYNVECAUDIT_DATA_ROOT", str(ROOT / "data" / "sift100k_u10_q2500_v2")))
+REAL_QD_DIR = Path(os.environ.get("DYNVECAUDIT_REAL_QD_DIR", str(ROOT / "results" / "exp11" / "real_stream_qd")))
+OUT_DIR = Path(os.environ.get("DYNVECAUDIT_OUT_DIR", str(ROOT / "results" / "exp12")))
 BASE_PROBE_MS = 5.973
 K_BLOCK = 4
 

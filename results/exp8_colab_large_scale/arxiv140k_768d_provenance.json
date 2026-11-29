@@ -1,0 +1,11 @@
+{
+  "workload": "arxiv140k_768d",
+  "encoder": "BAAI/bge-base-en-v1.5",
+  "dim": 768,
+  "n_init": 60000,
+  "n_final_live": 100000,
+  "n_queries": 40000,
+  "date_start_utc": "2023-02-18T08:55:54Z",
+  "date_end_utc": "2024-08-29T17:59:54Z",
+  "gpu_encode_s": 164.39
+}

@@ -1,0 +1,724 @@
+{
+  "exp5": {
+    "sift128_rows": 110,
+    "churn_rows": 50,
+    "configs": 11
+  },
+  "trap4": {
+    "total_runs": 186,
+    "cross_socket_p99_ratio": 10.096375321737929
+  },
+  "clean_abrupt_tsw": {
+    "past_qmass_clean_s": {
+      "16": 507.3426395,
+      "24": 547.83951,
+      "28": 555.900055
+    },
+    "gbrt_causal_clean_s": {
+      "16": 519.619023,
+      "24": 556.778336,
+      "28": 571.289823
+    },
+    "past_qmass_dirty_s": {
+      "16": 855.6332831415,
+      "24": 930.6174272895,
+      "28": 951.6219155524999
+    }
+  },
+  "exp2": {
+    "n_total_runs": 575,
+    "cadence_bracket_pass_count": 25,
+    "gbrt_leaky_flagged": {
+      "leak_block_j": 1.0,
+      "leak_dcum_shard": 0.8877,
+      "leak_dcum_total": 1.0
+    }
+  },
+  "trap2_leakage_2x2": {
+    "fixedhub_gbrt_leaky_gcr": 93.46,
+    "fixedhub_gbrt_causal_gcr": 77.976,
+    "randhub_gbrt_leaky_gcr": 92.55000000000001,
+    "randhub_gbrt_causal_gcr": 77.23400000000001,
+    "randhub_past_qmass_cpu_s": 271.020624
+  },
+  "crossmodal_real": {
+    "datasets": 7,
+    "total_rows_summarized": 989
+  },
+  "scale_arch_transfer": {
+    "suites": 19,
+    "rows": [
+      {
+        "suite": "SIFT-100K ($B{=}9$, Xeon)",
+        "n_traces": 25,
+        "c2_gcr": 34.8148,
+        "pq_gcr": 90.31400000000001,
+        "pq_lbl": "PQ",
+        "alt_lbl": "GBRT-Causal",
+        "alt_gcr": 90.4436,
+        "ora_gcr": 96.1148,
+        "pq_cpu_s": 674.2814903999999,
+        "pq_ops_m": 3308.6114498
+      },
+      {
+        "suite": "Canon25 ($B{=}4$, Xeon)",
+        "n_traces": 25,
+        "c2_gcr": 30.22698334020512,
+        "pq_gcr": 68.24573185260459,
+        "pq_lbl": "PQ-paced",
+        "alt_lbl": "MILP-$B4$",
+        "alt_gcr": 80.80686356971476,
+        "ora_gcr": 96.1134960577283,
+        "pq_cpu_s": 655.2324940358401,
+        "pq_ops_m": 4150.5790382
+      },
+      {
+        "suite": "SIFT-300K (Scale 3$\\times$)",
+        "n_traces": 4,
+        "c2_gcr": 40.760000000000005,
+        "pq_gcr": 92.8925,
+        "pq_lbl": "PQ",
+        "alt_lbl": "GBRT-Causal",
+        "alt_gcr": 90.82000000000001,
+        "ora_gcr": 96.5825,
+        "pq_cpu_s": 560.7167724999999,
+        "pq_ops_m": 3144.56566575
+      },
+      {
+        "suite": "SIFT-600K (Scale 6$\\times$)",
+        "n_traces": 4,
+        "c2_gcr": 36.402499999999996,
+        "pq_gcr": 93.15249999999999,
+        "pq_lbl": "PQ",
+        "alt_lbl": "GBRT-Causal",
+        "alt_gcr": 92.3275,
+        "ora_gcr": 97.24249999999999,
+        "pq_cpu_s": 628.7253175,
+        "pq_ops_m": 3244.46596775
+      },
+      {
+        "suite": "SIFT-1M (Scale 10$\\times$)",
+        "n_traces": 12,
+        "c2_gcr": 29.195337177934167,
+        "pq_gcr": 93.33688560622554,
+        "pq_lbl": "PQ",
+        "alt_lbl": "Max-Delta",
+        "alt_gcr": 60.41204836004653,
+        "ora_gcr": 97.24676048503281,
+        "pq_cpu_s": 614.7482442189166,
+        "pq_ops_m": 3208.9819960833333
+      },
+      {
+        "suite": "Xeon 8352V (Cross-Arch)",
+        "n_traces": 7,
+        "c2_gcr": 29.31285714285714,
+        "pq_gcr": 83.79142857142857,
+        "pq_lbl": "PQ",
+        "alt_lbl": "PQ-Refresh",
+        "alt_gcr": 84.07714285714285,
+        "ora_gcr": NaN,
+        "pq_cpu_s": 500.95439,
+        "pq_ops_m": 3096.341111571429
+      },
+      {
+        "suite": "EPYC 7343 (Cross-Arch)",
+        "n_traces": 5,
+        "c2_gcr": 38.827999999999996,
+        "pq_gcr": 90.696,
+        "pq_lbl": "PQ",
+        "alt_lbl": "PQ-Refresh",
+        "alt_gcr": 90.696,
+        "ora_gcr": NaN,
+        "pq_cpu_s": 285.66957,
+        "pq_ops_m": 3346.154858
+      },
+      {
+        "suite": "Del. Runbook (Clust./Slid.)",
+        "n_traces": 6,
+        "c2_gcr": 27.018333333333334,
+        "pq_gcr": 83.22833333333334,
+        "pq_lbl": "PQ",
+        "alt_lbl": "PQ-Refresh",
+        "alt_gcr": 83.22833333333334,
+        "ora_gcr": 93.41000000000001,
+        "pq_cpu_s": 440.58419,
+        "pq_ops_m": 2679.3318065
+      },
+      {
+        "suite": "Seasonal Pos-Ctrl ($T{=}40$)",
+        "n_traces": 10,
+        "c2_gcr": NaN,
+        "pq_gcr": 79.825,
+        "pq_lbl": "PQ",
+        "alt_lbl": "Seas.-ACF",
+        "alt_gcr": 79.77499999999999,
+        "ora_gcr": 93.233,
+        "pq_cpu_s": 553.149752,
+        "pq_ops_m": 3399.2667503000002
+      },
+      {
+        "suite": "Long-Seasonal ($T{=}40$)",
+        "n_traces": 6,
+        "c2_gcr": NaN,
+        "pq_gcr": 82.02646235368117,
+        "pq_lbl": "EWMA",
+        "alt_lbl": "Seas.-ACF",
+        "alt_gcr": 82.02646235368117,
+        "ora_gcr": 95.85623918585333,
+        "pq_cpu_s": 125.99838859833335,
+        "pq_ops_m": 701.5249021666666
+      },
+      {
+        "suite": "Long-Seasonal ($T{=}80$)",
+        "n_traces": 6,
+        "c2_gcr": NaN,
+        "pq_gcr": 88.93123549719593,
+        "pq_lbl": "EWMA",
+        "alt_lbl": "Seas.-ACF",
+        "alt_gcr": 94.79530734479503,
+        "ora_gcr": 96.2931725967623,
+        "pq_cpu_s": 362.1768326943333,
+        "pq_ops_m": 2018.462453
+      },
+      {
+        "suite": "Long-Seasonal ($T{=}120$)",
+        "n_traces": 6,
+        "c2_gcr": NaN,
+        "pq_gcr": 90.60712283166637,
+        "pq_lbl": "EWMA",
+        "alt_lbl": "Seas.-ACF",
+        "alt_gcr": 95.68009859591898,
+        "ora_gcr": 96.20024500401382,
+        "pq_cpu_s": 656.0448973675,
+        "pq_ops_m": 3563.9357356666665
+      },
+      {
+        "suite": "arXiv-CS (140K, $B{=}5$)",
+        "n_traces": 1,
+        "c2_gcr": 46.0439,
+        "pq_gcr": 82.0149,
+        "pq_lbl": "PQ",
+        "alt_lbl": "EWMA-0.7",
+        "alt_gcr": 82.6391,
+        "ora_gcr": 77.604,
+        "pq_cpu_s": NaN,
+        "pq_ops_m": 179.308135
+      },
+      {
+        "suite": "BigANN-1M (10$\\times$, $B{=}5$)",
+        "n_traces": 9,
+        "c2_gcr": 19.465555555555554,
+        "pq_gcr": 68.54222222222222,
+        "pq_lbl": "EWMA",
+        "alt_lbl": "Max-Delta",
+        "alt_gcr": 76.58111111111111,
+        "ora_gcr": 76.91888888888889,
+        "pq_cpu_s": NaN,
+        "pq_ops_m": 150.3290147777778
+      },
+      {
+        "suite": "BigANN-2M (20$\\times$, $B{=}5$)",
+        "n_traces": 9,
+        "c2_gcr": 19.448888888888888,
+        "pq_gcr": 68.4388888888889,
+        "pq_lbl": "EWMA",
+        "alt_lbl": "Max-Delta",
+        "alt_gcr": 76.45444444444445,
+        "ora_gcr": 76.81444444444443,
+        "pq_cpu_s": NaN,
+        "pq_ops_m": 300.59291733333333
+      },
+      {
+        "suite": "BigANN-5M (50$\\times$, $B{=}5$)",
+        "n_traces": 9,
+        "c2_gcr": 19.47,
+        "pq_gcr": 68.40666666666667,
+        "pq_lbl": "EWMA",
+        "alt_lbl": "Max-Delta",
+        "alt_gcr": 76.47222222222223,
+        "ora_gcr": 76.80444444444444,
+        "pq_cpu_s": NaN,
+        "pq_ops_m": 750.7107814444444
+      },
+      {
+        "suite": "BigANN-10M (100$\\times$, $B{=}5$)",
+        "n_traces": 9,
+        "c2_gcr": 19.366666666666664,
+        "pq_gcr": 68.39,
+        "pq_lbl": "EWMA",
+        "alt_lbl": "Max-Delta",
+        "alt_gcr": 76.51222222222222,
+        "ora_gcr": 76.90888888888888,
+        "pq_cpu_s": NaN,
+        "pq_ops_m": 1505.203818111111
+      },
+      {
+        "suite": "arXiv 768-d (140K, $B{=}5$)",
+        "n_traces": 1,
+        "c2_gcr": 78.93,
+        "pq_gcr": 83.53,
+        "pq_lbl": "PQ",
+        "alt_lbl": "EWMA-0.7",
+        "alt_gcr": 83.53,
+        "ora_gcr": 79.56,
+        "pq_cpu_s": NaN,
+        "pq_ops_m": 46.237994
+      },
+      {
+        "suite": "arXiv-All 1M (384-d, $B{=}5$)",
+        "n_traces": 1,
+        "c2_gcr": 82.19,
+        "pq_gcr": 75.0,
+        "pq_lbl": "PQ",
+        "alt_lbl": "Max-Delta",
+        "alt_gcr": 76.14,
+        "ora_gcr": 76.1,
+        "pq_cpu_s": NaN,
+        "pq_ops_m": 478.745049
+      }
+    ]
+  },
+  "headroom": {
+    "c2_gcr_min_pct": 29.195337177934167,
+    "c2_gcr_max_pct": 40.760000000000005,
+    "pq_gcr_min_pct": 83.79142857142857,
+    "pq_gcr_max_pct": 93.33688560622554,
+    "prop1_gcr_pct": 100.0
+  },
+  "exp6_exp7": {
+    "exp6_isolated_clean_count": 146,
+    "exp6_a1d_rows": 70,
+    "exp6_a2_rows": 39,
+    "exp6_a3_rows": 48,
+    "exp6_a4_rows": 17,
+    "exp7_arxiv_rows": 10,
+    "exp7_sift1m_rows": 17,
+    "exp8_rows": 35,
+    "exp9_r1_s1_rows": 60,
+    "exp9_s2_scale_rows": 34
+  },
+  "audits": {
+    "m1_bridge": {
+      "sharded_faiss_ivf": {
+        "n_runs": 45,
+        "n_traces": 5,
+        "spearman_ops_vs_cpu": 0.6989,
+        "spearman_ops_vs_cpu_intra_mean": 0.9045,
+        "gate4_pass": "45/45",
+        "max_wall_cpu": 1.0063,
+        "pq_cpu_saved_pct": 7.03
+      },
+      "sharded_hnswlib": {
+        "n_runs": 18,
+        "n_traces": 3,
+        "spearman_ops_vs_cpu": 0.8763,
+        "spearman_ops_vs_cpu_intra_mean": 0.8288,
+        "gate4_pass": "18/18",
+        "max_wall_cpu": 1.0024,
+        "pq_cpu_saved_pct": 9.73
+      }
+    },
+    "m2_quantized": {
+      "n_runs": 39,
+      "max_wall_cpu": 1.0114,
+      "gate4_pass": "39/39"
+    },
+    "m3_qu_crossover": {
+      "n_runs": 30,
+      "max_wall_cpu": 1.0106,
+      "gate4_pass": "30/30",
+      "crossover_qu_est": 4.4
+    },
+    "heldout_schedule": [
+      {
+        "split_protocol": "heldout_schedule",
+        "policy": "gbrt_causal",
+        "exact_scan_ops": 3338007682.0,
+        "gcr_pct": 78.08636363636364,
+        "switch_block_top1": 0.0
+      },
+      {
+        "split_protocol": "heldout_schedule",
+        "policy": "gbrt_leaky",
+        "exact_scan_ops": 3287880459.181818,
+        "gcr_pct": 80.11181818181818,
+        "switch_block_top1": 0.0
+      },
+      {
+        "split_protocol": "schedule_invariant",
+        "policy": "ewma_a03",
+        "exact_scan_ops": 3671067655.818182,
+        "gcr_pct": 65.11,
+        "switch_block_top1": NaN
+      },
+      {
+        "split_protocol": "schedule_invariant",
+        "policy": "fixed_c2",
+        "exact_scan_ops": 4748508911.363636,
+        "gcr_pct": 22.30090909090909,
+        "switch_block_top1": NaN
+      },
+      {
+        "split_protocol": "schedule_invariant",
+        "policy": "oracle_1blk",
+        "exact_scan_ops": 2991852794.0,
+        "gcr_pct": 91.61454545454545,
+        "switch_block_top1": NaN
+      },
+      {
+        "split_protocol": "schedule_invariant",
+        "policy": "past_qmass",
+        "exact_scan_ops": 3391975527.3636365,
+        "gcr_pct": 75.86181818181818,
+        "switch_block_top1": NaN
+      },
+      {
+        "split_protocol": "shared_schedule",
+        "policy": "gbrt_causal",
+        "exact_scan_ops": 3399621243.7272725,
+        "gcr_pct": 75.56818181818181,
+        "switch_block_top1": 0.0
+      },
+      {
+        "split_protocol": "shared_schedule",
+        "policy": "gbrt_leaky",
+        "exact_scan_ops": 3041237585.4545455,
+        "gcr_pct": 89.57545454545455,
+        "switch_block_top1": 0.09090909090909091
+      }
+    ],
+    "b1_taus": {
+      "0.0": 1.0,
+      "0.5": 1.0,
+      "1.0": 1.0,
+      "2.0": 0.8667
+    },
+    "b2_horizon": [
+      {
+        "horizon_H_win": 1,
+        "pair_flip_vs_H4_pct": 20.330000000000002,
+        "best_action_match_pct": 50.0
+      },
+      {
+        "horizon_H_win": 2,
+        "pair_flip_vs_H4_pct": 9.081999999999999,
+        "best_action_match_pct": 85.0
+      },
+      {
+        "horizon_H_win": 3,
+        "pair_flip_vs_H4_pct": 3.526,
+        "best_action_match_pct": 100.0
+      },
+      {
+        "horizon_H_win": 4,
+        "pair_flip_vs_H4_pct": 0.0,
+        "best_action_match_pct": 100.0
+      }
+    ],
+    "protocol_reaudit": [
+      {
+        "benchmark_protocol": "CANDOR-Bench Fixed-Knob (ef64/np16, no Att@0.965 floor)",
+        "suite": "Xeon Core-0 100K Drift (5 C++/Rust engines)",
+        "ranking_metric": "Total CPU (s) [np16/ef64 vs Floor>=95%]",
+        "n_engines": 5,
+        "pair_flips": 1,
+        "total_pairs": 10,
+        "pair_flip_pct": 10.0,
+        "kendall_tau": 0.8,
+        "winner_published_protocol": "faiss_ivf",
+        "winner_dynvecaudit_protocol": "faiss_ivf",
+        "top1_flip": false,
+        "notes": "FAISS np16 (93.3% Att) & hnswlib ef64 (70.8% Att) appear cheapest; floor calibration promotes FAISS np24 & FreshDiskANN L64 ahead of hnswlib ef96."
+      },
+      {
+        "benchmark_protocol": "Mean-Recall / Default-Knob Protocol (no Att@0.965 floor)",
+        "suite": "Ryzen Core-8 Exp 5A (6 open-source engines)",
+        "ranking_metric": "Total CPU (s) [Default vs Floor>=95%]",
+        "n_engines": 6,
+        "pair_flips": 6,
+        "total_pairs": 15,
+        "pair_flip_pct": 40.0,
+        "kendall_tau": 0.2,
+        "winner_published_protocol": "faiss_ivf",
+        "winner_dynvecaudit_protocol": "faiss_ivf",
+        "top1_flip": false,
+        "notes": "Quake rt097 (33.3s, 77.5% Att) and Annoy re4 (56.9s, 2.2% Att) outrank floor-compliant DiskANN L64 and hnswlib ef128 when Att@0.965 is omitted."
+      },
+      {
+        "benchmark_protocol": "Unisolated Cross-NUMA 8-Worker Wall Time",
+        "suite": "Dual Xeon 5 C++ Engines (100K Drift)",
+        "ranking_metric": "Wall (s) [Cross-NUMA 8w] vs Isolated Core-0 CPU (s)",
+        "n_engines": 5,
+        "pair_flips": 1,
+        "total_pairs": 10,
+        "pair_flip_pct": 10.0,
+        "kendall_tau": 0.8,
+        "winner_published_protocol": "annoy",
+        "winner_dynvecaudit_protocol": "faiss_ivf",
+        "top1_flip": true,
+        "notes": "Cross-NUMA 8w wall time flips Top-1 winner from FAISS-IVF to Annoy."
+      },
+      {
+        "benchmark_protocol": "Big-ANN'23 Style Multi-Thread (8t) Wall Time vs Single-Core",
+        "suite": "Dual Xeon 5 C++ Engines (100K Drift)",
+        "ranking_metric": "Wall (s) [MT-8t] vs Isolated Core-0 CPU (s)",
+        "n_engines": 5,
+        "pair_flips": 4,
+        "total_pairs": 10,
+        "pair_flip_pct": 40.0,
+        "kendall_tau": 0.2,
+        "winner_published_protocol": "faiss_ivf",
+        "winner_dynvecaudit_protocol": "faiss_ivf",
+        "top1_flip": false,
+        "notes": "Multithreaded concurrency changes relative ordering across 40% of pairs (tau=0.200), separating concurrency scaling from single-core algorithmic cost."
+      },
+      {
+        "benchmark_protocol": "Big-ANN'23 Mean-Recall (no Att@0.965 floor) at 5M Scale",
+        "suite": "BigANN-5M Drift (4 engines, 8t)",
+        "ranking_metric": "Dyn Wall (s) [Fixed ef96 vs Floor>=95%]",
+        "n_engines": 4,
+        "pair_flips": 1,
+        "total_pairs": 6,
+        "pair_flip_pct": 16.67,
+        "kendall_tau": 0.6667,
+        "winner_published_protocol": "hnswlib",
+        "winner_dynvecaudit_protocol": "faiss_ivf",
+        "top1_flip": true,
+        "notes": "Fixed ef96 scores 0.9545 mean recall yet 0.0% Att@0.965 at 5M, flipping Top-1 from hnswlib (26.99s) to floor-compliant FAISS-IVF np64 (36.61s)."
+      },
+      {
+        "benchmark_protocol": "Big-ANN'23 Uncalibrated Fixed-ef Protocol at 10M Scale",
+        "suite": "BigANN-10M Drift (3 engines, 8t)",
+        "ranking_metric": "Dyn Wall (s) [Fixed ef96 vs Floor>=95%]",
+        "n_engines": 3,
+        "pair_flips": 1,
+        "total_pairs": 3,
+        "pair_flip_pct": 33.33,
+        "kendall_tau": 0.3333,
+        "winner_published_protocol": "hnswlib",
+        "winner_dynvecaudit_protocol": "faiss_ivf",
+        "top1_flip": true,
+        "notes": "At 10M scale, fixed ef96 drops to 0.9426-0.9433 mean recall (0.0% Att@0.965 and 0.0% Att@0.950), flipping Top-1 from hnswlib (57.54s) to floor-compliant FAISS-IVF np64 (72.94s, 0.9810 recall)."
+      },
+      {
+        "benchmark_protocol": "CANDOR/Big-ANN Mean-Recall vs Att@0.965 >= 95% on 1M CRUD20",
+        "suite": "Xeon Core-0 BigANN-1M CRUD-20%",
+        "ranking_metric": "Total CPU (s) [np32 vs Floor np64]",
+        "n_engines": 4,
+        "pair_flips": 0,
+        "total_pairs": 6,
+        "pair_flip_pct": 0.0,
+        "kendall_tau": 1.0,
+        "winner_published_protocol": "faiss_ivf",
+        "winner_dynvecaudit_protocol": "faiss_ivf",
+        "top1_flip": false,
+        "notes": "At 1M CRUD-20%, FAISS-IVF needs np64 (13.3s, +70% query cost over np32 7.8s) to clear 95% attainment, whereas ranking stays intact once np64 is tuned."
+      }
+    ]
+  },
+  "canon25_sift1m_pulls": {
+    "canon25": {
+      "rows": 275,
+      "traces": 25,
+      "max_wall_cpu": 1.5975,
+      "gcr_pct": {
+        "fixed_c1_merge": 52.51,
+        "fixed_c2_merge": 30.23,
+        "forecast_oracle": 96.11,
+        "gbrt_single_stream": 90.99,
+        "max_delta_b4": 51.68,
+        "max_delta_sp1": 56.08,
+        "noop": 100.0,
+        "online_milp_b4": 80.81,
+        "past_qmass_b4_greedy": 53.53,
+        "past_qmass_b4_paced": 68.25,
+        "past_qmass_sp1": 90.31
+      }
+    },
+    "sift1m_n12": {
+      "rows": 72,
+      "traces": 12,
+      "max_wall_cpu": 1.3103,
+      "gcr_pct": {
+        "fixed_c1_merge": 49.54,
+        "fixed_c2_merge": 29.2,
+        "forecast_oracle": 97.25,
+        "max_delta_sp1": 60.41,
+        "noop": 100.0,
+        "past_qmass_sp1": 93.34
+      }
+    }
+  },
+  "unmerged_extensions": {
+    "colab_smt_8w": {
+      "faiss_hnsw_ef64": {
+        "cpu_inf_8w_mean": 1.59,
+        "p99_inf_8w_mean": 2.55,
+        "p99_inf_8w_max": 3.81,
+        "wc_8w_mean": 1.0469,
+        "wc_8w_max": 1.0502
+      },
+      "faiss_ivf_np32": {
+        "cpu_inf_8w_mean": 1.85,
+        "p99_inf_8w_mean": 2.79,
+        "p99_inf_8w_max": 2.89,
+        "wc_8w_mean": 1.0626,
+        "wc_8w_max": 1.0694
+      },
+      "hnswlib_ef64": {
+        "cpu_inf_8w_mean": 1.77,
+        "p99_inf_8w_mean": 2.92,
+        "p99_inf_8w_max": 3.71,
+        "wc_8w_mean": 1.0431,
+        "wc_8w_max": 1.0457
+      },
+      "usearch_ef64": {
+        "cpu_inf_8w_mean": 1.57,
+        "p99_inf_8w_mean": 2.17,
+        "p99_inf_8w_max": 2.4,
+        "wc_8w_mean": 1.0428,
+        "wc_8w_max": 1.0461
+      }
+    },
+    "canon25_b4_ablation": {
+      "fixed_c2_merge": {
+        "acts": 5.0,
+        "cpu_s": 756.3,
+        "gcr_pct": 30.2
+      },
+      "max_delta_b4": {
+        "acts": 4.0,
+        "cpu_s": 717.2,
+        "gcr_pct": 51.7
+      },
+      "past_qmass_b4_greedy": {
+        "acts": 4.0,
+        "cpu_s": 704.4,
+        "gcr_pct": 53.5
+      },
+      "past_qmass_b4_paced": {
+        "acts": 5.0,
+        "cpu_s": 655.2,
+        "gcr_pct": 68.2
+      },
+      "online_milp_b4": {
+        "acts": 4.0,
+        "cpu_s": 638.4,
+        "gcr_pct": 80.8
+      }
+    },
+    "wikimedia_dual_modality": {
+      "sift128": {
+        "past_qmass_k2": 57.2,
+        "past_qmass_k3": 68.9,
+        "past_qmass_k5": 84.2,
+        "past_qmass_k8": 93.0,
+        "past_qmass_uncap": 95.5,
+        "fixed_c2_merge": 53.7,
+        "forecast_gbrt_causal_k5": 88.8
+      },
+      "rag384": {
+        "past_qmass_k2": 45.0,
+        "past_qmass_k3": 55.6,
+        "past_qmass_k5": 72.4,
+        "past_qmass_k8": 88.0,
+        "past_qmass_uncap": 94.4,
+        "fixed_c2_merge": 72.6,
+        "forecast_gbrt_causal_k5": 72.5
+      }
+    },
+    "same_numa_4w_bridge": {
+      "annoy": {
+        "cpu_inf": 1.14,
+        "p99_inf": 1.21,
+        "wall_cpu": 1.015
+      },
+      "diskann": {
+        "cpu_inf": 1.12,
+        "p99_inf": 1.18,
+        "wall_cpu": 1.007
+      },
+      "faiss_ivf": {
+        "cpu_inf": 1.43,
+        "p99_inf": 5.26,
+        "wall_cpu": 1.141
+      },
+      "hnswlib": {
+        "cpu_inf": 1.18,
+        "p99_inf": 1.24,
+        "wall_cpu": 1.009
+      },
+      "usearch": {
+        "cpu_inf": 1.17,
+        "p99_inf": 1.16,
+        "wall_cpu": 1.004
+      }
+    }
+  },
+  "gate3_stats": {
+    "track_cf_1w_vs_4w": [
+      {
+        "trace": "cf_crud30_abrupt_s05",
+        "mean_rho_1w_vs_4w": 0.9129901960784313,
+        "best_action_match": "3/4",
+        "pair_flip_pct": 10.477941176470589,
+        "noop_q4_over_q1": 4.461665527216701
+      },
+      {
+        "trace": "cf_crud50_abrupt_s05",
+        "mean_rho_1w_vs_4w": 0.8762254901960784,
+        "best_action_match": "3/4",
+        "pair_flip_pct": 12.132352941176471,
+        "noop_q4_over_q1": 4.415611693463739
+      },
+      {
+        "trace": "cf_u10_abrupt_s05",
+        "mean_rho_1w_vs_4w": 0.8805147058823529,
+        "best_action_match": "3/4",
+        "pair_flip_pct": 13.051470588235293,
+        "noop_q4_over_q1": 4.493840092919894
+      },
+      {
+        "trace": "cf_u10_gradual_s06",
+        "mean_rho_1w_vs_4w": 0.684436274509804,
+        "best_action_match": "1/4",
+        "pair_flip_pct": 24.264705882352942,
+        "noop_q4_over_q1": 4.521445980070001
+      },
+      {
+        "trace": "cf_u10_uniform_s05",
+        "mean_rho_1w_vs_4w": 0.22487745098039216,
+        "best_action_match": "0/4",
+        "pair_flip_pct": 41.72794117647059,
+        "noop_q4_over_q1": 4.49512533298958
+      }
+    ],
+    "tombstone_refresh_vs_merge": [
+      {
+        "crud": "crud00",
+        "past_qmass_merge_s": 288.37770166666667,
+        "past_qmass_refresh_s": 303.55705
+      },
+      {
+        "crud": "crud10",
+        "past_qmass_merge_s": 235.962495,
+        "past_qmass_refresh_s": 233.05904500000003
+      },
+      {
+        "crud": "crud20",
+        "past_qmass_merge_s": 295.5124383333333,
+        "past_qmass_refresh_s": 245.364585
+      },
+      {
+        "crud": "crud30",
+        "past_qmass_merge_s": 212.7667483333333,
+        "past_qmass_refresh_s": 207.66662833333334
+      },
+      {
+        "crud": "crud50",
+        "past_qmass_merge_s": 242.83508166666667,
+        "past_qmass_refresh_s": 243.25569
+      }
+    ]
+  }
+}

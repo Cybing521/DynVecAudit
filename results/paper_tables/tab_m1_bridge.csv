@@ -1,0 +1,15 @@
+engine,eng_disp,policy,pol_disp,n_traces,total_cpu_s,maint_cpu_s,gcr_ops_pct,mean_recall,att_0965_pct,max_wc
+sharded_faiss_ivf,FAISS-IVF (16-sh),noop,No-Op ($B=0$),5,66.41532,0.20305999999999996,,0.9864219999999999,98.0,1.0022
+sharded_faiss_ivf,FAISS-IVF (16-sh),fixed_c2,Fixed $c=2$ ($B=5$),5,64.65374,0.26192,14.376,0.986006,98.0,1.0027
+sharded_faiss_ivf,FAISS-IVF (16-sh),past_qmass,Past-QMass ($B=5$),5,61.7462,0.25076,62.507999999999996,0.985136,97.5,1.0032
+sharded_faiss_ivf,FAISS-IVF (16-sh),ewma_a03,EWMA ($\alpha=0.3$),5,61.849419999999995,0.24980000000000002,56.398,0.9849840000000001,97.5,1.0024
+sharded_faiss_ivf,FAISS-IVF (16-sh),gbrt_causal,GBRT-Causal ($B=5$),5,61.963,0.24977999999999997,63.848,0.985184,97.5,1.0024
+sharded_faiss_ivf,FAISS-IVF (16-sh),gbrt_leaky,GBRT-Leaky (flagged),5,61.646939999999994,0.24935999999999997,68.164,0.9852599999999999,97.5,1.0023
+sharded_faiss_ivf,FAISS-IVF (16-sh),online_milp,Online MILP ($B=5$),5,62.379780000000004,0.25606,56.398,0.9849840000000001,97.5,1.0058
+sharded_faiss_ivf,FAISS-IVF (16-sh),oracle_1blk,Oracle-1blk ($B=5$),5,61.141560000000005,0.25398,72.15799999999999,0.9852019999999999,97.5,1.0063
+sharded_hnswlib,hnswlib (16-sh),noop,No-Op ($B=0$),3,69.8291,0.20686666666666667,,0.99092,100.0,1.002
+sharded_hnswlib,hnswlib (16-sh),fixed_c2,Fixed $c=2$ ($B=5$),3,70.36046666666667,4.6621,12.406666666666666,0.9906,100.0,1.0019
+sharded_hnswlib,hnswlib (16-sh),past_qmass,Past-QMass ($B=5$),3,63.03716666666667,3.476566666666667,54.73666666666666,0.98897,100.0,1.0024
+sharded_hnswlib,hnswlib (16-sh),ewma_a03,EWMA ($\alpha=0.3$),3,63.84446666666667,3.3958999999999997,47.35999999999999,0.9891566666666667,100.0,1.0024
+sharded_hnswlib,hnswlib (16-sh),gbrt_causal,GBRT-Causal ($B=5$),3,62.5554,3.4540666666666664,59.870000000000005,0.98897,100.0,1.0024
+sharded_hnswlib,hnswlib (16-sh),gbrt_leaky,GBRT-Leaky (flagged),3,60.488566666666664,3.5530000000000004,66.87333333333333,0.9889666666666667,100.0,1.0024

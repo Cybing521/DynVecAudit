@@ -12,8 +12,8 @@ Official reproducibility artifact for the **PVLDB Volume 20 (VLDB 2027)** Experi
 
 ### Five Audit Checks (`hygiene/audit_hygiene.py`)
 
-1. **Quality Floor (`Recall@10 >= 0.965` in `>= 95%` of windows per run)**: Filters sub-floor configurations (`†`) before comparing engine cost, preventing mean-recall masking of late-window collapses (verified across `10` floor definitions up to strict `0.98` and `0.99` floors, `Big-ANN'23`-style 1M streaming runbooks regenerated on a 2M `Big-ANN-10M` slice, and solo CCD0 Core-2 `GIST-960` $M \in \{16, 32, 48\}$ fairness ablations + shuffled-order rebuild controls).
-2. **Check P — Placement & Symmetric Contention (`check_contamination`)**: Enforces single-thread execution (`OMP_NUM_THREADS=1`), physical core/CCD isolation within one NUMA node, zero cross-batch pooling, $\text{wall}/\text{CPU} \le 1.18$, and a co-scheduled 192 KB L2-GEMV probe slowdown $\le 1.25\times$ (catching silent hyper-thread contention where $\text{wall}/\text{CPU} \approx 1.00$; `45/45` calibration separation, `0/290` CCD-isolated out-of-sample false positives, `68/68` true positives $\ge 1.78\times$ on Ryzen, `0/115` shared-L3 CCD blind spot, while exposing `2/6` graph near-tie flips + `2/3` IVF `np24/32` inversions), with paired-bootstrap confidence intervals (`paired_bootstrap_ci`).
+1. **Check Q — Quality Floor (`Recall@10 >= 0.965` in `>= 95%` of windows per run)**: Filters sub-floor configurations (`†`) before comparing engine cost, preventing mean-recall masking of late-window collapses (verified across `10` floor definitions up to strict `0.98` and `0.99` floors, matched-threshold decompositions at $\tau \in \{0.95, 0.965\}$, `Big-ANN'23`-style 1M streaming runbooks regenerated on a 2M `Big-ANN-10M` slice, and solo CCD0 `GIST-960` $M \in \{16, 32, 48\}$ fairness ablations + shuffled-order rebuild controls).
+2. **Check P — Placement & Symmetric Contention (`check_contamination`)**: Enforces single-thread execution (`OMP_NUM_THREADS=1`), physical core/CCD isolation within one NUMA node, zero cross-batch pooling, $\text{wall}/\text{CPU} \le 1.18$, and a co-scheduled 192 KB L2-GEMV probe slowdown $\le 1.25\times$ (catching silent hyper-thread contention where $\text{wall}/\text{CPU} \approx 1.00$; `45/45` calibration separation, `0/290` CCD-isolated out-of-sample false positives, `68/68` true positives $\ge 1.78\times$ on Ryzen, `0/115` shared-L3 CCD blind spot, and `n=5` paired-bootstrap contention flips), with paired-bootstrap confidence intervals (`paired_bootstrap_ci`).
 3. **Check C — Executed Cadence Bracket (`check_cadence_bracket`)**: Requires every budgeted policy spend $M(\pi)$ to be bracketed between two *executed* adjacent integer cadences ($M(c{+}1) \le M(\pi) \le M(c)$), preventing linear-interpolation distortion across concave cost frontiers.
 4. **Check S — Split & Clock Leakage (`check_clock_leak`)**: Requires train/test splits that randomize both hotspot shards and switch times ($t_{\text{sw}}$), alongside Spearman rank correlation filtering ($|\rho_{\text{Spearman}}(f, j)| < 0.70$), quarantining leaky counters from causal comparisons.
 5. **Check H — End-of-Trace Counterfactual Horizon & Tombstone Semantics**: Accumulates counterfactual credit to the end of the trace ($H = \infty$) and separates tombstone-reclaiming `refresh` from append-compacting `merge` under deletions.
@@ -22,28 +22,40 @@ Official reproducibility artifact for the **PVLDB Volume 20 (VLDB 2027)** Experi
 
 ## Repository Layout
 
+- `results/` — Complete sanitized experimental corpus (`336` files, `~20.8 MB`), including all bare-metal/cloud CSV/JSON run logs, `track_cf/*.jsonl` full-trace logs, and `exp11/real_stream_qd/*.npz` real-timestamp arrival matrices. Verified by `scripts/verify_run_counts.py`.
+- `DATA_MANIFEST.md` — Dataset download URLs, GPU ground-truth preparation scripts, random seeds, sanitized hardware specs, and exact Table/Figure-to-script traceability map.
 - `hygiene/` — Standalone, dependency-free measurement-hygiene verifier (`audit_hygiene.py --self-test`).
 - `engines/` — Unified multi-engine lifecycle harness (`window_harness.py`, `qbam_io.py`, `diskann_driver.cpp`, `backends/{faiss_ivf,hnswlib_mut,annoy_rebuild,usearch_mut}.py`, plus `quake` and `diskann`).
 - `replay/` — Deterministic C++17 counterfactual replay simulator (`qbam_replay` + 8 core unit tests, CMake + `build.sh`).
-- `rust/` — Zero-FFI Rust harness (`dynvec-bench`, `dynvec-audit`) covering `usearch_rust` and `hnsw_rs`.
-- `scripts/` — Orchestration, pacing & orthogonal decomposition (`run_exp11a_pacing_generality.py`, `run_exp11d_adaptive_pacing.py`, `run_exp12c_gate_interactions.py`, `run_r3_exp1_orthogonal_decomp.py`, `run_r3_exp2_real_streams_cost_phase.py`), live 16-shard, real-stream & native-maintenance bridges (`run_llm01_exp11b_paced_bridge.py`, `run_mimo_r3_exp6a_native_maint_pacing.py`, `run_r4_realstream_online_bridge.py`, `run_r4_realstream_live_bridge.py`, `run_mimo_r3_exp3_clean_pacing_bridge.py`), Big-ANN-10M 1M runbook & final-window rebuild controls (`run_r4_bigann_official_runbook.py`, `run_r4_rebuild_control_and_gistM.py`, `run_r5_shuffled_rebuild.py`), bare-metal 768-d, high-dim, $Q/u$, & Act-2 `n=5`/near-tie calibration (`run_llm01_exp11_b1_parallel.py`, `run_mimo_r3_exp11c_clean.py`, `run_mimo_exp11e_f_quake_glove.py`, `run_mimo_r3_exp4_qu_regime_map.py`, `run_r4_qu_low_uniform.py`, `run_r4_act2_power_neartie.py`, `analyze_floor_sensitivity.py`, `analyze_r4_weak_accept.py`), Ranking-Flip Matrix (`compute_flip_matrix.py`), hygiene recleaning (`reclean_and_summarize.py`), and paper table/figure builders (`build_paper_tables.py`, `build_story_tables.py`, `generate_paper_figures.py`, `generate_story_figures.py`, `build_fig1_framework.py`).
-- `requirements.txt` — Python dependencies for engines, predictors, MILP optimization, and plotting.
-- `reproduce.sh` — End-to-end self-test, C++ simulator build, syntax verification, and paper artifact reproduction entrypoint.
+- `rust/` — Zero-FFI Rust harness (`dynvec-bench`, `dynvec-audit`) covering `usearch_rust` and `hnsw_rs`, with locked `Cargo.lock`.
+- `scripts/` — Orchestration, dataset/GT preparation (`prep_bigann_10m_gpu_gt.py`, `prep_real768_gt_gpu.py`, `prep_real768_vdb_and_n5_gt.py`), corpus verification (`verify_run_counts.py`), pacing & orthogonal decomposition, live 16-shard/real-stream/native-maintenance bridges, Big-ANN-10M 1M runbook & final-window rebuild controls, floor/crossover/placement analyses, and paper table/figure builders (`build_paper_tables.py`, `build_story_tables.py`, `generate_paper_figures.py`, `generate_story_figures.py`, `build_fig1_framework.py`).
+- `requirements-repro.txt` — Pinned lightweight Python dependencies for regenerating all paper tables, LaTeX macros, figures, and replay analyses without compiling C++ ANN engines.
+- `requirements.txt` / `requirements-engines.txt` — Full CPU ANN engine & optional VectorDB/GPU-prep dependency pins.
+- `reproduce.sh` — Executable 3-mode reproduction entrypoint (`--tables-figures` [default], `--smoke`, `--full-replay`).
 
 ---
 
-## Quick Start
+## Quick Start (One-Command Paper Reproduction)
 
-### 1. Python Environment & Hygiene Self-Test
+### 1. Reproduce All Paper Tables, Macros, Figures & Tests (`< 2 min`)
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-repro.txt
 
-# Zero-dependency audit verifier self-test
-python3 hygiene/audit_hygiene.py --self-test
+# Default: hygiene self-test + packaged JSONL audit + C++ CTest + corpus check +
+# regenerate ALL latex/tables/*.tex and latex/figures/*.pdf in topological order
+./reproduce.sh
+
+# Smoke mode: default + fast deterministic 2-seed replay check in a scratch directory
+./reproduce.sh --smoke
+
+# Full replay mode: re-run all 20-seed counterfactual replay suites (3,120+ traces) first
+./reproduce.sh --full-replay
 ```
+
+See [DATA_MANIFEST.md](DATA_MANIFEST.md) for external dataset download URLs, exact random seeds, hardware environments, and the complete Table/Figure traceability map.
 
 ### 2. Build & Test the Counterfactual Replay Simulator (`qbam_replay`)
 

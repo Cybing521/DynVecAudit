@@ -1,0 +1,18 @@
+workload,n_cfg,pair_flip_pct,kendall_tau,cfg_change,engine_change,family_change,mean_winner,mean_winner_att,floor_winner,extra_cpu_pct
+SIFT 100K drift (Ryzen),11,29.09090909090909,0.41818181818181815,True,False,False,faiss_ivf np16,86.0,faiss_ivf np32,98.95498027526664
+SIFT 100K drift (Xeon),17,20.58823529411765,0.588235294117647,True,False,False,faiss_ivf np16,93.33333333333331,faiss_ivf np24,49.57675250429621
+SIFT 100K CRUD-30 (Xeon),8,7.142857142857143,0.8571428571428571,False,False,False,faiss_ivf np24,100.0,faiss_ivf np24,0.0
+SIFT 100K CRUD-50 (Xeon),8,14.285714285714286,0.7142857142857142,False,False,False,faiss_ivf np24,100.0,faiss_ivf np24,0.0
+SIFT 100K CRUD-30 (Ryzen),16,7.5,0.8499999999999999,False,False,False,faiss_ivf np24,100.0,faiss_ivf np24,0.0
+SIFT 100K CRUD-50 (Ryzen),16,18.333333333333332,0.6333333333333333,False,False,False,faiss_ivf np24,100.0,faiss_ivf np24,0.0
+GIST-960 100K (Ryzen),8,3.5714285714285716,0.9285714285714285,True,False,False,faiss_ivf np32,89.16666666666667,faiss_ivf np64,87.31683215386346
+BigANN 1M drift (Xeon),10,0.0,0.9999999999999999,False,False,False,faiss_ivf np32,100.0,faiss_ivf np32,0.0
+BigANN 1M CRUD-20 (Xeon),8,17.857142857142858,0.6428571428571428,True,False,False,faiss_ivf np32,80.0,faiss_ivf np64,70.60602953240362
+BigANN 5M drift (8t),8,0.0,0.9999999999999998,False,False,False,faiss_ivf np64,100.0,faiss_ivf np64,0.0
+BigANN 5M CRUD-20 (8t),7,0.0,1.0,False,False,False,faiss_ivf np64,100.0,faiss_ivf np64,0.0
+BigANN 10M drift (8t),7,0.0,1.0,False,False,False,faiss_ivf np64,100.0,faiss_ivf np64,0.0
+BigANN 10M CRUD-20 (8t),7,0.0,1.0,False,False,False,faiss_ivf np64,100.0,faiss_ivf np64,0.0
+Wiki-768 140K Drift (Xeon),7,19.047619047619047,0.6190476190476191,False,False,False,faiss_ivf np64,100.0,faiss_ivf np64,0.0
+Wiki-768 500K Drift (Xeon),10,15.555555555555555,0.6888888888888888,True,False,False,faiss_ivf np32,50.0,faiss_ivf np64,79.75534611240118
+Wiki-768 500K CRUD20 (Xeon),8,21.428571428571427,0.5714285714285714,True,False,False,faiss_ivf np32,50.0,faiss_ivf np64,79.84124395150327
+Wiki-768 1M Drift (Xeon),10,11.11111111111111,0.7777777777777777,True,False,False,faiss_ivf np32,90.0,faiss_ivf np64,88.45939087697572

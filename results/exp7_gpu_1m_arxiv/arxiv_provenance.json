@@ -1,0 +1,39 @@
+{
+  "source_dataset": "bluuebunny/arxiv_metadata_by_year",
+  "shards": [
+    "data/23.parquet",
+    "data/24.parquet"
+  ],
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+  "dim": 384,
+  "normalized": true,
+  "metric": "l2_on_unit_norm_equiv_cosine",
+  "total_papers": 140000,
+  "n_init": 60000,
+  "n_stream_inserts": 40000,
+  "n_final_live": 100000,
+  "n_queries": 40000,
+  "n_windows": 40,
+  "queries_per_window": 1000,
+  "inserts_per_window": 1000,
+  "init_date_start_utc": "2022-09-11T08:06:51Z",
+  "init_date_end_utc": "2023-10-07T03:25:06Z",
+  "stream_date_start_utc": "2023-10-07T03:36:39Z",
+  "stream_date_mid_utc": "2024-03-13T02:11:04Z",
+  "stream_date_end_utc": "2024-07-26T15:22:14Z",
+  "top_primary_cs_categories": {
+    "cs.CV": 32081,
+    "cs.LG": 27642,
+    "cs.CL": 19385,
+    "cs.RO": 8683,
+    "cs.AI": 5842,
+    "cs.CR": 5706,
+    "cs.HC": 4152,
+    "cs.IT": 4074,
+    "cs.SE": 3727,
+    "cs.IR": 2934,
+    "cs.CY": 2627,
+    "cs.NI": 2335
+  },
+  "gpu_encode_s": 120.37
+}

@@ -1,0 +1,4 @@
+arm_a,arm_b,n_traces,wins_cpu_a_lt_b,cpu_saved_mean_ms,cpu_saved_ci95_lo,cpu_saved_ci95_hi,cpu_saved_pct,wilcoxon_p_cpu,cliffs_delta_cpu,ops_saved_pct,ops_saved_ci95_lo_pct,ops_saved_ci95_hi_pct,wilcoxon_p_ops
+past_qmass_sp1,noop,4,4,208356.6,151090.8,295773.9,24.89,0.125,1.000,39.28,32.56,49.76,0.125
+past_qmass_sp1,fixed_c2_merge,4,4,170800.9,111988.4,265300.9,21.36,0.125,1.000,32.59,24.98,44.98,0.125
+past_qmass_sp2,fixed_c2_merge,4,4,84447.3,41534.7,161512.0,10.56,0.125,1.000,14.11,8.48,24.35,0.125

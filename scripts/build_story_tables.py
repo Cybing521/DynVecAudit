@@ -54,17 +54,17 @@ def build_tab_sched_live() -> None:
         "\\renewcommand{\\arraystretch}{0.91}",
         f"\\caption{{Live 16-shard scheduler bridges (unmodified engine per shard plus exact-scan delta buffer, $B{{=}}5$ merges). "
         "(a) Greedy live bridge on Ryzen Core-8 (learned \\texttt{GBRT-Causal} vs.\\ \\texttt{Past-QMass}) and online real-timestamp bridge on Ryzen Core-11 ($n{=}48$, w/C $\\le 1.105$): "
-        "\\texttt{FAISS-IVF} wins in both GCR and CPU (CLINC $-9.0\\%$), whereas \\texttt{hnswlib} trades $+58$--$123\\%$ graph rebuild CPU ($\\lambda > 2\\lambda_0$). "
-        f"(b) Paced live bridge across {n_eng} engines on Xeon NUMA-1 (w/C $\\le {max_wc:.3f}$): GCR (\\%) / CPU saved vs.\\ \\texttt{{No-Op}} (\\%), averaged over post-budget ($n{{=}}9$), pre-budget ($n{{=}}2$), and no-shift ($n{{=}}2$) traces (Ryzen $n{{=}}157$ Check-P clean: 72.9\\% GCR; HNSW $+5.8\\%$, USearch $+1.2\\%$, IVF $-8.6\\%$ CPU saved).}}",
+        "\\texttt{FAISS-IVF} cuts total CPU (CLINC $-9.0\\%$, query $-11.3\\%$); \\texttt{hnswlib} cuts query CPU ($-22.4\\%$ CLINC / $-8.0\\%$ Wiki) yet graph rebuilds add $+144.9\\% / +66.4\\%$ of No-Op CPU ($+122.5\\% / +58.4\\%$ net, above break-even $\\lambda^*$). "
+        f"(b) Paced live bridge across {n_eng} engines on Xeon NUMA-1 (w/C $\\le {max_wc:.3f}$): GCR (\\%) / CPU saved vs.\\ \\texttt{{No-Op}} (\\%), averaged over post-budget ($n{{=}}9$), pre-budget ($n{{=}}2$), and no-shift ($n{{=}}2$) traces (Ryzen $n{{=}}157$ Check-P clean: 72.9\\% GCR; HNSW $+5.8\\%$, USearch $+1.2\\%$; IVF $-8.6\\%$ due to full-list $n_{{\\text{{probe}}}}{{=}}n_{{\\text{{list}}}}{{=}}16$ scan).}}",
         "\\label{tab:sched_live}",
-        "\\begin{minipage}[t]{0.40\\textwidth}",
+        "\\begin{minipage}[t]{0.42\\textwidth}",
         "\\centering",
         "\\resizebox{\\linewidth}{!}{%",
         "\\begin{tabular}{llrrr}",
         "\\toprule",
         "\\multicolumn{5}{c}{\\textbf{(a) Greedy (Ryzen) \\& Real-Stream Online ($n{=}48$)}} \\\\",
         "\\midrule",
-        "Engine / Stream & Policy & CPU (s) $\\downarrow$ & GCR $\\uparrow$ & Att. \\\\",
+        "Engine / Stream & Policy & CPU (s) $\\downarrow$ & GCR $\\uparrow$ & Att./$\\Delta$Q,M \\\\",
         "\\midrule",
     ]
     disp = {"noop": "No-Op", "fixed_c2": "Fixed $c{=}2$", "past_qmass": "Past-QMass", "ewma_a03": "EWMA", "gbrt_causal": "GBRT-Causal", "oracle_1blk": "\\textit{1-blk oracle}"}
@@ -85,19 +85,26 @@ def build_tab_sched_live() -> None:
             lines.append("\\midrule")
     if rs_path.exists():
         rs_df = pd.read_csv(rs_path)
-        rs_agg = rs_df.groupby(["family", "engine", "policy"])[["total_cpu_s", "gcr_ops_pct"]].mean()
+        rs_agg = rs_df.groupby(["family", "engine", "policy"])[["total_cpu_s", "query_cpu_s", "maint_cpu_s", "gcr_ops_pct"]].mean()
         lines.append("\\midrule")
         for fam, fdisp in [("clinc150", "CLINC"), ("wikimedia", "Wiki")]:
             for eng, edisp in [("sharded_faiss_ivf", "IVF"), ("sharded_hnswlib", "HNSW")]:
                 n_c = float(rs_agg.loc[(fam, eng, "noop"), "total_cpu_s"])
                 pq_c = float(rs_agg.loc[(fam, eng, "past_qmass"), "total_cpu_s"])
                 pqp_c = float(rs_agg.loc[(fam, eng, "past_qmass_paced"), "total_cpu_s"])
+                n_q = float(rs_agg.loc[(fam, eng, "noop"), "query_cpu_s"])
+                pqp_q = float(rs_agg.loc[(fam, eng, "past_qmass_paced"), "query_cpu_s"])
+                n_m = float(rs_agg.loc[(fam, eng, "noop"), "maint_cpu_s"])
+                pqp_m = float(rs_agg.loc[(fam, eng, "past_qmass_paced"), "maint_cpu_s"])
+                dq_pct = 100.0 * (pqp_q - n_q) / n_q
+                dm_pct = 100.0 * (pqp_m - n_m) / n_c
                 pq_g = float(rs_agg.loc[(fam, eng, "past_qmass"), "gcr_ops_pct"])
                 pqp_g = float(rs_agg.loc[(fam, eng, "past_qmass_paced"), "gcr_ops_pct"])
                 best_c = min(n_c, pq_c, pqp_c)
                 c_str = f"{'\\textbf{'+f'{n_c:.2f}'+'}' if abs(n_c-best_c)<1e-6 else f'{n_c:.2f}'}/{pq_c:.2f}/{'\\textbf{'+f'{pqp_c:.2f}'+'}' if abs(pqp_c-best_c)<1e-6 else f'{pqp_c:.2f}'}"
-                lines.append(f"{fdisp}--{edisp} & No-Op/PQ/Paced & {c_str} & {pq_g:.1f}$\\to$\\textbf{{{pqp_g:.1f}}} & 100\\% \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{minipage}\\hfill", "\\begin{minipage}[t]{0.58\\textwidth}", "\\centering",
+                qm_str = f"Q{dq_pct:+.0f}\\%/M{dm_pct:+.0f}\\%"
+                lines.append(f"{fdisp}--{edisp} & No-Op/PQ/Paced & {c_str} & {pq_g:.1f}$\\to$\\textbf{{{pqp_g:.1f}}} & {qm_str} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{minipage}\\hfill", "\\begin{minipage}[t]{0.56\\textwidth}", "\\centering",
               "\\resizebox{\\linewidth}{!}{%",
               "\\begin{tabular}{llccccc}", "\\toprule",
               "\\multicolumn{7}{c}{\\textbf{(b) Paced live bridge (Xeon): GCR / CPU saved (\\%)}} \\\\", "\\midrule",
@@ -134,33 +141,40 @@ def build_tab_sched_live() -> None:
 
 
 def build_tab_audit_checks() -> None:
-    cfg_path = OUT_CSV / "act1_engine_configs.csv"
-    calib_q = "44/155 configs pass mean $\\ge 0.95$ but fail"
-    if cfg_path.exists():
-        cfg = pd.read_csv(cfg_path)
-        cfg = cfg[cfg["family"].isin(["IVF", "Graph"])]
-        hidden = cfg[(cfg["rec"] >= 0.95) & (cfg["min_att"] < 95.0)] if "min_att" in cfg else cfg[(cfg["rec"] >= 0.95) & (cfg["att"] < 95.0)]
-        calib_q = f"{len(hidden)}/{len(cfg)} configs pass mean $\\ge 0.95$ but fail"
+    dec_p = OUT_CSV / "act1_checkq_decomposition.csv"
+    if dec_p.exists():
+        dm = pd.read_csv(dec_p).set_index("key")
+        m965 = dm.loc["matched_0965"]
+        m950 = dm.loc["matched_0950"]
+        calib_q = (
+            f"matched $\\tau{{=}}0.965$: {int(m965['hidden_fail'])}/{int(m965['n_cfgs_ivf_graph'])} "
+            f"({int(m965['top1_flips'])}/{int(m965['n_workloads'])} flips); "
+            f"$\\tau{{=}}0.95$: {int(m950['hidden_fail'])}/{int(m950['n_cfgs_ivf_graph'])} "
+            f"({int(m950['hidden_fail_graph'])} Gr, {int(m950['graph_top1_flips'])}/{int(m950['graph_top1_total'])} Gr flips)"
+        )
+    else:
+        calib_q = "matched $\\tau{=}0.965$: 21/163 (7/17 flips); $\\tau{=}0.95$: 17/155 (16 Gr)"
     lines = [
         "% Auto-generated by experiments/build_story_tables.py; thresholds match DynVecAudit/hygiene/audit_hygiene.py",
         "\\begin{table*}[t]",
         "\\centering",
         "\\footnotesize",
-        "\\setlength{\\tabcolsep}{7pt}",
-        "\\renewcommand{\\arraystretch}{0.95}",
-        "\\caption{The five audit checks of \\sys{} and the evidence used to calibrate them.}",
+        "\\setlength{\\tabcolsep}{4.5pt}",
+        "\\renewcommand{\\arraystretch}{0.94}",
+        "\\caption{Unified taxonomy of the five \\sys{} audit checks: how each protocol defect inverts index-selection or maintenance decisions, the actionable protocol rule, and empirical calibration evidence.}",
         "\\label{tab:checks}",
-        "\\begin{tabular}{lll}",
+        "\\resizebox{\\textwidth}{!}{%",
+        "\\begin{tabular}{lllll}",
         "\\toprule",
-        "Check & Rule & Calibration evidence \\\\",
+        "Check & Protocol defect & Decision inverted & Actionable rule & Calibration evidence \\\\",
         "\\midrule",
-        f"Q: quality floor & $\\ge 95\\%$ of windows reach Recall@10 $\\ge 0.965$ & {calib_q} \\\\",
-        "P: placement & physical core, idle sibling, w/C $\\le 1.18$, probe $\\le 1.25\\times$ & probe: 45/45 calib., 0/290 CCD-iso.\\ FPR, 68/68 HT TPR (misses CCD L3) \\\\",
-        "C: cadence & compare only against executed $c, c{+}1$ & interpolation error $-10.6\\%$ to $+18.3\\%$ \\\\",
-        "S: split & randomize hotspots and $t_{\\text{sw}}$; $|\\rho(f,j)| < 0.70$ & leaky edge $+10.9 \\to +0.01$\\,pp \\\\",
-        "H: horizon & credit actions to trace end; separate \\texttt{refresh} & 4-block horizon flips 7.9\\% \\\\",
+        f"Q: quality floor & Mean recall hides late-window collapse & Cheapest config / graph winner fails SLA & $\\ge 95\\%$ windows $\\ge \\tau$ (main $\\tau{{=}}0.965$) & {calib_q} \\\\",
+        "P: placement & Silent HT/sibling contention (w/C $\\approx 1$) & Scheduler ranking (\\texttt{Fixed} vs.\\ \\texttt{No-Op}) & Isolated CCD/core, w/C $\\le 1.18$, probe $\\le 1.25\\times$ & 0/290 CCD-iso.\\ FPR, 68/68 HT TPR (0/115 L3); \\texttt{c=2} flips 1/5$\\to$5/5 \\\\",
+        "C: cadence & Interpolating cost between cadences & Non-convex cost baseline error & Compare only against executed $c, c{+}1$ & interpolation error $-10.6\\%$ to $+18.3\\%$ \\\\",
+        "S: split & Fixed switch time / monotone counters & Learned forecasters falsely beat history & Randomize hotspots/$t_{\\text{sw}}$; $|\\rho(f,j)| < 0.70$ & leaky edge $+10.9 \\to +0.01$\\,pp (20/21 suites flip) \\\\",
+        "H: horizon & Truncating credit; conflating ops & Short-horizon bias; refresh vs.\\ merge & Credit actions to trace end; separate \\texttt{refresh} & 4-block horizon flips 7.9\\% (6/6 suites flip) \\\\",
         "\\bottomrule",
-        "\\end{tabular}",
+        "\\end{tabular}}",
         "\\end{table*}",
     ]
     (OUT_TEX / "tab_audit_checks.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -428,6 +442,98 @@ def build_story_macros() -> None:
             "RyzenHnswCleanSaved": f"{r3_sum['sharded_hnswlib']['pq_paced_saved_pct']:.1f}",
             "RyzenUsearchCleanSaved": f"{r3_sum['sharded_usearch']['pq_paced_saved_pct']:.1f}",
             "RyzenIVFCleanSaved": f"{r3_sum['sharded_faiss_ivf']['pq_paced_saved_pct']:.1f}",
+            "ActTwoHTInflMin": f"{w3['ht_inflation_range'][0]:.2f}",
+            "ActTwoHTInflMax": f"{w3['ht_inflation_range'][1]:.2f}",
+        })
+    # Check Q matched-threshold decomposition macros
+    dec_p = OUT_CSV / "act1_checkq_decomposition.csv"
+    if dec_p.exists():
+        dm = pd.read_csv(dec_p).set_index("key")
+        m965 = dm.loc["matched_0965"]
+        m950 = dm.loc["matched_0950"]
+        trm = dm.loc["threshold_raise_mean"]
+        m.update({
+            "HiddenCfgsMatchedNineSixFive": str(int(m965["hidden_fail"])),
+            "HiddenCfgsMatchedNineSixFiveGr": str(int(m965["hidden_fail_graph"])),
+            "HiddenCfgsMatchedNineSixFiveIVF": str(int(m965["hidden_fail_ivf"])),
+            "FloorTopOneMatchedNineSixFive": str(int(m965["top1_flips"])),
+            "FloorExtraMedMatchedNineSixFive": f"{m965['extra_cpu_med_changed']:.1f}",
+            "FloorExtraMaxMatchedNineSixFive": f"{m965['extra_cpu_max']:.1f}",
+            "FloorCfgFlipMedMatchedNineSixFive": f"{m965['pair_flip_med_pct']:.1f}",
+            "FloorGraphTopOneMatchedNineSixFive": f"{int(m965['graph_top1_flips'])}/{int(m965['graph_top1_total'])}",
+            "HiddenCfgsThreshRaise": str(int(trm["hidden_fail"])),
+            "FloorTopOneThreshRaise": str(int(trm["top1_flips"])),
+            "FloorExtraMedThreshRaise": f"{trm['extra_cpu_med_changed']:.1f}",
+            "HiddenCfgsMatchedNineFive": str(int(m950["hidden_fail"])),
+            "NCfgsNineFive": str(int(m950["n_cfgs_ivf_graph"])),
+            "HiddenCfgsMatchedNineFiveGr": str(int(m950["hidden_fail_graph"])),
+            "HiddenCfgsMatchedNineFiveIVF": str(int(m950["hidden_fail_ivf"])),
+            "FloorTopOneMatchedNineFive": str(int(m950["top1_flips"])),
+            "FloorSuitesNineFive": str(int(m950["n_workloads"])),
+            "FloorExtraMedMatchedNineFive": f"{m950['extra_cpu_med_changed']:.1f}",
+            "FloorCfgFlipMedMatchedNineFive": f"{m950['pair_flip_med_pct']:.1f}",
+            "FloorGraphTopOneMatchedNineFive": f"{int(m950['graph_top1_flips'])}/{int(m950['graph_top1_total'])}",
+        })
+    # Analytical Q/u* break-even macros across datasets
+    qu_p = OUT_CSV / "act1_qu_breakeven.csv"
+    if qu_p.exists():
+        bmap = pd.read_csv(qu_p).set_index("workload")["qu_breakeven"].to_dict()
+        m.update({
+            "QuStarSiftLowFlat": f"{bmap['SIFT-128 100K (u=2%, Flat)']:.1f}",
+            "QuStarSiftLowSQ": f"{bmap['SIFT-128 100K (u=2%, SQ8)']:.1f}",
+            "QuStarSiftHighMin": f"{bmap['SIFT-128 100K u=10% Xeon']:.2f}",
+            "QuStarSiftHighMax": f"{bmap['SIFT-128 100K u=10% Ryzen (hnswlib_mut)']:.2f}",
+            "QuStarGlove": f"{bmap['GloVe-100 100K (u=10%)']:.2f}",
+            "QuStarGist": f"{bmap['GIST-960 100K (u=10%, M32)']:.2f}",
+            "QuStarWikiMin": f"{bmap['Wiki-768 1M Drift']:.3f}",
+            "QuStarWikiMax": f"{bmap['Wiki-768 140K Drift']:.3f}",
+            "QuStarBigAnnMin": f"{bmap['BigANN 10M drift']:.3f}",
+            "QuStarBigAnnMax": f"{bmap['BigANN 1M drift']:.3f}",
+            "QuStarCrudThirty": f"{bmap['SIFT-128 100K CRUD-30']:.1f}",
+        })
+    # Act 2 clean n=5 Fixed c=2 vs No-Op flip macros
+    n5_p = RES / "exp12" / "r4_act2_n5_contention.csv"
+    if n5_p.exists():
+        n5 = pd.read_csv(n5_p)
+        for reg, pref in [("clean_iso10", "Clean"), ("sym_dirty_ht_only", "HT"), ("sym_dirty_oversub", "Over")]:
+            piv = n5[n5["regime"] == reg].pivot(index="trace", columns="policy", values="cpu_s")
+            mu, lo, hi, wins = _paired_boot_ci(piv["fixed_c2"].values, piv["noop"].values)
+            m[f"ActTwoFixed{pref}Diff"] = f"{mu:+.1f}"
+            m[f"ActTwoFixed{pref}CI"] = f"[{lo:+.1f}, {hi:+.1f}]"
+            m[f"ActTwoFixed{pref}Wins"] = f"{wins}/{len(piv)}"
+    # Act 3 real-stream online query vs rebuild decomposition macros
+    rs_p = RES / "exp12" / "r4_realstream_online_bridge.csv"
+    if rs_p.exists():
+        rs = pd.read_csv(rs_p).groupby(["family", "engine", "policy"])[["total_cpu_s", "query_cpu_s", "maint_cpu_s"]].mean()
+        for fam, fpref in [("clinc150", "Clinc"), ("wikimedia", "Wiki")]:
+            for eng, epref in [("sharded_faiss_ivf", "IVF"), ("sharded_hnswlib", "Hnsw")]:
+                n_r = rs.loc[(fam, eng, "noop")]
+                p_r = rs.loc[(fam, eng, "past_qmass_paced")]
+                m[f"{fpref}{epref}QuerySaved"] = f"{100.0 * (n_r['query_cpu_s'] - p_r['query_cpu_s']) / n_r['query_cpu_s']:.1f}"
+                m[f"{fpref}{epref}MaintAdd"] = f"{100.0 * (p_r['maint_cpu_s'] - n_r['maint_cpu_s']) / n_r['total_cpu_s']:.1f}"
+                m[f"{fpref}{epref}NetCPU"] = f"{100.0 * (p_r['total_cpu_s'] - n_r['total_cpu_s']) / n_r['total_cpu_s']:+.1f}"
+    # Act 3 native in-place maintenance (r3_exp6a) macros
+    nm_p = RES / "exp11" / "r3_exp6a_native_maint_pacing.csv"
+    if nm_p.exists():
+        nm = pd.read_csv(nm_p).groupby(["engine", "policy"])[["total_cpu_s", "mean_recall", "min_recall", "att_0965_pct"]].mean()
+        hn = nm.loc[("native_hnswlib_crud30", "noop")]
+        hg = nm.loc[("native_hnswlib_crud30", "past_qmass")]
+        hp = nm.loc[("native_hnswlib_crud30", "past_qmass_paced")]
+        in_ = nm.loc[("native_faiss_ivf_drift", "noop")]
+        ip = nm.loc[("native_faiss_ivf_drift", "past_qmass_paced")]
+        m.update({
+            "NativeHnswNoopCPU": f"{hn['total_cpu_s']:.1f}",
+            "NativeHnswNoopAtt": f"{hn['att_0965_pct']:.1f}",
+            "NativeHnswGreedyCPU": f"{hg['total_cpu_s']:.1f}",
+            "NativeHnswGreedyDeltaPct": f"{100.0 * (hg['total_cpu_s'] / hn['total_cpu_s'] - 1.0):+.1f}",
+            "NativeHnswGreedyAtt": f"{hg['att_0965_pct']:.1f}",
+            "NativeHnswPacedCPU": f"{hp['total_cpu_s']:.1f}",
+            "NativeHnswPacedDeltaPct": f"{100.0 * (hp['total_cpu_s'] / hn['total_cpu_s'] - 1.0):+.1f}",
+            "NativeHnswPacedAtt": f"{hp['att_0965_pct']:.1f}",
+            "NativeHnswPacedMinRec": f"{hp['min_recall']:.4f}",
+            "NativeHnswPacedMeanRec": f"{hp['mean_recall']:.4f}",
+            "NativeIVFNoopCPU": f"{in_['total_cpu_s']:.1f}",
+            "NativeIVFPacedCPU": f"{ip['total_cpu_s']:.1f}",
         })
     lines = ["% Auto-generated by experiments/build_story_tables.py -- DO NOT HAND-EDIT"]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
@@ -586,8 +692,128 @@ def build_tab_highdim_floor() -> None:
     (OUT_TEX / "tab_highdim_floor.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def compute_qu_breakeven() -> pd.DataFrame:
+    """Analytical first-order break-even Q/u* = (Q/u_0)*(m_gr - m_ivf)/(q_ivf - q_gr) across all measured datasets."""
+    rows = []
+
+    def _add(wl: str, base_qu: float, ivf_cfg: str, qi: float, mi: float, gr_cfg: str, qg: float, mg: float) -> None:
+        qu_star = (base_qu * (mg - mi) / (qi - qg)) if qi > qg else float("inf")
+        rows.append({
+            "workload": wl, "base_qu": base_qu, "ivf_cfg": ivf_cfg, "ivf_query_s": round(qi, 4),
+            "ivf_maint_s": round(mi, 4), "graph_cfg": gr_cfg, "graph_query_s": round(qg, 4),
+            "graph_maint_s": round(mg, 4), "qu_breakeven": round(qu_star, 4) if np.isfinite(qu_star) else float("inf"),
+        })
+
+    # 1. SIFT-128 100K u=2% uniform (nlist=256, Table 10 anchor at Q/u=1.0)
+    r4_p = RES / "exp12" / "r4_qu_low_uniform_ccd0.csv"
+    if r4_p.exists():
+        r4 = pd.read_csv(r4_p)
+        s1 = r4[r4["q_to_u_ratio"] == 1.0].set_index(["system", "param_tag"])
+        _add("SIFT-128 100K (u=2%, Flat)", 1.0, "faiss_ivf np16",
+             float(s1.loc[("faiss_ivf", "np16"), "query_cpu_s"]), float(s1.loc[("faiss_ivf", "np16"), "maint_cpu_s"]),
+             "hnswlib ef64", float(s1.loc[("hnswlib", "ef64"), "query_cpu_s"]), float(s1.loc[("hnswlib", "ef64"), "maint_cpu_s"]))
+        _add("SIFT-128 100K (u=2%, SQ8)", 1.0, "faiss_ivf_sq8 np32",
+             float(s1.loc[("faiss_ivf_sq8", "np32"), "query_cpu_s"]), float(s1.loc[("faiss_ivf_sq8", "np32"), "maint_cpu_s"]),
+             "hnswlib ef64", float(s1.loc[("hnswlib", "ef64"), "query_cpu_s"]), float(s1.loc[("hnswlib", "ef64"), "maint_cpu_s"]))
+
+    # 2. SIFT-128 100K u=10% (5x growth to 500K, Ryzen & Xeon)
+    e5_p = RES / "paper_tables" / "tab_exp5_sift128.csv"
+    if e5_p.exists():
+        e5 = pd.read_csv(e5_p)
+        ivf = e5[(e5["system"] == "faiss_ivf") & (e5["param_tag"] == "np32")].iloc[0]
+        for gsys, gtag in [("diskann", "L64"), ("hnswlib_mut", "ef128")]:
+            gr = e5[(e5["system"] == gsys) & (e5["param_tag"] == gtag)].iloc[0]
+            _add(f"SIFT-128 100K u=10% Ryzen ({gsys})", 0.25, "faiss_ivf np32",
+                 float(ivf["query_cpu_s"]), float(ivf["maint_cpu_s"]),
+                 f"{gsys} {gtag}", float(gr["query_cpu_s"]), float(gr["maint_cpu_s"]))
+    a4_p = RES / "exp6_real_engine_traps" / "a4_summary_by_config.csv"
+    if a4_p.exists():
+        a4 = pd.read_csv(a4_p)
+        ivf = a4[(a4["system"] == "faiss_ivf") & (a4["param_tag"] == "np24")].iloc[0]
+        gr = a4[(a4["system"] == "diskann") & (a4["param_tag"] == "L64")].iloc[0]
+        _add("SIFT-128 100K u=10% Xeon", 0.25, "faiss_ivf np24",
+             float(ivf["query_cpu_ms"]) / 1e3, float(ivf["maint_cpu_ms"]) / 1e3,
+             "diskann L64", float(gr["query_cpu_ms"]) / 1e3, float(gr["maint_cpu_ms"]) / 1e3)
+
+    # 3. SIFT-128 100K CRUD-30 & CRUD-50 (Ryzen)
+    x10_p = RES / "exp10a_mimo" / "exp10a_summary.csv"
+    if x10_p.exists():
+        x10 = pd.read_csv(x10_p)
+        x10 = x10[x10["status"] == "ok"].groupby(["workload", "system", "param_tag"], as_index=False).mean(numeric_only=True)
+        for wl, lab in [("crud30v2", "SIFT-128 100K CRUD-30"), ("crud50v2", "SIFT-128 100K CRUD-50")]:
+            sub = x10[(x10["workload"] == wl) & (x10["att_0965_pct"] >= 95.0)]
+            ivf = sub[sub["system"] == "faiss_ivf"].sort_values("total_cpu_ms").iloc[0]
+            gr = sub[sub["system"] != "faiss_ivf"].sort_values("total_cpu_ms").iloc[0]
+            _add(lab, 0.25, f"faiss_ivf {ivf['param_tag']}",
+                 float(ivf["query_cpu_ms"]) / 1e3, float(ivf["maint_cpu_ms"]) / 1e3,
+                 f"{gr['system']} {gr['param_tag']}", float(gr["query_cpu_ms"]) / 1e3, float(gr["maint_cpu_ms"]) / 1e3)
+
+    # 4. GloVe-100 & GIST-960 (100K -> 500K, Ryzen)
+    gl_p = RES / "exp11" / "exp11f_glove_clean.csv"
+    if gl_p.exists():
+        gl = pd.read_csv(gl_p).groupby(["system", "param_tag"], as_index=False).mean(numeric_only=True)
+        ivf = gl[(gl["system"] == "faiss_ivf") & (gl["param_tag"] == "np96")].iloc[0]
+        gr = gl[(gl["system"] == "hnswlib_mut") & (gl["param_tag"] == "ef512")].iloc[0]
+        _add("GloVe-100 100K (u=10%)", 0.25, "faiss_ivf np96",
+             float(ivf["query_cpu_ms"]) / 1e3, float(ivf["maint_cpu_ms"]) / 1e3,
+             "hnswlib ef512", float(gr["query_cpu_ms"]) / 1e3, float(gr["maint_cpu_ms"]) / 1e3)
+    gm_p = RES / "exp12" / "r4_gist960_M_ablation.csv"
+    if gm_p.exists():
+        gm = pd.read_csv(gm_p).groupby(["system", "param_tag"], as_index=False).mean(numeric_only=True)
+        ivf = gm[(gm["system"] == "faiss_ivf") & (gm["param_tag"] == "np48")].iloc[0]
+        gr = gm[(gm["system"] == "hnswlib") & (gm["param_tag"] == "M32_efc400_ef512")].iloc[0]
+        _add("GIST-960 100K (u=10%, M32)", 0.25, "faiss_ivf np48",
+             float(ivf["query_cpu_s"]), float(ivf["maint_cpu_s"]),
+             "hnswlib M32,efc400,ef512", float(gr["query_cpu_s"]), float(gr["maint_cpu_s"]))
+
+    # 5. Wiki-768 140K/500K/1M (Xeon, nlist=512)
+    b1_p = RES / "exp11" / "exp11b1_baremetal_real768.csv"
+    b1e_p = RES / "exp11" / "exp11b1_ext_graph_knobs.csv"
+    if b1_p.exists():
+        b1 = pd.concat([pd.read_csv(b1_p)] + ([pd.read_csv(b1e_p)] if b1e_p.exists() else []), ignore_index=True).drop_duplicates(
+            subset=["workload", "seed", "system", "param_tag"], keep="last")
+        for wl, qu in [("140K_Drift", 0.0625), ("500K_Drift", 0.025), ("1M_Drift", 0.0125)]:
+            sub = b1[b1["workload"] == wl].groupby(["system", "param_tag"], as_index=False).agg(
+                query_cpu_s=("query_cpu_s", "mean"), maint_cpu_s=("maint_cpu_s", "mean"),
+                total_cpu_s=("total_cpu_s", "mean"), att_0965_pct=("att_0965_pct", "min"))
+            ok = sub[sub["att_0965_pct"] >= 95.0]
+            ivf = ok[ok["system"] == "faiss_ivf"].sort_values("total_cpu_s").iloc[0]
+            gr = ok[ok["system"] != "faiss_ivf"].sort_values("total_cpu_s").iloc[0]
+            _add(f"Wiki-768 {wl.replace('_', ' ')}", qu, f"faiss_ivf {ivf['param_tag']}",
+                 float(ivf["query_cpu_s"]), float(ivf["maint_cpu_s"]),
+                 f"{gr['system']} {gr['param_tag']}", float(gr["query_cpu_s"]), float(gr["maint_cpu_s"]))
+
+    # 6. BigANN 1M / 5M / 10M (Xeon)
+    s1_p = RES / "exp9_rust_and_scale" / "s1_xeon_1m_gate4_clean.csv"
+    if s1_p.exists():
+        s1 = pd.read_csv(s1_p)
+        for tr, qu, lab in [("bigann_1m_drift", 0.05, "BigANN 1M drift"), ("bigann_1m_crud20", 0.025, "BigANN 1M CRUD-20")]:
+            ok = s1[(s1["trace"] == tr) & (s1["att_0965_pct"] >= 95.0)]
+            ivf = ok[ok["engine"] == "faiss_ivf"].sort_values("total_cpu_s").iloc[0]
+            gr = ok[ok["engine"] != "faiss_ivf"].sort_values("total_cpu_s").iloc[0]
+            _add(lab, qu, f"faiss_ivf {ivf['config']}", float(ivf["query_cpu_s"]), float(ivf["maint_cpu_s"]),
+                 f"{gr['engine']} {gr['config']}", float(gr["query_cpu_s"]), float(gr["maint_cpu_s"]))
+    s2_p = RES / "exp9_rust_and_scale" / "s2_scale_1m_to_10m.csv"
+    s2e_p = RES / "exp9_rust_and_scale" / "s2_5m_10m_ef_calibration.csv"
+    if s2_p.exists() and s2e_p.exists():
+        s2 = pd.concat([pd.read_csv(s2_p), pd.read_csv(s2e_p)], ignore_index=True)
+        s2 = s2[s2["status"] == "ok"].drop_duplicates(subset=["trace", "engine", "config"], keep="last")
+        for tr, qu, lab in [("bigann_5m_drift", 0.01, "BigANN 5M drift"), ("bigann_5m_crud20", 0.005, "BigANN 5M CRUD-20"),
+                            ("bigann_10m_drift", 0.005, "BigANN 10M drift"), ("bigann_10m_crud20", 0.0025, "BigANN 10M CRUD-20")]:
+            ok = s2[(s2["trace"] == tr) & (s2["att_0965_pct"] >= 95.0)]
+            ivf = ok[ok["engine"] == "faiss_ivf"].sort_values("total_cpu_s").iloc[0]
+            gr = ok[ok["engine"] != "faiss_ivf"].sort_values("total_cpu_s").iloc[0]
+            _add(lab, qu, f"faiss_ivf {ivf['config']}", float(ivf["query_cpu_s"]), float(ivf["maint_cpu_s"]),
+                 f"{gr['engine']} {gr['config']}", float(gr["query_cpu_s"]), float(gr["maint_cpu_s"]))
+
+    out = pd.DataFrame(rows)
+    out.to_csv(OUT_CSV / "act1_qu_breakeven.csv", index=False)
+    return out
+
+
 def build_tab_qu_regime() -> None:
-    """Query-to-insert (Q/u) CPU crossover map across [0.25, 10.0] (72 Core-8 + 15 low-Q/u CCD0 runs)."""
+    """Query-to-insert (Q/u) CPU crossover map across [0.25, 10.0] (SIFT-128 u=2%) + cross-dataset Q/u* break-even summary."""
+    qu_be = compute_qu_breakeven()
     qp = RES / "exp11" / "r3_exp4_qu_regime_map.csv"
     lp = RES / "exp12" / "r4_qu_low_uniform_ccd0.csv"
     if not qp.exists():
@@ -601,12 +827,12 @@ def build_tab_qu_regime() -> None:
         qdf = pd.concat([ldf, qdf], ignore_index=True)
     ratios = [0.25, 0.5, 1.0, 2.5, 5.0, 6.25, 7.5, 10.0]
     lines = [
-        "% Auto-generated by experiments/build_story_tables.py from r3_exp4_qu_regime_map.csv + r4_qu_low_uniform_ccd0.csv",
+        "% Auto-generated by experiments/build_story_tables.py from r3_exp4_qu_regime_map.csv, r4_qu_low_uniform_ccd0.csv, and act1_qu_breakeven.csv",
         "\\begin{table}[t]",
         "\\centering",
         "\\small",
         "\\renewcommand{\\arraystretch}{0.88}",
-        "\\caption{Floor-compliant CPU (s) $\\downarrow$ across $Q/u \\in [0.25, 10.0]$ (SIFT-128, $2\\%$ inserts/win, $n{=}87$ isolated Ryzen runs, probe $\\le 1.11\\times$, all $\\ge 95\\%$ att.; $Q/u{=}2.5$ CCD0 check within $2.9\\%$). Under uniform queries, \\texttt{IVF-SQ8 (np32)} leads from $0.25$ ($8.6\\times$ cheaper than \\texttt{hnswlib ef64}) through $7.5$, crossing at $Q/u{\\approx}10$, while \\texttt{FAISS-IVF (np16)} crosses \\texttt{ef64} at $Q/u{\\approx}5.5$; under hotspot queries, \\texttt{FAISS-IVF (np16)} wins all tested ratios.}",
+        "\\caption{Floor-compliant CPU (s) $\\downarrow$ across $Q/u \\in [0.25, 10.0]$ on 100K SIFT-128 ($2\\%$ inserts/win, $n_{\\text{list}}{=}256$, $n{=}87$ isolated Ryzen runs, probe $\\le 1.11\\times$, all $\\ge 95\\%$ att.; $Q/u{=}2.5$ CCD0 check within $2.9\\%$). Here \\texttt{IVF-SQ8 (np32)} crosses \\texttt{hnswlib (ef64)} at $Q/u{\\approx}10$ (Flat \\texttt{np16} at $\\approx 5.5$). Bottom: first-order break-even $Q/u^* = (Q/u_0)(m_{\\text{gr}}{-}m_{\\text{ivf}})/(q_{\\text{ivf}}{-}q_{\\text{gr}})$ from measured query/maint CPU across all datasets shows $Q/u^*$ is \\emph{not} universal and shrinks with scale and dimension.}",
         "\\label{tab:qu_regime}",
         "\\resizebox{\\columnwidth}{!}{%",
         "\\begin{tabular}{llrrrrrrrr}",
@@ -644,7 +870,20 @@ def build_tab_qu_regime() -> None:
             lines.append(f"{pre}{qlab} & {dname} & " + " & ".join(cells) + " \\\\")
         if qidx == 0:
             lines.append("\\midrule")
-    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
+    bmap = qu_be.set_index("workload")["qu_breakeven"].to_dict()
+    lines += [
+        "\\midrule",
+        "\\multicolumn{10}{l}{\\textit{Analytical Flat-IVF break-even $Q/u^*$ (graph beats IVF above $Q/u^*$):} "
+        f"SIFT $u{{=}}2\\%$: {bmap['SIFT-128 100K (u=2%, Flat)']:.1f} (SQ8 {bmap['SIFT-128 100K (u=2%, SQ8)']:.1f}); "
+        f"SIFT $u{{=}}10\\%$: {bmap['SIFT-128 100K u=10% Xeon']:.2f}--{bmap['SIFT-128 100K u=10% Ryzen (hnswlib_mut)']:.2f}; "
+        f"CRUD-30/50: {bmap['SIFT-128 100K CRUD-30']:.1f}--$\\infty$}} \\\\",
+        "\\multicolumn{10}{l}{\\phantom{\\textit{Analytical Flat-IVF break-even:}} "
+        f"GloVe-100: {bmap['GloVe-100 100K (u=10%)']:.2f}; "
+        f"GIST-960 ($M{{=}}32$): {bmap['GIST-960 100K (u=10%, M32)']:.2f}; "
+        f"Wiki-768 (140K--1M): {bmap['Wiki-768 1M Drift']:.3f}--{bmap['Wiki-768 140K Drift']:.3f}; "
+        f"BigANN (1M--10M): {bmap['BigANN 10M drift']:.3f}--{bmap['BigANN 1M drift']:.3f}}} \\\\",
+        "\\bottomrule", "\\end{tabular}}", "\\end{table}",
+    ]
     (OUT_TEX / "tab_qu_regime.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -711,15 +950,33 @@ def build_tab_bigann_runbook() -> None:
     (OUT_TEX / "tab_bigann_runbook.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def _paired_boot_ci(a: np.ndarray, b: np.ndarray, seed: int = 42, n_boot: int = 10000) -> tuple[float, float, float, int]:
+    diff = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(diff), size=(n_boot, len(diff)))
+    means = diff[idx].mean(axis=1)
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return float(diff.mean()), float(lo), float(hi), int((diff < 0).sum())
+
+
 def build_tab_trap4_contention_v2() -> None:
-    """Upgrade Panel (b) of tab_trap4_contention.tex with n=5 paired bootstrap CIs + 4/9 near-tie engine flips."""
+    """Upgrade Panel (b) of tab_trap4_contention.tex with clean n=5 paired bootstrap CIs (incl. Fixed c=2 vs No-Op flip),
+    removing the contaminated n=1 r4_act2_neartie_engines rows."""
     t4_p = OUT_CSV / "tab_trap4_contention.csv"
     r4_p = OUT_CSV / "r4_weak_accept_summary.json"
-    if not (t4_p.exists() and r4_p.exists()):
+    n5_p = RES / "exp12" / "r4_act2_n5_contention.csv"
+    if not (t4_p.exists() and r4_p.exists() and n5_p.exists()):
         return
     import json as _json
     g = pd.read_csv(t4_p)
     w3 = _json.loads(r4_p.read_text(encoding="utf-8"))["w3_act2_power_neartie"]
+    n5 = pd.read_csv(n5_p)
+    fc_stats = {}
+    for reg in ("clean_iso10", "sym_dirty_ht_only", "sym_dirty_oversub"):
+        piv = n5[n5["regime"] == reg].pivot(index="trace", columns="policy", values="cpu_s")
+        mu, lo, hi, wins = _paired_boot_ci(piv["fixed_c2"].values, piv["noop"].values)
+        fc_stats[reg] = {"mean": mu, "lo": lo, "hi": hi, "wins": wins, "n": len(piv)}
+
     reg_disp = {
         "isolated_numa0": "Iso.\\ NUMA-0 (1w)",
         "ht_sibling_2w": "HT Sibling (2w)",
@@ -735,15 +992,16 @@ def build_tab_trap4_contention_v2() -> None:
     cells = w3["cells"]
     pdiff = w3["paired_gbrt_minus_pq"]
     oos = w3["ryzen_probe_oos"]
+    fc_c, fc_h, fc_o = fc_stats["clean_iso10"], fc_stats["sym_dirty_ht_only"], fc_stats["sym_dirty_oversub"]
     lines = [
-        "% Auto-generated by experiments/build_story_tables.py from tab_trap4_contention.csv + r4_act2_n5_contention.csv + r4_act2_neartie_engines.csv",
+        "% Auto-generated by experiments/build_story_tables.py from tab_trap4_contention.csv + r4_act2_n5_contention.csv",
         "\\begin{table*}[t]",
         "\\centering",
         "\\small",
         "\\renewcommand{\\arraystretch}{0.91}",
-        f"\\caption{{Symmetric placement and contention: (a) Dual Xeon 8352V ($n=186$, ratios vs.\\ Iso.\\ NUMA-0 No-Op; under 8w, \\texttt{{Past-QMass}} inverts above \\texttt{{No-Op}}/$c{{=}}2$ in wall/$p_{{99}}$); (b) Same-regime contention on Ryzen Core-10 ($n=75$: $n{{=}}5$ \\texttt{{abrupt}} traces/cell, mean [95\\% CI]; oversubscribed \\texttt{{No-Op}} sits below HT-sib.\\ due to OS time-slicing reducing sibling overlap) plus adjacent real-engine pairs ($n{{=}}36$, $n{{=}}1$/cell). HT inflates CPU {w3['ht_inflation_range'][0]:.2f}--{w3['ht_inflation_range'][1]:.2f}$\\times$ ({w3['engine_ht_inflation_range'][0]:.2f}--{w3['engine_ht_inflation_range'][1]:.2f}$\\times$ across engines), flips {w3['neartie_graph_flips']} sub-8\\% graph near-ties (\\texttt{{ef64/96}}) and {w3['neartie_ivf_inversions']} IVF \\texttt{{np24/32}} pairs at w/C $\\le 1.003$. The L2-GEMV probe yields 0/{oos['clean_ccd_iso_n']} CCD-isolated FP ($\\le {oos['clean_max_x']:.2f}\\times$) and {oos['dirty_tp_gt_125']}/{oos['dirty_n']} HT TP (${oos['dirty_min_x']:.2f}$--${oos['dirty_max_x']:.2f}\\times$), while flagging 0/{oos['blind_ccd_shared_n']} CCD-shared L3 runs.}}",
+        f"\\caption{{Symmetric placement and contention: (a) Dual Xeon 8352V ($n=186$, ratios vs.\\ Iso.\\ NUMA-0 No-Op; under 8w, \\texttt{{Past-QMass}} inverts above \\texttt{{No-Op}}/$c{{=}}2$ in wall/$p_{{99}}$); (b) Same-regime contention on Ryzen Core-10 ($n=75$: $n{{=}}5$ \\texttt{{abrupt}} traces/cell, mean [95\\% CI]; oversubscribed \\texttt{{No-Op}} sits below HT-sib.\\ as OS time-slicing reduces sibling overlap). Symmetric HT inflates CPU {w3['ht_inflation_range'][0]:.2f}--{w3['ht_inflation_range'][1]:.2f}$\\times$ at w/C $\\le 1.003$ and flips \\texttt{{Fixed $c{{=}}2$}} vs.\\ \\texttt{{No-Op}} from {fc_c['wins']}/{fc_c['n']} wins in clean (${fc_c['mean']:+.1f}$\\,s [{fc_c['lo']:+.1f}, {fc_c['hi']:+.1f}]) to \\textbf{{{fc_h['wins']}/{fc_h['n']}}} wins under HT (${fc_h['mean']:+.1f}$\\,s) and oversubscription (${fc_o['mean']:+.1f}$\\,s). The L2-GEMV probe yields 0/{oos['clean_ccd_iso_n']} CCD-isolated FP ($\\le {oos['clean_max_x']:.2f}\\times$) and {oos['dirty_tp_gt_125']}/{oos['dirty_n']} HT TP (${oos['dirty_min_x']:.2f}$--${oos['dirty_max_x']:.2f}\\times$), while flagging 0/{oos['blind_ccd_shared_n']} CCD-shared L3 runs.}}",
         "\\label{tab:trap4_contention}",
-        "\\begin{minipage}[t]{0.47\\textwidth}",
+        "\\begin{minipage}[t]{0.46\\textwidth}",
         "\\centering",
         "\\resizebox{\\linewidth}{!}{%",
         "\\begin{tabular}{llrrrrr}",
@@ -760,7 +1018,7 @@ def build_tab_trap4_contention_v2() -> None:
         "\\bottomrule",
         "\\end{tabular}}",
         "\\end{minipage}\\hfill",
-        "\\begin{minipage}[t]{0.51\\textwidth}",
+        "\\begin{minipage}[t]{0.52\\textwidth}",
         "\\centering",
         "\\resizebox{\\linewidth}{!}{%",
         "\\begin{tabular}{lccc}",
@@ -791,7 +1049,7 @@ def build_tab_trap4_contention_v2() -> None:
     lines += [
         "\\midrule",
         f"Paired GBRT--PQ & ${pdiff['clean_iso10']['mean']:+.1f}$ [{pdiff['clean_iso10']['ci95_lo']:.1f}, {pdiff['clean_iso10']['ci95_hi']:.1f}] & ${pdiff['sym_dirty_ht_only']['mean']:+.1f}$ [{pdiff['sym_dirty_ht_only']['ci95_lo']:.1f}, {pdiff['sym_dirty_ht_only']['ci95_hi']:.1f}] & ${pdiff['sym_dirty_oversub']['mean']:+.1f}$ [{pdiff['sym_dirty_oversub']['ci95_lo']:.1f}, {pdiff['sym_dirty_oversub']['ci95_hi']:.1f}] \\\\",
-        f"Real-engine pairs & $0.2$--$77\\%$ clean gaps & \\textbf{{{w3['neartie_graph_flips']} graph, {w3['neartie_ivf_inversions']} IVF}} & HT probe ${oos['dirty_min_x']:.2f}$--${oos['dirty_max_x']:.2f}\\times$ \\\\",
+        f"Paired $c{{=}}2$--NoOp & ${fc_c['mean']:+.1f}$ [{fc_c['lo']:+.1f}, {fc_c['hi']:+.1f}] ({fc_c['wins']}/{fc_c['n']}) & \\textbf{{${fc_h['mean']:+.1f}$ [{fc_h['lo']:+.1f}, {fc_h['hi']:+.1f}] ({fc_h['wins']}/{fc_h['n']})}} & \\textbf{{${fc_o['mean']:+.1f}$ [{fc_o['lo']:+.1f}, {fc_o['hi']:+.1f}] ({fc_o['wins']}/{fc_o['n']})}} \\\\",
         f"Probe: iso / HT / L3 & 0/{oos['clean_ccd_iso_n']} FP ($\\le {oos['clean_max_x']:.2f}\\times$) & {oos['dirty_tp_gt_125']}/{oos['dirty_n']} HT TP (100\\%) & 0/{oos['blind_ccd_shared_n']} L3-shared flagged \\\\",
         "\\bottomrule",
         "\\end{tabular}}",
@@ -799,6 +1057,64 @@ def build_tab_trap4_contention_v2() -> None:
         "\\end{table*}",
     ]
     (OUT_TEX / "tab_trap4_contention.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def build_tab_native_maint() -> None:
+    """Compact single-column table for native in-place maintenance (no delta buffers) from r3_exp6a_native_maint_pacing.csv."""
+    p = RES / "exp11" / "r3_exp6a_native_maint_pacing.csv"
+    if not p.exists():
+        return
+    df = pd.read_csv(p)
+    agg = df.groupby(["engine", "policy"], as_index=False).agg(
+        n=("trace", "count"),
+        total_cpu_s=("total_cpu_s", "mean"),
+        rebuild_cpu_s=("rebuild_cpu_s", "mean"),
+        mean_recall=("mean_recall", "mean"),
+        min_recall=("min_recall", "mean"),
+        att_0965_pct=("att_0965_pct", "mean"),
+        probe_max=("probe_slowdown", "max"),
+    )
+    agg.to_csv(OUT_CSV / "tab_native_maint.csv", index=False)
+    pol_order = [
+        ("noop", "No-Op"),
+        ("fixed_c2", "Fixed $c{=}2$"),
+        ("past_qmass", "Past-QMass (greedy)"),
+        ("past_qmass_paced", "Past-QMass (paced)"),
+        ("oracle_paced", "\\textit{Oracle (paced)}"),
+    ]
+    eng_specs = [
+        ("native_faiss_ivf_drift", "FAISS-IVF (drift, $n{=}7$)"),
+        ("native_hnswlib_crud30", "hnswlib (CRUD-30, $n{=}3$)"),
+    ]
+    lines = [
+        "% Auto-generated by experiments/build_story_tables.py from exp11/r3_exp6a_native_maint_pacing.csv",
+        "\\begin{table}[t]",
+        "\\centering",
+        "\\small",
+        "\\renewcommand{\\arraystretch}{0.88}",
+        f"\\caption{{Native in-place maintenance without delta buffers ($n{{=}}{len(df)}$ clean Ryzen runs, probe $\\le {df['probe_slowdown'].max():.2f}\\times$, $B{{=}}5$ actions). On insert-only IVF drift, \\texttt{{No-Op}} already meets $100\\%$ att.; on in-place \\texttt{{hnswlib}} CRUD-30 (tombstone-purging shard rebuilds), greedy \\texttt{{Past-QMass}} raises attainment $97.5\\%\\to 99.2\\%$ ($+3.6\\%$ CPU), whereas \\texttt{{Past-QMass (paced)}} reaches $98.3\\%$ att.\\ with higher min/mean recall ($0.9650$/$0.9801$, $+5.2\\%$ CPU).}}",
+        "\\label{tab:native_maint}",
+        "\\resizebox{\\columnwidth}{!}{%",
+        "\\begin{tabular}{llrrrrr}",
+        "\\toprule",
+        "Engine / Workload & Policy & CPU (s) $\\downarrow$ & $\\Delta$CPU & Reb.\\ (s) & Min Rec. & Att. $\\uparrow$ \\\\",
+        "\\midrule",
+    ]
+    for ei, (eng, elab) in enumerate(eng_specs):
+        sub = agg[agg["engine"] == eng].set_index("policy")
+        noop_cpu = float(sub.loc["noop", "total_cpu_s"])
+        for pi, (pkey, pdisp) in enumerate(pol_order):
+            r = sub.loc[pkey]
+            dcpu = 100.0 * (float(r["total_cpu_s"]) / noop_cpu - 1.0)
+            dstr = "--" if pkey == "noop" else f"{dcpu:+.1f}\\%"
+            lab = elab if pi == 0 else ""
+            pre = "\\ccrow " if pkey == "past_qmass" and eng == "native_hnswlib_crud30" else ""
+            att_s = f"\\textbf{{{r['att_0965_pct']:.1f}\\%}}" if (eng == "native_hnswlib_crud30" and pkey == "past_qmass") else f"{r['att_0965_pct']:.1f}\\%"
+            lines.append(f"{pre}{lab} & {pdisp} & {r['total_cpu_s']:.2f} & {dstr} & {r['rebuild_cpu_s']:.2f} & {r['min_recall']:.4f} & {att_s} \\\\")
+        if ei == 0:
+            lines.append("\\midrule")
+    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
+    (OUT_TEX / "tab_native_maint.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def build_tab_pacing_sensitivity() -> None:
@@ -878,4 +1194,5 @@ if __name__ == "__main__":
     build_tab_qu_regime()
     build_tab_bigann_runbook()
     build_tab_trap4_contention_v2()
+    build_tab_native_maint()
     build_story_macros()

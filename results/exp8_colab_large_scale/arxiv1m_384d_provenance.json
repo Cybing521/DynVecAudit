@@ -1,0 +1,11 @@
+{
+  "workload": "arxiv1m_384d",
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+  "dim": 384,
+  "n_init": 600000,
+  "n_final_live": 1000000,
+  "n_queries": 40000,
+  "date_start_utc": "2019-03-11T11:39:25Z",
+  "date_end_utc": "2024-08-29T17:59:54Z",
+  "gpu_encode_s": 496.77
+}

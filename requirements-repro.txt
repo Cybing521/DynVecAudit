@@ -1,0 +1,16 @@
+# Exact pinned lightweight Python dependencies for reproducing all paper tables,
+# LaTeX macros, figures, hygiene audits, and counterfactual replay analyses from results/.
+# Uses PEP 508 markers to provide exact locks on both Linux benchmark (Python 3.10.12)
+# and macOS artifact-verification (Python 3.14.6) environments.
+numpy==1.26.4; python_version < "3.13"
+numpy==2.5.2; python_version >= "3.13"
+scipy==1.15.3; python_version < "3.13"
+scipy==1.17.1; python_version >= "3.13"
+pandas==2.3.3
+scikit-learn==1.7.2; python_version < "3.13"
+scikit-learn==1.8.0; python_version >= "3.13"
+lightgbm==4.6.0
+matplotlib==3.10.8; python_version < "3.13"
+matplotlib==3.10.9; python_version >= "3.13"
+python-pptx==1.0.2
+pyyaml==6.0.3

@@ -1,0 +1,18 @@
+{
+  "arxiv_1m_384d": {
+    "leak_block_j": 1.0,
+    "leak_dcum_total": 1.0,
+    "leak_dcum_shard": 0.8179,
+    "qmean4": 0.0868,
+    "qstd4": 0.0458,
+    "dinc4": 0.1117
+  },
+  "arxiv_140k_768d": {
+    "leak_block_j": 1.0,
+    "leak_dcum_total": 1.0,
+    "leak_dcum_shard": 0.7763,
+    "qmean4": 0.0113,
+    "qstd4": 0.0995,
+    "dinc4": 0.0124
+  }
+}

@@ -1,0 +1,517 @@
+{
+  "d1_rand_tsw": {
+    "cohort_means": [
+      {
+        "cohort": "randomized_tsw_n30",
+        "policy": "ewma",
+        "gcr_pct": 99.42,
+        "exact_scan_ops": 1111450851.77
+      },
+      {
+        "cohort": "randomized_tsw_n30",
+        "policy": "fixed_c2",
+        "gcr_pct": 82.18,
+        "exact_scan_ops": 1687268143.9
+      },
+      {
+        "cohort": "randomized_tsw_n30",
+        "policy": "gbrt_causal",
+        "gcr_pct": 99.93,
+        "exact_scan_ops": 1094824341.43
+      },
+      {
+        "cohort": "randomized_tsw_n30",
+        "policy": "gbrt_leaky",
+        "gcr_pct": 99.93,
+        "exact_scan_ops": 1094824341.43
+      },
+      {
+        "cohort": "randomized_tsw_n30",
+        "policy": "oracle",
+        "gcr_pct": 99.95,
+        "exact_scan_ops": 1094224053.83
+      },
+      {
+        "cohort": "randomized_tsw_n30",
+        "policy": "past_qmass",
+        "gcr_pct": 99.42,
+        "exact_scan_ops": 1111450851.77
+      },
+      {
+        "cohort": "shared_fixed",
+        "policy": "ewma",
+        "gcr_pct": 99.42,
+        "exact_scan_ops": 1126041368.58
+      },
+      {
+        "cohort": "shared_fixed",
+        "policy": "fixed_c2",
+        "gcr_pct": 84.52,
+        "exact_scan_ops": 1620665953.33
+      },
+      {
+        "cohort": "shared_fixed",
+        "policy": "gbrt_causal",
+        "gcr_pct": 99.42,
+        "exact_scan_ops": 1126041368.58
+      },
+      {
+        "cohort": "shared_fixed",
+        "policy": "gbrt_leaky",
+        "gcr_pct": 99.42,
+        "exact_scan_ops": 1126041368.58
+      },
+      {
+        "cohort": "shared_fixed",
+        "policy": "oracle",
+        "gcr_pct": 99.97,
+        "exact_scan_ops": 1107200550.5
+      },
+      {
+        "cohort": "shared_fixed",
+        "policy": "past_qmass",
+        "gcr_pct": 99.42,
+        "exact_scan_ops": 1126041368.58
+      },
+      {
+        "cohort": "train16_24_test28",
+        "policy": "ewma",
+        "gcr_pct": 98.99,
+        "exact_scan_ops": 1136228306.25
+      },
+      {
+        "cohort": "train16_24_test28",
+        "policy": "fixed_c2",
+        "gcr_pct": 82.05,
+        "exact_scan_ops": 1738650542.0
+      },
+      {
+        "cohort": "train16_24_test28",
+        "policy": "gbrt_causal",
+        "gcr_pct": 98.99,
+        "exact_scan_ops": 1136228306.25
+      },
+      {
+        "cohort": "train16_24_test28",
+        "policy": "gbrt_leaky",
+        "gcr_pct": 98.99,
+        "exact_scan_ops": 1136228306.25
+      },
+      {
+        "cohort": "train16_24_test28",
+        "policy": "oracle",
+        "gcr_pct": 100.0,
+        "exact_scan_ops": 1100352553.0
+      },
+      {
+        "cohort": "train16_24_test28",
+        "policy": "past_qmass",
+        "gcr_pct": 98.99,
+        "exact_scan_ops": 1136228306.25
+      }
+    ],
+    "rand30_bootstrap_gcr_diff": {
+      "leaky_minus_causal": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "causal_minus_past_qmass": [
+        0.51,
+        0.24,
+        0.81
+      ],
+      "past_qmass_minus_fixed_c2": [
+        17.24,
+        16.09,
+        18.51
+      ]
+    }
+  },
+  "d2_horizon_inf": {
+    "horizon_convergence": [
+      {
+        "H_blk": "1",
+        "H_win": "4",
+        "pair_flip_vs_inf_pct": 24.19,
+        "top1_match_vs_inf": 0.76
+      },
+      {
+        "H_blk": "2",
+        "H_win": "8",
+        "pair_flip_vs_inf_pct": 16.52,
+        "top1_match_vs_inf": 0.88
+      },
+      {
+        "H_blk": "3",
+        "H_win": "12",
+        "pair_flip_vs_inf_pct": 11.74,
+        "top1_match_vs_inf": 0.89
+      },
+      {
+        "H_blk": "4",
+        "H_win": "16",
+        "pair_flip_vs_inf_pct": 7.85,
+        "top1_match_vs_inf": 0.91
+      },
+      {
+        "H_blk": "6",
+        "H_win": "24",
+        "pair_flip_vs_inf_pct": 3.14,
+        "top1_match_vs_inf": 0.98
+      },
+      {
+        "H_blk": "8",
+        "H_win": "32",
+        "pair_flip_vs_inf_pct": 0.57,
+        "top1_match_vs_inf": 1.0
+      },
+      {
+        "H_blk": "inf",
+        "H_win": "inf",
+        "pair_flip_vs_inf_pct": 0.0,
+        "top1_match_vs_inf": 1.0
+      }
+    ]
+  },
+  "d3_counterexamples": {
+    "counterexample_agg": [
+      {
+        "dataset": "clinc150",
+        "policy": "ewma_a01",
+        "gcr_pct": 83.15,
+        "exact_scan_ops": 27008436.25
+      },
+      {
+        "dataset": "clinc150",
+        "policy": "ewma_a03",
+        "gcr_pct": 83.3,
+        "exact_scan_ops": 26950342.25
+      },
+      {
+        "dataset": "clinc150",
+        "policy": "ewma_a05",
+        "gcr_pct": 83.28,
+        "exact_scan_ops": 26956624.75
+      },
+      {
+        "dataset": "clinc150",
+        "policy": "ewma_a07",
+        "gcr_pct": 83.22,
+        "exact_scan_ops": 26974966.25
+      },
+      {
+        "dataset": "clinc150",
+        "policy": "ewma_a09",
+        "gcr_pct": 82.85,
+        "exact_scan_ops": 27107370.0
+      },
+      {
+        "dataset": "clinc150",
+        "policy": "fixed_c2",
+        "gcr_pct": 54.41,
+        "exact_scan_ops": 36974749.83
+      },
+      {
+        "dataset": "clinc150",
+        "policy": "oracle",
+        "gcr_pct": 84.06,
+        "exact_scan_ops": 26684350.58
+      },
+      {
+        "dataset": "clinc150",
+        "policy": "past_qmass",
+        "gcr_pct": 83.35,
+        "exact_scan_ops": 26931292.92
+      },
+      {
+        "dataset": "wiki_rag384_win1",
+        "policy": "ewma_a01",
+        "gcr_pct": 89.79,
+        "exact_scan_ops": 563050807.0
+      },
+      {
+        "dataset": "wiki_rag384_win1",
+        "policy": "ewma_a03",
+        "gcr_pct": 95.36,
+        "exact_scan_ops": 541946415.0
+      },
+      {
+        "dataset": "wiki_rag384_win1",
+        "policy": "ewma_a05",
+        "gcr_pct": 95.36,
+        "exact_scan_ops": 541946415.0
+      },
+      {
+        "dataset": "wiki_rag384_win1",
+        "policy": "ewma_a07",
+        "gcr_pct": 89.7,
+        "exact_scan_ops": 563394704.0
+      },
+      {
+        "dataset": "wiki_rag384_win1",
+        "policy": "ewma_a09",
+        "gcr_pct": 89.7,
+        "exact_scan_ops": 563394704.0
+      },
+      {
+        "dataset": "wiki_rag384_win1",
+        "policy": "fixed_c2",
+        "gcr_pct": 51.79,
+        "exact_scan_ops": 707153182.0
+      },
+      {
+        "dataset": "wiki_rag384_win1",
+        "policy": "oracle",
+        "gcr_pct": 95.34,
+        "exact_scan_ops": 542018027.0
+      },
+      {
+        "dataset": "wiki_rag384_win1",
+        "policy": "past_qmass",
+        "gcr_pct": 95.36,
+        "exact_scan_ops": 541946415.0
+      },
+      {
+        "dataset": "wiki_rag384_win2",
+        "policy": "ewma_a01",
+        "gcr_pct": 95.0,
+        "exact_scan_ops": 536540933.0
+      },
+      {
+        "dataset": "wiki_rag384_win2",
+        "policy": "ewma_a03",
+        "gcr_pct": 96.55,
+        "exact_scan_ops": 530533654.0
+      },
+      {
+        "dataset": "wiki_rag384_win2",
+        "policy": "ewma_a05",
+        "gcr_pct": 93.3,
+        "exact_scan_ops": 543090084.0
+      },
+      {
+        "dataset": "wiki_rag384_win2",
+        "policy": "ewma_a07",
+        "gcr_pct": 96.7,
+        "exact_scan_ops": 529939697.0
+      },
+      {
+        "dataset": "wiki_rag384_win2",
+        "policy": "ewma_a09",
+        "gcr_pct": 93.56,
+        "exact_scan_ops": 542119982.0
+      },
+      {
+        "dataset": "wiki_rag384_win2",
+        "policy": "fixed_c2",
+        "gcr_pct": 57.0,
+        "exact_scan_ops": 683557425.0
+      },
+      {
+        "dataset": "wiki_rag384_win2",
+        "policy": "oracle",
+        "gcr_pct": 98.16,
+        "exact_scan_ops": 524311799.0
+      },
+      {
+        "dataset": "wiki_rag384_win2",
+        "policy": "past_qmass",
+        "gcr_pct": 97.29,
+        "exact_scan_ops": 527659352.0
+      },
+      {
+        "dataset": "wiki_rag384_win3",
+        "policy": "ewma_a01",
+        "gcr_pct": 94.33,
+        "exact_scan_ops": 529074237.0
+      },
+      {
+        "dataset": "wiki_rag384_win3",
+        "policy": "ewma_a03",
+        "gcr_pct": 94.91,
+        "exact_scan_ops": 526756598.0
+      },
+      {
+        "dataset": "wiki_rag384_win3",
+        "policy": "ewma_a05",
+        "gcr_pct": 94.17,
+        "exact_scan_ops": 529730293.0
+      },
+      {
+        "dataset": "wiki_rag384_win3",
+        "policy": "ewma_a07",
+        "gcr_pct": 94.17,
+        "exact_scan_ops": 529730293.0
+      },
+      {
+        "dataset": "wiki_rag384_win3",
+        "policy": "ewma_a09",
+        "gcr_pct": 94.17,
+        "exact_scan_ops": 529730293.0
+      },
+      {
+        "dataset": "wiki_rag384_win3",
+        "policy": "fixed_c2",
+        "gcr_pct": 56.3,
+        "exact_scan_ops": 680338976.0
+      },
+      {
+        "dataset": "wiki_rag384_win3",
+        "policy": "oracle",
+        "gcr_pct": 91.94,
+        "exact_scan_ops": 538604262.0
+      },
+      {
+        "dataset": "wiki_rag384_win3",
+        "policy": "past_qmass",
+        "gcr_pct": 94.36,
+        "exact_scan_ops": 528954631.0
+      },
+      {
+        "dataset": "wiki_sift128_win1",
+        "policy": "ewma_a01",
+        "gcr_pct": 80.65,
+        "exact_scan_ops": 17919298493.0
+      },
+      {
+        "dataset": "wiki_sift128_win1",
+        "policy": "ewma_a03",
+        "gcr_pct": 82.12,
+        "exact_scan_ops": 17767615694.0
+      },
+      {
+        "dataset": "wiki_sift128_win1",
+        "policy": "ewma_a05",
+        "gcr_pct": 79.9,
+        "exact_scan_ops": 17996180002.0
+      },
+      {
+        "dataset": "wiki_sift128_win1",
+        "policy": "ewma_a07",
+        "gcr_pct": 79.9,
+        "exact_scan_ops": 17996180002.0
+      },
+      {
+        "dataset": "wiki_sift128_win1",
+        "policy": "ewma_a09",
+        "gcr_pct": 82.8,
+        "exact_scan_ops": 17698618868.0
+      },
+      {
+        "dataset": "wiki_sift128_win1",
+        "policy": "fixed_c2",
+        "gcr_pct": 70.2,
+        "exact_scan_ops": 18991447840.0
+      },
+      {
+        "dataset": "wiki_sift128_win1",
+        "policy": "oracle",
+        "gcr_pct": 81.65,
+        "exact_scan_ops": 17815809757.0
+      },
+      {
+        "dataset": "wiki_sift128_win1",
+        "policy": "past_qmass",
+        "gcr_pct": 82.13,
+        "exact_scan_ops": 17767251447.0
+      },
+      {
+        "dataset": "wiki_sift128_win2",
+        "policy": "ewma_a01",
+        "gcr_pct": 79.82,
+        "exact_scan_ops": 18118129544.0
+      },
+      {
+        "dataset": "wiki_sift128_win2",
+        "policy": "ewma_a03",
+        "gcr_pct": 80.28,
+        "exact_scan_ops": 18070583221.0
+      },
+      {
+        "dataset": "wiki_sift128_win2",
+        "policy": "ewma_a05",
+        "gcr_pct": 79.31,
+        "exact_scan_ops": 18172296945.0
+      },
+      {
+        "dataset": "wiki_sift128_win2",
+        "policy": "ewma_a07",
+        "gcr_pct": 79.54,
+        "exact_scan_ops": 18147299223.0
+      },
+      {
+        "dataset": "wiki_sift128_win2",
+        "policy": "ewma_a09",
+        "gcr_pct": 79.54,
+        "exact_scan_ops": 18147299223.0
+      },
+      {
+        "dataset": "wiki_sift128_win2",
+        "policy": "fixed_c2",
+        "gcr_pct": 71.42,
+        "exact_scan_ops": 18997192591.0
+      },
+      {
+        "dataset": "wiki_sift128_win2",
+        "policy": "oracle",
+        "gcr_pct": 80.81,
+        "exact_scan_ops": 18014852248.0
+      },
+      {
+        "dataset": "wiki_sift128_win2",
+        "policy": "past_qmass",
+        "gcr_pct": 80.51,
+        "exact_scan_ops": 18046310038.0
+      },
+      {
+        "dataset": "wiki_sift128_win3",
+        "policy": "ewma_a01",
+        "gcr_pct": 79.97,
+        "exact_scan_ops": 17732472506.0
+      },
+      {
+        "dataset": "wiki_sift128_win3",
+        "policy": "ewma_a03",
+        "gcr_pct": 81.07,
+        "exact_scan_ops": 17609422277.0
+      },
+      {
+        "dataset": "wiki_sift128_win3",
+        "policy": "ewma_a05",
+        "gcr_pct": 83.84,
+        "exact_scan_ops": 17298314356.0
+      },
+      {
+        "dataset": "wiki_sift128_win3",
+        "policy": "ewma_a07",
+        "gcr_pct": 81.59,
+        "exact_scan_ops": 17550904281.0
+      },
+      {
+        "dataset": "wiki_sift128_win3",
+        "policy": "ewma_a09",
+        "gcr_pct": 81.91,
+        "exact_scan_ops": 17515173673.0
+      },
+      {
+        "dataset": "wiki_sift128_win3",
+        "policy": "fixed_c2",
+        "gcr_pct": 62.99,
+        "exact_scan_ops": 19640795544.0
+      },
+      {
+        "dataset": "wiki_sift128_win3",
+        "policy": "oracle",
+        "gcr_pct": 81.51,
+        "exact_scan_ops": 17559630813.0
+      },
+      {
+        "dataset": "wiki_sift128_win3",
+        "policy": "past_qmass",
+        "gcr_pct": 82.0,
+        "exact_scan_ops": 17505002230.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+workload,system,param_tag,n_windows,mean_recall,min_recall,attainment_0965_pct,attainment_095_pct,query_cpu_pct,maint_cpu_pct,maint_to_query_ratio,peak_rss_mb,status,rel_cpu_vs_faiss_np16
+arxiv_cs_minilm384,faiss_ivf,np16,40,0.9714,0.9663,100.0,100.0,99.21,0.79,0.008,482.57,ok,1.0
+arxiv_cs_minilm384,faiss_ivf,np32,40,0.9904,0.9876,100.0,100.0,99.6,0.4,0.004,482.36,ok,1.9759
+arxiv_cs_minilm384,faiss_ivf,np32_ret4,40,0.9904,0.9873,100.0,100.0,66.06,33.94,0.5139,623.25,ok,2.9253
+arxiv_cs_minilm384,hnswlib,ef64,40,0.9896,0.9865,100.0,100.0,36.43,63.57,1.7452,452.42,ok,0.9712
+arxiv_cs_minilm384,hnswlib,ef128,40,0.9969,0.9948,100.0,100.0,50.49,49.51,0.9805,452.75,ok,1.2308
+arxiv_cs_minilm384,usearch,ef64,40,0.9896,0.9862,100.0,100.0,41.05,58.95,1.4363,453.19,ok,1.6835
+arxiv_cs_minilm384,usearch,ef128,40,0.997,0.9951,100.0,100.0,53.85,46.15,0.857,453.57,ok,2.1198
+arxiv_cs_minilm384,diskann,L64,40,0.9953,0.9936,100.0,100.0,32.98,67.02,2.0322,540.16,ok,1.7506
+arxiv_cs_minilm384,diskann,L96,40,0.9975,0.9962,100.0,100.0,40.15,59.85,1.4908,540.07,ok,1.9676
+arxiv_cs_minilm384,annoy,sk8000_re4,40,0.9369,0.9099,5.0,27.5,56.59,43.41,0.7671,457.23,ok,4.0428

@@ -1,0 +1,12 @@
+floor,workloads_defined,pairs,ivf_cpu_wins,cpu_ratio_min,cpu_ratio_max,graph_p99_wins,no_graph,no_ivf
+95% windows >= 0.965 (main),17,16,16,1.54,9.0,16,1,0
+90% windows >= 0.965,17,16,16,1.54,9.0,16,1,0
+99% windows >= 0.965,17,16,16,1.54,9.0,16,1,0
+all windows >= 0.965,17,16,16,1.54,9.0,16,1,0
+95% windows >= 0.95,17,15,15,1.78,11.82,15,1,0
+all windows >= 0.95,17,15,15,1.78,12.21,15,1,0
+min window recall >= 0.90,17,16,16,1.77,11.45,16,1,0
+all windows >= 0.97,17,16,16,1.54,9.0,16,1,0
+all windows >= 0.98,17,7,7,1.5,6.74,7,5,4
+all windows >= 0.99,17,2,2,4.17,7.09,2,7,0
+mean recall >= 0.95 (no floor),17,16,16,1.77,11.82,16,1,0

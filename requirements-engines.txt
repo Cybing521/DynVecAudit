@@ -1,0 +1,21 @@
+# Exact pinned benchmark engine dependencies recorded on Linux x86-64 hosts
+# (Ubuntu 22.04 LTS, Python 3.10.12, g++ 11.4.0).
+-r requirements-repro.txt
+
+# Core CPU ANN vector engines
+faiss-cpu==1.16.0
+hnswlib==0.8.0
+usearch==2.26.5
+annoy==1.17.3
+
+# Optional additional backends & GPU ground-truth / embedding preparation:
+# diskannpy==0.7.0
+# quake (built from source via CMake/pybind11)
+# lancedb>=0.14.0
+# pymilvus>=2.4.0
+# h5py>=3.10.0
+# pyarrow>=15.0.0
+# torch==2.13.0
+# datasets==5.1.0
+# huggingface-hub>=0.25.0
+# sentence-transformers>=3.0.0

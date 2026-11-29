@@ -1,0 +1,44 @@
+[
+  {
+    "file": "vdb_real768_80k_crud30.npz",
+    "offset": 8800000,
+    "final_live": 68000,
+    "prep_s": 5.35,
+    "size_mb": 10.33
+  },
+  {
+    "file": "real768_n5_slice_0.npz",
+    "offset": 0,
+    "final_live": 80000,
+    "prep_s": 5.8,
+    "size_mb": 16.25
+  },
+  {
+    "file": "real768_n5_slice_1.npz",
+    "offset": 1800000,
+    "final_live": 80000,
+    "prep_s": 5.36,
+    "size_mb": 16.25
+  },
+  {
+    "file": "real768_n5_slice_2.npz",
+    "offset": 3600000,
+    "final_live": 80000,
+    "prep_s": 4.89,
+    "size_mb": 16.25
+  },
+  {
+    "file": "real768_n5_slice_3.npz",
+    "offset": 5400000,
+    "final_live": 80000,
+    "prep_s": 4.97,
+    "size_mb": 16.25
+  },
+  {
+    "file": "real768_n5_slice_4.npz",
+    "offset": 7200000,
+    "final_live": 80000,
+    "prep_s": 5.01,
+    "size_mb": 16.25
+  }
+]

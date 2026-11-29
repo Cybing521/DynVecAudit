@@ -1,0 +1,25 @@
+{
+  "base_probe_ms": 17.581,
+  "n_rows": 45,
+  "all_dirty_vs_clean": {
+    "wall_cpu_ratio": 1.0,
+    "ru_nivcsw": 0.98,
+    "sched_wait_ms": 1.0,
+    "probe_slowdown": 1.0,
+    "combined_gate4": 1.0
+  },
+  "silent_ht_only_vs_clean": {
+    "wall_cpu_ratio": 1.0,
+    "ru_nivcsw": 0.9689,
+    "sched_wait_ms": 1.0,
+    "probe_slowdown": 1.0,
+    "combined_gate4": 1.0
+  },
+  "oversub_vs_clean": {
+    "wall_cpu_ratio": 1.0,
+    "ru_nivcsw": 0.9911,
+    "sched_wait_ms": 1.0,
+    "probe_slowdown": 1.0,
+    "combined_gate4": 1.0
+  }
+}

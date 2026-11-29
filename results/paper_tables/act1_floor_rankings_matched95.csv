@@ -1,0 +1,17 @@
+workload,n_cfg,pair_flip_pct,kendall_tau,cfg_change,engine_change,family_change,mean_winner,mean_winner_att,floor_winner,extra_cpu_pct
+SIFT 100K drift (Xeon),17,18.38235294117647,0.6323529411764706,False,False,False,faiss_ivf np16,93.33333333333331,faiss_ivf np16,0.0
+SIFT 100K CRUD-30 (Xeon),8,3.5714285714285716,0.9285714285714285,False,False,False,faiss_ivf np16,22.5,faiss_ivf np16,0.0
+SIFT 100K CRUD-50 (Xeon),8,0.0,0.9999999999999998,False,False,False,faiss_ivf np16,38.75,faiss_ivf np16,0.0
+SIFT 100K CRUD-30 (Ryzen),16,10.0,0.7999999999999999,False,False,False,faiss_ivf np16,43.75,faiss_ivf np16,0.0
+SIFT 100K CRUD-50 (Ryzen),16,0.0,1.0,False,False,False,faiss_ivf np16,38.75,faiss_ivf np16,0.0
+GIST-960 100K (Ryzen),8,0.0,0.9999999999999998,False,False,False,faiss_ivf np32,89.16666666666667,faiss_ivf np32,0.0
+BigANN 1M drift (Xeon),10,0.0,0.9999999999999999,False,False,False,faiss_ivf np32,100.0,faiss_ivf np32,0.0
+BigANN 1M CRUD-20 (Xeon),8,25.0,0.4999999999999999,False,False,False,faiss_ivf np32,80.0,faiss_ivf np32,0.0
+BigANN 5M drift (8t),8,21.428571428571427,0.5714285714285714,False,False,False,faiss_ivf np64,100.0,faiss_ivf np64,0.0
+BigANN 5M CRUD-20 (8t),7,28.571428571428573,0.4285714285714286,False,False,False,faiss_ivf np64,100.0,faiss_ivf np64,0.0
+BigANN 10M drift (8t),7,0.0,1.0,False,False,False,faiss_ivf np64,100.0,faiss_ivf np64,0.0
+BigANN 10M CRUD-20 (8t),7,0.0,1.0,False,False,False,faiss_ivf np64,100.0,faiss_ivf np64,0.0
+Wiki-768 140K Drift (Xeon),7,28.571428571428573,0.4285714285714286,True,False,False,faiss_ivf np32,0.0,faiss_ivf np64,70.03894142891203
+Wiki-768 500K Drift (Xeon),10,8.88888888888889,0.8222222222222221,False,False,False,faiss_ivf np32,50.0,faiss_ivf np32,0.0
+Wiki-768 500K CRUD20 (Xeon),8,0.0,0.9999999999999998,False,False,False,faiss_ivf np32,50.0,faiss_ivf np32,0.0
+Wiki-768 1M Drift (Xeon),10,0.0,0.9999999999999999,False,False,False,faiss_ivf np32,90.0,faiss_ivf np32,0.0

@@ -430,23 +430,30 @@ def build() -> None:
         fill=HDR_BG, border=INK, line_pt=0.8, ml=0.02, mr=0.02,
     )
 
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
     pptx_path = FIG_DIR / "fig1_framework.pptx"
     prs.save(str(pptx_path))
     print(f"Saved {pptx_path}")
 
-    soffice = shutil.which("soffice") or "soffice"
-    pdftoppm = shutil.which("pdftoppm") or "pdftoppm"
-    subprocess.run(
-        [soffice, "--headless", "--convert-to", "pdf", "--outdir", str(FIG_DIR), str(pptx_path)],
-        check=True,
-    )
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    pdftoppm = shutil.which("pdftoppm")
     pdf_path = FIG_DIR / "fig1_framework.pdf"
     png_prefix = FIG_DIR / "fig1_framework"
-    subprocess.run(
-        [pdftoppm, "-png", "-r", "400", "-singlefile", str(pdf_path), str(png_prefix)],
-        check=True,
-    )
-    print(f"Rendered {pdf_path} and {png_prefix}.png")
+    if soffice:
+        subprocess.run(
+            [soffice, "--headless", "--convert-to", "pdf", "--outdir", str(FIG_DIR), str(pptx_path)],
+            check=True,
+        )
+        if pdftoppm:
+            subprocess.run(
+                [pdftoppm, "-png", "-r", "400", "-singlefile", str(pdf_path), str(png_prefix)],
+                check=True,
+            )
+            print(f"Rendered {pdf_path} and {png_prefix}.png")
+        else:
+            print(f"Rendered {pdf_path} (pdftoppm not found; skipped PNG preview)")
+    else:
+        print(f"soffice/libreoffice not found; saved editable {pptx_path} (skipping PDF conversion)")
 
 
 if __name__ == "__main__":

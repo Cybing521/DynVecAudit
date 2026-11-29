@@ -1,0 +1,108 @@
+{
+  "gbrt_backend": "lightgbm",
+  "clock_leak_audit": {
+    "gbrt_causal": {
+      "passed": true,
+      "step_col": "_step_j",
+      "threshold": 0.85,
+      "flagged_features": {},
+      "all_rhos": {
+        "qmean8": 0.0232,
+        "qstd8": 0.129,
+        "slope": 0.0012,
+        "q_lag4": 0.0004,
+        "q_lag3": -0.0007,
+        "q_lag2": -0.0029,
+        "q_lag1": -0.005,
+        "dinc4": -0.002,
+        "base_n": 0.0,
+        "glob_qmean8": 0.0,
+        "glob_dinc4": 0.0
+      }
+    },
+    "gbrt_leaky": {
+      "passed": false,
+      "step_col": "_step_j",
+      "threshold": 0.85,
+      "flagged_features": {
+        "leak_block_j": 1.0,
+        "leak_dcum_shard": 0.8877,
+        "leak_dcum_total": 1.0
+      },
+      "all_rhos": {
+        "qmean8": 0.0232,
+        "qstd8": 0.129,
+        "slope": 0.0012,
+        "q_lag4": 0.0004,
+        "q_lag3": -0.0007,
+        "q_lag2": -0.0029,
+        "q_lag1": -0.005,
+        "dinc4": -0.002,
+        "base_n": 0.0,
+        "glob_qmean8": 0.0,
+        "glob_dinc4": 0.0,
+        "leak_block_j": 1.0,
+        "leak_dcum_shard": 0.8877,
+        "leak_dcum_total": 1.0
+      }
+    }
+  },
+  "models": {
+    "past_mean": {
+      "n_blocks": 225,
+      "top1_agree_all": 0.7289,
+      "abrupt_j5_top1": 0.0,
+      "abrupt_j6_top1": 0.8,
+      "mean_jsd": 0.1051
+    },
+    "ewma_a03": {
+      "n_blocks": 225,
+      "top1_agree_all": 0.8133,
+      "abrupt_j5_top1": 0.0,
+      "abrupt_j6_top1": 1.0,
+      "mean_jsd": 0.0779
+    },
+    "ewma_a07": {
+      "n_blocks": 225,
+      "top1_agree_all": 0.8044,
+      "abrupt_j5_top1": 0.0,
+      "abrupt_j6_top1": 1.0,
+      "mean_jsd": 0.0612
+    },
+    "cusum_reset": {
+      "n_blocks": 225,
+      "top1_agree_all": 0.8089,
+      "abrupt_j5_top1": 0.0,
+      "abrupt_j6_top1": 1.0,
+      "mean_jsd": 0.0588
+    },
+    "ridge_ar": {
+      "n_blocks": 225,
+      "top1_agree_all": 0.7689,
+      "abrupt_j5_top1": 0.0,
+      "abrupt_j6_top1": 0.6,
+      "mean_jsd": 0.0672
+    },
+    "gbrt_causal": {
+      "n_blocks": 225,
+      "top1_agree_all": 0.6667,
+      "abrupt_j5_top1": 0.0,
+      "abrupt_j6_top1": 1.0,
+      "mean_jsd": 0.0701
+    },
+    "gbrt_leaky": {
+      "n_blocks": 225,
+      "top1_agree_all": 0.7556,
+      "abrupt_j5_top1": 0.0,
+      "abrupt_j6_top1": 0.8,
+      "mean_jsd": 0.0416
+    },
+    "oracle_clairvoyant": {
+      "n_blocks": 225,
+      "top1_agree_all": 1.0,
+      "abrupt_j5_top1": 1.0,
+      "abrupt_j6_top1": 1.0,
+      "mean_jsd": 0.0
+    }
+  }
+}

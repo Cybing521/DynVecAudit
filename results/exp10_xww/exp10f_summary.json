@@ -1,0 +1,194 @@
+{
+  "f1_milp_scalability": [
+    {
+      "R": 16,
+      "J": 10,
+      "n_vars": 880,
+      "n_constraints": 186,
+      "mean_solve_ms": 97.74,
+      "max_solve_ms": 123.37,
+      "all_optimal": true
+    },
+    {
+      "R": 16,
+      "J": 20,
+      "n_vars": 3360,
+      "n_constraints": 356,
+      "mean_solve_ms": 258.13,
+      "max_solve_ms": 267.24,
+      "all_optimal": true
+    },
+    {
+      "R": 16,
+      "J": 40,
+      "n_vars": 13120,
+      "n_constraints": 696,
+      "mean_solve_ms": 1301.28,
+      "max_solve_ms": 1522.9,
+      "all_optimal": true
+    },
+    {
+      "R": 32,
+      "J": 10,
+      "n_vars": 1760,
+      "n_constraints": 362,
+      "mean_solve_ms": 166.86,
+      "max_solve_ms": 196.54,
+      "all_optimal": true
+    },
+    {
+      "R": 32,
+      "J": 20,
+      "n_vars": 6720,
+      "n_constraints": 692,
+      "mean_solve_ms": 433.11,
+      "max_solve_ms": 482.28,
+      "all_optimal": true
+    },
+    {
+      "R": 32,
+      "J": 40,
+      "n_vars": 26240,
+      "n_constraints": 1352,
+      "mean_solve_ms": 2476.93,
+      "max_solve_ms": 2995.18,
+      "all_optimal": true
+    },
+    {
+      "R": 64,
+      "J": 10,
+      "n_vars": 3520,
+      "n_constraints": 714,
+      "mean_solve_ms": 327.45,
+      "max_solve_ms": 364.1,
+      "all_optimal": true
+    },
+    {
+      "R": 64,
+      "J": 20,
+      "n_vars": 13440,
+      "n_constraints": 1364,
+      "mean_solve_ms": 1278.47,
+      "max_solve_ms": 1849.74,
+      "all_optimal": true
+    },
+    {
+      "R": 64,
+      "J": 40,
+      "n_vars": 52480,
+      "n_constraints": 2664,
+      "mean_solve_ms": 4944.96,
+      "max_solve_ms": 5933.53,
+      "all_optimal": true
+    },
+    {
+      "R": 128,
+      "J": 10,
+      "n_vars": 7040,
+      "n_constraints": 1418,
+      "mean_solve_ms": 921.74,
+      "max_solve_ms": 1141.22,
+      "all_optimal": true
+    },
+    {
+      "R": 128,
+      "J": 20,
+      "n_vars": 26880,
+      "n_constraints": 2708,
+      "mean_solve_ms": 2461.93,
+      "max_solve_ms": 2673.32,
+      "all_optimal": true
+    },
+    {
+      "R": 128,
+      "J": 40,
+      "n_vars": 104960,
+      "n_constraints": 5288,
+      "mean_solve_ms": 19952.68,
+      "max_solve_ms": 20824.55,
+      "all_optimal": true
+    }
+  ],
+  "f2_nonhomogeneous_multiR": [
+    {
+      "coupling": "decoupled_uniform_writes",
+      "scale": "100K",
+      "R": 16,
+      "fixed_c2": 22.6,
+      "max_delta": 27.76,
+      "past_qmass": 26.21,
+      "ewma_a03": 26.21,
+      "oracle_1blk": 85.51
+    },
+    {
+      "coupling": "decoupled_uniform_writes",
+      "scale": "1M",
+      "R": 32,
+      "fixed_c2": 8.98,
+      "max_delta": 7.31,
+      "past_qmass": 24.99,
+      "ewma_a03": 24.99,
+      "oracle_1blk": 85.53
+    },
+    {
+      "coupling": "decoupled_uniform_writes",
+      "scale": "5M",
+      "R": 64,
+      "fixed_c2": 8.12,
+      "max_delta": 3.2,
+      "past_qmass": 21.81,
+      "ewma_a03": 21.81,
+      "oracle_1blk": 84.33
+    },
+    {
+      "coupling": "decoupled_uniform_writes",
+      "scale": "10M",
+      "R": 128,
+      "fixed_c2": 2.91,
+      "max_delta": 14.2,
+      "past_qmass": 29.32,
+      "ewma_a03": 29.32,
+      "oracle_1blk": 86.86
+    },
+    {
+      "coupling": "colocated_hotspot_writes",
+      "scale": "100K",
+      "R": 16,
+      "fixed_c2": 18.84,
+      "max_delta": 70.21,
+      "past_qmass": 28.35,
+      "ewma_a03": 28.35,
+      "oracle_1blk": 86.59
+    },
+    {
+      "coupling": "colocated_hotspot_writes",
+      "scale": "1M",
+      "R": 32,
+      "fixed_c2": 6.81,
+      "max_delta": 69.8,
+      "past_qmass": 28.01,
+      "ewma_a03": 28.01,
+      "oracle_1blk": 86.67
+    },
+    {
+      "coupling": "colocated_hotspot_writes",
+      "scale": "5M",
+      "R": 64,
+      "fixed_c2": 6.65,
+      "max_delta": 69.55,
+      "past_qmass": 27.81,
+      "ewma_a03": 27.81,
+      "oracle_1blk": 86.63
+    },
+    {
+      "coupling": "colocated_hotspot_writes",
+      "scale": "10M",
+      "R": 128,
+      "fixed_c2": 1.67,
+      "max_delta": 69.4,
+      "past_qmass": 27.69,
+      "ewma_a03": 27.69,
+      "oracle_1blk": 86.59
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+workload,trace,system,param_tag,peak_rss_mb,total_cpu_ms,mean_recall,loadavg_end
+sift128_drift,abrupt_s05,faiss_ivf,np16,984.88,19642.18,0.972,0.66
+sift128_drift,abrupt_s05,faiss_ivf,np32,984.57,39009.9,0.9959,0.9
+sift128_drift,abrupt_s05,hnswlib_mut,ef64,933.07,92740.37,0.9566,1.06
+sift128_drift,abrupt_s05,hnswlib_mut,ef128,932.93,97936.01,0.9836,1.1
+sift128_drift,abrupt_s05,quake,rt097,1746.2,34945.49,0.9669,1.6
+sift128_drift,abrupt_s05,annoy_rebuild,sk8000_re4,1553.42,56773.53,0.8607,1.37
+sift128_drift,abrupt_s05,annoy_rebuild,sk8000_re1,1563.14,106170.1,0.9149,1.9
+sift128_drift,abrupt_s05,usearch_mut,ef64,952.85,145243.5,0.9589,1.05
+sift128_drift,abrupt_s05,usearch_mut,ef128,952.69,153264.8,0.9846,1.04

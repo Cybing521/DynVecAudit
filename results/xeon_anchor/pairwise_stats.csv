@@ -1,0 +1,6 @@
+arm_a,arm_b,n_traces,wins_cpu_a_lt_b,cpu_saved_mean_ms,cpu_saved_ci95_lo,cpu_saved_ci95_hi,cpu_saved_pct,wilcoxon_p_cpu,cliffs_delta_cpu,ops_saved_pct,ops_saved_ci95_lo_pct,ops_saved_ci95_hi_pct,wilcoxon_p_ops
+past_qmass_sp1,noop,7,7,270528.3,209173.5,337359.7,35.07,0.01562,0.796,37.51,30.27,46.18,0.01562
+past_qmass_refresh,noop,7,7,240699.2,170495.5,329807.2,31.20,0.01562,0.755,37.62,30.45,46.23,0.01562
+past_qmass_refresh,past_qmass_sp1,7,3,-29829.2,-125102.2,33089.3,-5.95,0.9375,-0.224,0.17,0.00,0.40,0.5
+past_qmass_sp1,fixed_c2_merge,7,7,205868.9,128807.7,318872.3,29.13,0.01562,0.796,31.55,24.37,40.22,0.01562
+past_qmass_sp2,fixed_c2_merge,7,7,110588.8,52289.5,207838.9,15.65,0.01562,0.592,14.04,9.14,20.63,0.01562

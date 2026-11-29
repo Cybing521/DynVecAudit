@@ -1,0 +1,2 @@
+system,config,n_win_eval,nq_eval,build_cpu_s,query_cpu_s,maint_cpu_s,qps_1core,mean_recall,wall_s,probe_slowdown
+milvus_lite_ivf,ivf_np32_single,1,100,12.911,58.17,7.194,1.72,1.0,78.865,1.7841

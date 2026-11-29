@@ -1,0 +1,206 @@
+{
+  "means": [
+    {
+      "cohort": "rand_hub_and_rand_tsw_n30",
+      "policy": "ewma",
+      "gcr_pct": 94.805,
+      "switch_top1": NaN,
+      "exact_scan_ops": 584520800.733
+    },
+    {
+      "cohort": "rand_hub_and_rand_tsw_n30",
+      "policy": "fixed_c2",
+      "gcr_pct": 19.066,
+      "switch_top1": NaN,
+      "exact_scan_ops": 1140812154.2
+    },
+    {
+      "cohort": "rand_hub_and_rand_tsw_n30",
+      "policy": "gbrt_causal",
+      "gcr_pct": 94.712,
+      "switch_top1": 0.4,
+      "exact_scan_ops": 585205478.967
+    },
+    {
+      "cohort": "rand_hub_and_rand_tsw_n30",
+      "policy": "gbrt_leaky",
+      "gcr_pct": 94.72,
+      "switch_top1": 0.4,
+      "exact_scan_ops": 585141924.6
+    },
+    {
+      "cohort": "rand_hub_and_rand_tsw_n30",
+      "policy": "oracle",
+      "gcr_pct": 99.984,
+      "switch_top1": NaN,
+      "exact_scan_ops": 546362847.6
+    },
+    {
+      "cohort": "rand_hub_and_rand_tsw_n30",
+      "policy": "past_qmass",
+      "gcr_pct": 94.805,
+      "switch_top1": NaN,
+      "exact_scan_ops": 584520800.733
+    },
+    {
+      "cohort": "randomized_tsw_n30",
+      "policy": "ewma",
+      "gcr_pct": 94.593,
+      "switch_top1": NaN,
+      "exact_scan_ops": 585713660.467
+    },
+    {
+      "cohort": "randomized_tsw_n30",
+      "policy": "fixed_c2",
+      "gcr_pct": 17.188,
+      "switch_top1": NaN,
+      "exact_scan_ops": 1155091328.2
+    },
+    {
+      "cohort": "randomized_tsw_n30",
+      "policy": "gbrt_causal",
+      "gcr_pct": 94.528,
+      "switch_top1": 0.4,
+      "exact_scan_ops": 586192126.433
+    },
+    {
+      "cohort": "randomized_tsw_n30",
+      "policy": "gbrt_leaky",
+      "gcr_pct": 98.253,
+      "switch_top1": 0.433,
+      "exact_scan_ops": 558621042.733
+    },
+    {
+      "cohort": "randomized_tsw_n30",
+      "policy": "oracle",
+      "gcr_pct": 99.986,
+      "switch_top1": NaN,
+      "exact_scan_ops": 545820477.567
+    },
+    {
+      "cohort": "randomized_tsw_n30",
+      "policy": "past_qmass",
+      "gcr_pct": 94.593,
+      "switch_top1": NaN,
+      "exact_scan_ops": 585713660.467
+    },
+    {
+      "cohort": "shared_fixed",
+      "policy": "ewma",
+      "gcr_pct": 87.911,
+      "switch_top1": NaN,
+      "exact_scan_ops": 627778044.417
+    },
+    {
+      "cohort": "shared_fixed",
+      "policy": "fixed_c2",
+      "gcr_pct": 20.925,
+      "switch_top1": NaN,
+      "exact_scan_ops": 1125812925.0
+    },
+    {
+      "cohort": "shared_fixed",
+      "policy": "gbrt_causal",
+      "gcr_pct": 87.004,
+      "switch_top1": 0.0,
+      "exact_scan_ops": 634354436.917
+    },
+    {
+      "cohort": "shared_fixed",
+      "policy": "gbrt_leaky",
+      "gcr_pct": 97.87,
+      "switch_top1": 0.083,
+      "exact_scan_ops": 553651985.333
+    },
+    {
+      "cohort": "shared_fixed",
+      "policy": "oracle",
+      "gcr_pct": 99.999,
+      "switch_top1": NaN,
+      "exact_scan_ops": 537843989.667
+    },
+    {
+      "cohort": "shared_fixed",
+      "policy": "past_qmass",
+      "gcr_pct": 87.911,
+      "switch_top1": NaN,
+      "exact_scan_ops": 627778044.417
+    },
+    {
+      "cohort": "train16_24_test28",
+      "policy": "ewma",
+      "gcr_pct": 84.771,
+      "switch_top1": NaN,
+      "exact_scan_ops": 652158076.5
+    },
+    {
+      "cohort": "train16_24_test28",
+      "policy": "fixed_c2",
+      "gcr_pct": 24.361,
+      "switch_top1": NaN,
+      "exact_scan_ops": 1100266509.75
+    },
+    {
+      "cohort": "train16_24_test28",
+      "policy": "gbrt_causal",
+      "gcr_pct": 84.368,
+      "switch_top1": 0.0,
+      "exact_scan_ops": 655148556.0
+    },
+    {
+      "cohort": "train16_24_test28",
+      "policy": "gbrt_leaky",
+      "gcr_pct": 94.264,
+      "switch_top1": 0.0,
+      "exact_scan_ops": 581616647.75
+    },
+    {
+      "cohort": "train16_24_test28",
+      "policy": "oracle",
+      "gcr_pct": 99.997,
+      "switch_top1": NaN,
+      "exact_scan_ops": 538989401.75
+    },
+    {
+      "cohort": "train16_24_test28",
+      "policy": "past_qmass",
+      "gcr_pct": 84.771,
+      "switch_top1": NaN,
+      "exact_scan_ops": 652158076.5
+    }
+  ],
+  "rand30_bootstrap_gcr_diff": {
+    "leaky_minus_causal": [
+      3.73,
+      2.36,
+      5.23
+    ],
+    "causal_minus_past_qmass": [
+      -0.06,
+      -0.18,
+      0.0
+    ],
+    "past_qmass_minus_fixed_c2": [
+      77.4,
+      70.9,
+      83.53
+    ]
+  },
+  "rand_both_bootstrap_gcr_diff": {
+    "leaky_minus_causal": [
+      0.01,
+      -0.03,
+      0.06
+    ],
+    "causal_minus_past_qmass": [
+      -0.09,
+      -0.22,
+      0.01
+    ],
+    "past_qmass_minus_fixed_c2": [
+      75.74,
+      69.18,
+      81.53
+    ]
+  }
+}

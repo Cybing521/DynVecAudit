@@ -1,0 +1,12 @@
+arm_a,arm_b,n_traces,wins_cpu_a_lt_b,cpu_saved_mean_ms,cpu_saved_ci95_lo,cpu_saved_ci95_hi,cpu_saved_pct,wilcoxon_p_cpu,cliffs_delta_cpu,ops_saved_pct,ops_saved_ci95_lo_pct,ops_saved_ci95_hi_pct,wilcoxon_p_ops
+past_qmass_sp1,noop,15,14,6811.4,4725.7,8204.1,25.10,0.0003052,0.867,43.37,39.93,46.41,6.104e-05
+past_qmass_refresh,noop,15,12,5281.9,2630.8,7472.5,19.47,0.004272,0.707,43.37,39.93,46.41,6.104e-05
+past_qmass_refresh,past_qmass_sp1,15,6,-1529.5,-3213.7,-202.2,-7.53,0.1354,-0.324,0.00,0.00,0.00,1
+past_qmass_sp1,fixed_c2_merge,15,15,6258.1,5093.1,7871.5,23.55,6.104e-05,0.884,32.33,29.57,34.86,6.104e-05
+past_qmass_sp2,fixed_c2_merge,15,15,2929.6,2141.8,3730.5,11.02,6.104e-05,0.733,14.77,12.98,16.38,6.104e-05
+past_qmass_b4,fixed_c3_merge,15,14,5218.8,2786.8,6824.0,19.61,0.008362,0.751,34.75,31.86,37.21,6.104e-05
+past_qmass_b4,fixed_c2_merge,15,15,5189.0,4289.0,5908.0,19.52,6.104e-05,0.769,32.33,29.57,34.86,6.104e-05
+forecast_ewma_a03,noop,15,15,7517.7,6733.9,8259.3,27.71,6.104e-05,1.000,43.20,39.85,46.27,6.104e-05
+forecast_gbrt_causal,forecast_ewma_a03,15,4,-1464.2,-3531.7,-122.0,-7.46,0.02557,-0.227,0.39,0.01,0.83,0.1159
+forecast_oracle,forecast_ewma_a03,15,8,-403.8,-1332.8,200.5,-2.06,0.8469,-0.093,0.74,0.34,1.18,0.002218
+fixed_c2_refresh,fixed_c2_merge,15,9,146.5,-3101.7,3424.5,0.55,0.7615,0.058,0.00,0.00,0.00,1

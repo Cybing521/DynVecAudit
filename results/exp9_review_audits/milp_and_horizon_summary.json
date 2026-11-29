@@ -1,0 +1,179 @@
+{
+  "b1_milp_sensitivity": {
+    "lambda_0_ops_per_vec": 3700.0,
+    "taus_vs_lam0": {
+      "0.0": 1.0,
+      "0.5": 1.0,
+      "1.0": 1.0,
+      "2.0": 0.8667
+    },
+    "agg": [
+      {
+        "lambda_mult": 0.0,
+        "policy": "ewma_a03",
+        "total_equiv_ops": 3498899567.6,
+        "gcr_pct": 82.1956
+      },
+      {
+        "lambda_mult": 0.0,
+        "policy": "fixed_c1",
+        "total_equiv_ops": 4269721353.76,
+        "gcr_pct": 49.91439999999999
+      },
+      {
+        "lambda_mult": 0.0,
+        "policy": "fixed_c2",
+        "total_equiv_ops": 4757273021.12,
+        "gcr_pct": 27.968000000000004
+      },
+      {
+        "lambda_mult": 0.0,
+        "policy": "max_delta",
+        "total_equiv_ops": 4133864438.04,
+        "gcr_pct": 56.083999999999996
+      },
+      {
+        "lambda_mult": 0.0,
+        "policy": "oracle_1blk",
+        "total_equiv_ops": 3166178849.52,
+        "gcr_pct": 96.1148
+      },
+      {
+        "lambda_mult": 0.0,
+        "policy": "past_qmass",
+        "total_equiv_ops": 3308615093.56,
+        "gcr_pct": 90.31360000000001
+      },
+      {
+        "lambda_mult": 0.5,
+        "policy": "ewma_a03",
+        "total_equiv_ops": 3850937621.6,
+        "gcr_pct": 78.8192
+      },
+      {
+        "lambda_mult": 0.5,
+        "policy": "fixed_c1",
+        "total_equiv_ops": 4587428513.76,
+        "gcr_pct": 42.6768
+      },
+      {
+        "lambda_mult": 0.5,
+        "policy": "fixed_c2",
+        "total_equiv_ops": 5089517481.12,
+        "gcr_pct": 15.6624
+      },
+      {
+        "lambda_mult": 0.5,
+        "policy": "max_delta",
+        "total_equiv_ops": 4499107718.04,
+        "gcr_pct": 47.6196
+      },
+      {
+        "lambda_mult": 0.5,
+        "policy": "oracle_1blk",
+        "total_equiv_ops": 3520422103.52,
+        "gcr_pct": 95.0904
+      },
+      {
+        "lambda_mult": 0.5,
+        "policy": "past_qmass",
+        "total_equiv_ops": 3663466627.56,
+        "gcr_pct": 88.25280000000001
+      },
+      {
+        "lambda_mult": 1.0,
+        "policy": "ewma_a03",
+        "total_equiv_ops": 4202975675.6,
+        "gcr_pct": 72.14479999999999
+      },
+      {
+        "lambda_mult": 1.0,
+        "policy": "fixed_c1",
+        "total_equiv_ops": 4905135673.76,
+        "gcr_pct": 31.3496
+      },
+      {
+        "lambda_mult": 1.0,
+        "policy": "fixed_c2",
+        "total_equiv_ops": 5421761941.12,
+        "gcr_pct": -2.47
+      },
+      {
+        "lambda_mult": 1.0,
+        "policy": "max_delta",
+        "total_equiv_ops": 4864350998.04,
+        "gcr_pct": 34.4144
+      },
+      {
+        "lambda_mult": 1.0,
+        "policy": "oracle_1blk",
+        "total_equiv_ops": 3874665357.52,
+        "gcr_pct": 91.50399999999999
+      },
+      {
+        "lambda_mult": 1.0,
+        "policy": "past_qmass",
+        "total_equiv_ops": 4018318161.56,
+        "gcr_pct": 83.29520000000001
+      },
+      {
+        "lambda_mult": 2.0,
+        "policy": "ewma_a03",
+        "total_equiv_ops": 4907051783.6,
+        "gcr_pct": 38.702
+      },
+      {
+        "lambda_mult": 2.0,
+        "policy": "fixed_c1",
+        "total_equiv_ops": 5540549993.76,
+        "gcr_pct": -15.3132
+      },
+      {
+        "lambda_mult": 2.0,
+        "policy": "fixed_c2",
+        "total_equiv_ops": 6086250861.12,
+        "gcr_pct": -72.434
+      },
+      {
+        "lambda_mult": 2.0,
+        "policy": "max_delta",
+        "total_equiv_ops": 5594837558.04,
+        "gcr_pct": -19.1676
+      },
+      {
+        "lambda_mult": 2.0,
+        "policy": "oracle_1blk",
+        "total_equiv_ops": 4583151865.52,
+        "gcr_pct": 67.6052
+      },
+      {
+        "lambda_mult": 2.0,
+        "policy": "past_qmass",
+        "total_equiv_ops": 4728021229.56,
+        "gcr_pct": 55.1416
+      }
+    ]
+  },
+  "b2_horizon_pooled": [
+    {
+      "horizon_H_win": 1,
+      "pair_flip_vs_H4_pct": 20.330000000000002,
+      "best_action_match_pct": 50.0
+    },
+    {
+      "horizon_H_win": 2,
+      "pair_flip_vs_H4_pct": 9.081999999999999,
+      "best_action_match_pct": 85.0
+    },
+    {
+      "horizon_H_win": 3,
+      "pair_flip_vs_H4_pct": 3.526,
+      "best_action_match_pct": 100.0
+    },
+    {
+      "horizon_H_win": 4,
+      "pair_flip_vs_H4_pct": 0.0,
+      "best_action_match_pct": 100.0
+    }
+  ]
+}

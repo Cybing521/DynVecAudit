@@ -1,0 +1,40 @@
+{
+  "n_traces": 2400,
+  "lambda_0": 3700.0,
+  "lam0": {
+    "rr_greedy": 10.62,
+    "rr_uniform": 10.55,
+    "fixed_c2": 9.91,
+    "pq_greedy": 62.5,
+    "pq_uniform": 86.86,
+    "oracle_greedy": 65.41,
+    "oracle_uniform": 92.66,
+    "where_gain": 51.88,
+    "when_gain": 24.36,
+    "foresight_gain": 5.8,
+    "when_first_on_rr": -0.07,
+    "where_after_pacing": 76.31,
+    "identity_sum": 92.66,
+    "when_win_pct": 88.2,
+    "when_loss_gt1pp_pct": 10.2,
+    "pq_uniform_beats_oracle_greedy_pct": 84.9
+  },
+  "lam3700": {
+    "rr_greedy": -69.92,
+    "rr_uniform": -89.91,
+    "fixed_c2": -70.69,
+    "pq_greedy": 8.5,
+    "pq_uniform": 25.09,
+    "oracle_greedy": 19.73,
+    "oracle_uniform": 43.07,
+    "where_gain": 78.42,
+    "when_gain": 16.59,
+    "foresight_gain": 17.98,
+    "when_first_on_rr": -19.99,
+    "where_after_pacing": 115.0,
+    "identity_sum": 43.07,
+    "when_win_pct": 61.8,
+    "when_loss_gt1pp_pct": 37.6,
+    "pq_uniform_beats_oracle_greedy_pct": 55.2
+  }
+}

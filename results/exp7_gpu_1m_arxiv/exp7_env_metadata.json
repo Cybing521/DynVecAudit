@@ -1,0 +1,18 @@
+{
+  "hostname": "40b8078f18af",
+  "os": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "driver_python": "3.13.16",
+  "worker_python": "/content/venv311/bin/python",
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "cpu_count": 12,
+  "ram_gb": 167.05,
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "engines": {
+    "faiss": "1.9.0",
+    "hnswlib": "installed",
+    "usearch": "installed",
+    "annoy": "installed",
+    "diskann": "installed"
+  },
+  "gate4_note": "Colab vCPU timings withheld from Gate-4 CPU tables; only ratios, Peak RSS, GPU recall, and hardware-invariant ops reported."
+}

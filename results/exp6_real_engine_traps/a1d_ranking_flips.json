@@ -1,0 +1,208 @@
+{
+  "per_trace": {
+    "abrupt_s05": {
+      "ht_sibling_2w_vs_iso1w_cpu": {
+        "n": 5,
+        "kendall_tau": 1.0,
+        "p_value": 0.0167,
+        "pairwise_flips": 0,
+        "total_pairs": 10,
+        "pairwise_flip_pct": 0.0,
+        "winner_base": "faiss_ivf",
+        "winner_alt": "faiss_ivf",
+        "top1_flip": false
+      },
+      "same_numa_4w_vs_iso1w_cpu": {
+        "n": 5,
+        "kendall_tau": 1.0,
+        "p_value": 0.0167,
+        "pairwise_flips": 0,
+        "total_pairs": 10,
+        "pairwise_flip_pct": 0.0,
+        "winner_base": "faiss_ivf",
+        "winner_alt": "faiss_ivf",
+        "top1_flip": false
+      },
+      "cross_numa_8w_vs_iso1w_cpu": {
+        "n": 5,
+        "kendall_tau": 1.0,
+        "p_value": 0.0167,
+        "pairwise_flips": 0,
+        "total_pairs": 10,
+        "pairwise_flip_pct": 0.0,
+        "winner_base": "faiss_ivf",
+        "winner_alt": "faiss_ivf",
+        "top1_flip": false
+      },
+      "mt8_vs_mt4_wall": {
+        "n": 5,
+        "kendall_tau": 1.0,
+        "p_value": 0.0167,
+        "pairwise_flips": 0,
+        "total_pairs": 10,
+        "pairwise_flip_pct": 0.0,
+        "winner_base": "faiss_ivf",
+        "winner_alt": "faiss_ivf",
+        "top1_flip": false
+      }
+    },
+    "hotspot_s05": {
+      "ht_sibling_2w_vs_iso1w_cpu": {
+        "n": 5,
+        "kendall_tau": 1.0,
+        "p_value": 0.0167,
+        "pairwise_flips": 0,
+        "total_pairs": 10,
+        "pairwise_flip_pct": 0.0,
+        "winner_base": "faiss_ivf",
+        "winner_alt": "faiss_ivf",
+        "top1_flip": false
+      },
+      "same_numa_4w_vs_iso1w_cpu": {
+        "n": 5,
+        "kendall_tau": 1.0,
+        "p_value": 0.0167,
+        "pairwise_flips": 0,
+        "total_pairs": 10,
+        "pairwise_flip_pct": 0.0,
+        "winner_base": "faiss_ivf",
+        "winner_alt": "faiss_ivf",
+        "top1_flip": false
+      },
+      "cross_numa_8w_vs_iso1w_cpu": {
+        "n": 5,
+        "kendall_tau": 1.0,
+        "p_value": 0.0167,
+        "pairwise_flips": 0,
+        "total_pairs": 10,
+        "pairwise_flip_pct": 0.0,
+        "winner_base": "faiss_ivf",
+        "winner_alt": "faiss_ivf",
+        "top1_flip": false
+      },
+      "mt8_vs_mt4_wall": {
+        "n": 5,
+        "kendall_tau": 1.0,
+        "p_value": 0.0167,
+        "pairwise_flips": 0,
+        "total_pairs": 10,
+        "pairwise_flip_pct": 0.0,
+        "winner_base": "faiss_ivf",
+        "winner_alt": "faiss_ivf",
+        "top1_flip": false
+      }
+    }
+  },
+  "mean_across_traces": {
+    "ht_sibling_2w_vs_iso1w_cpu": {
+      "n": 5,
+      "kendall_tau": 1.0,
+      "p_value": 0.0167,
+      "pairwise_flips": 0,
+      "total_pairs": 10,
+      "pairwise_flip_pct": 0.0,
+      "winner_base": "faiss_ivf",
+      "winner_alt": "faiss_ivf",
+      "top1_flip": false
+    },
+    "ht_sibling_2w_vs_iso1w_wall": {
+      "n": 5,
+      "kendall_tau": 1.0,
+      "p_value": 0.0167,
+      "pairwise_flips": 0,
+      "total_pairs": 10,
+      "pairwise_flip_pct": 0.0,
+      "winner_base": "faiss_ivf",
+      "winner_alt": "faiss_ivf",
+      "top1_flip": false
+    },
+    "same_numa_4w_vs_iso1w_cpu": {
+      "n": 5,
+      "kendall_tau": 1.0,
+      "p_value": 0.0167,
+      "pairwise_flips": 0,
+      "total_pairs": 10,
+      "pairwise_flip_pct": 0.0,
+      "winner_base": "faiss_ivf",
+      "winner_alt": "faiss_ivf",
+      "top1_flip": false
+    },
+    "same_numa_4w_vs_iso1w_wall": {
+      "n": 5,
+      "kendall_tau": 1.0,
+      "p_value": 0.0167,
+      "pairwise_flips": 0,
+      "total_pairs": 10,
+      "pairwise_flip_pct": 0.0,
+      "winner_base": "faiss_ivf",
+      "winner_alt": "faiss_ivf",
+      "top1_flip": false
+    },
+    "cross_numa_8w_vs_iso1w_cpu": {
+      "n": 5,
+      "kendall_tau": 1.0,
+      "p_value": 0.0167,
+      "pairwise_flips": 0,
+      "total_pairs": 10,
+      "pairwise_flip_pct": 0.0,
+      "winner_base": "faiss_ivf",
+      "winner_alt": "faiss_ivf",
+      "top1_flip": false
+    },
+    "cross_numa_8w_vs_iso1w_wall": {
+      "n": 5,
+      "kendall_tau": 0.8,
+      "p_value": 0.0833,
+      "pairwise_flips": 1,
+      "total_pairs": 10,
+      "pairwise_flip_pct": 10.0,
+      "winner_base": "faiss_ivf",
+      "winner_alt": "annoy",
+      "top1_flip": true
+    },
+    "mt4_vs_iso1t_wall": {
+      "n": 5,
+      "kendall_tau": 0.2,
+      "p_value": 0.8167,
+      "pairwise_flips": 4,
+      "total_pairs": 10,
+      "pairwise_flip_pct": 40.0,
+      "winner_base": "faiss_ivf",
+      "winner_alt": "faiss_ivf",
+      "top1_flip": false
+    },
+    "mt8_vs_iso1t_wall": {
+      "n": 5,
+      "kendall_tau": 0.2,
+      "p_value": 0.8167,
+      "pairwise_flips": 4,
+      "total_pairs": 10,
+      "pairwise_flip_pct": 40.0,
+      "winner_base": "faiss_ivf",
+      "winner_alt": "faiss_ivf",
+      "top1_flip": false
+    },
+    "mt8_vs_mt4_wall": {
+      "n": 5,
+      "kendall_tau": 1.0,
+      "p_value": 0.0167,
+      "pairwise_flips": 0,
+      "total_pairs": 10,
+      "pairwise_flip_pct": 0.0,
+      "winner_base": "faiss_ivf",
+      "winner_alt": "faiss_ivf",
+      "top1_flip": false
+    },
+    "mt8_vs_mt4_cpu": {
+      "n": 5,
+      "kendall_tau": 1.0,
+      "p_value": 0.0167,
+      "pairwise_flips": 0,
+      "total_pairs": 10,
+      "pairwise_flip_pct": 0.0,
+      "winner_base": "faiss_ivf",
+      "winner_alt": "faiss_ivf",
+      "top1_flip": false
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "n_traces": 11,
+  "tsw_values": [
+    16,
+    20,
+    24,
+    28
+  ],
+  "summary": [
+    {
+      "split_protocol": "heldout_schedule",
+      "policy": "gbrt_causal",
+      "exact_scan_ops": 3338007682.0,
+      "gcr_pct": 78.08636363636364,
+      "switch_block_top1": 0.0
+    },
+    {
+      "split_protocol": "heldout_schedule",
+      "policy": "gbrt_leaky",
+      "exact_scan_ops": 3287880459.181818,
+      "gcr_pct": 80.11181818181818,
+      "switch_block_top1": 0.0
+    },
+    {
+      "split_protocol": "schedule_invariant",
+      "policy": "ewma_a03",
+      "exact_scan_ops": 3671067655.818182,
+      "gcr_pct": 65.11,
+      "switch_block_top1": NaN
+    },
+    {
+      "split_protocol": "schedule_invariant",
+      "policy": "fixed_c2",
+      "exact_scan_ops": 4748508911.363636,
+      "gcr_pct": 22.30090909090909,
+      "switch_block_top1": NaN
+    },
+    {
+      "split_protocol": "schedule_invariant",
+      "policy": "oracle_1blk",
+      "exact_scan_ops": 2991852794.0,
+      "gcr_pct": 91.61454545454545,
+      "switch_block_top1": NaN
+    },
+    {
+      "split_protocol": "schedule_invariant",
+      "policy": "past_qmass",
+      "exact_scan_ops": 3391975527.3636365,
+      "gcr_pct": 75.86181818181818,
+      "switch_block_top1": NaN
+    },
+    {
+      "split_protocol": "shared_schedule",
+      "policy": "gbrt_causal",
+      "exact_scan_ops": 3399621243.7272725,
+      "gcr_pct": 75.56818181818181,
+      "switch_block_top1": 0.0
+    },
+    {
+      "split_protocol": "shared_schedule",
+      "policy": "gbrt_leaky",
+      "exact_scan_ops": 3041237585.4545455,
+      "gcr_pct": 89.57545454545455,
+      "switch_block_top1": 0.09090909090909091
+    }
+  ]
+}

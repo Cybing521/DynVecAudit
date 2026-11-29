@@ -1,0 +1,25 @@
+{
+  "runbooks": {
+    "clustered_4_4_1": {
+      "official_mean_recall_top1": "faiss_ivf:np128 (0.99926)",
+      "uncalibrated_cost_top1": "faiss_ivf:np32 (rec=0.96921, att965=100.0%)",
+      "checkq_0965_top1": "faiss_ivf:np32 (att=100.0%)",
+      "checkq_0980_top1": "faiss_ivf:np64",
+      "checkq_0990_top1": "faiss_ivf:np64",
+      "compliant_0965_cpu_ratio_graph_over_ivf": 8.8,
+      "compliant_0965_p99_ratio_ivf_over_graph": 1.57,
+      "uncalibrated_missed_floor": false
+    },
+    "sliding_window": {
+      "official_mean_recall_top1": "faiss_ivf:np128 (0.99913)",
+      "uncalibrated_cost_top1": "faiss_ivf:np32 (rec=0.96813, att965=100.0%)",
+      "checkq_0965_top1": "faiss_ivf:np32 (att=100.0%)",
+      "checkq_0980_top1": "faiss_ivf:np64",
+      "checkq_0990_top1": "faiss_ivf:np64",
+      "compliant_0965_cpu_ratio_graph_over_ivf": 19.41,
+      "compliant_0965_p99_ratio_ivf_over_graph": 1.48,
+      "uncalibrated_missed_floor": false
+    }
+  },
+  "note": "VM timings reported strictly as same-VM ratios"
+}

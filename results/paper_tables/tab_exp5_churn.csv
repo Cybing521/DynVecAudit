@@ -1,0 +1,16 @@
+workload,system,param_tag,status,n_runs,total_cpu_s,mean_recall,attainment_pct,p99_us
+crud30v2,annoy_rebuild,sk8000_re4,unsupported_erase,4,50.81971,0.69195,0.0,431.175
+crud30v2,faiss_ivf,np16,ok,4,12.4977775,0.9679,63.75,163.9
+crud30v2,faiss_ivf,np16_ret10,ok,4,13.9892625,0.9679,63.75,166.5
+crud30v2,hnswlib_mut,ef64,ok,4,150.3823975,0.9654,45.0,90.825
+crud30v2,usearch_mut,ef64,ok,4,123.7748275,0.955925,26.25,147.125
+crud50v2,annoy_rebuild,sk8000_re4,unsupported_erase,4,46.969997500000005,0.551125,0.0,420.1
+crud50v2,faiss_ivf,np16,ok,4,9.38194,0.9683,60.625,117.5
+crud50v2,faiss_ivf,np16_ret10,ok,4,10.192779999999999,0.968275,60.625,115.75
+crud50v2,hnswlib_mut,ef64,ok,4,187.59209,0.970225,64.375,84.3
+crud50v2,usearch_mut,ef64,ok,4,110.36979500000001,0.953025,24.375,135.075
+runbook,annoy_rebuild,sk8000_re4,unsupported_erase,2,53.399105,0.7216,0.0,448.95
+runbook,faiss_ivf,np16,ok,2,12.813900000000002,0.97895,100.0,177.15
+runbook,faiss_ivf,np16_ret10,ok,2,14.069994999999999,0.97895,100.0,180.8
+runbook,hnswlib_mut,ef64,ok,2,122.30921,0.9783,98.75,91.25
+runbook,usearch_mut,ef64,ok,2,99.46942,0.97275,81.25,151.6

@@ -1,0 +1,16 @@
+{
+  "hostname": "819b3c09b5fa",
+  "os": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python": "3.13.16",
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpu_count": 8,
+  "ram_gb": 50.99,
+  "gpu": "Tesla T4",
+  "engines": {
+    "faiss": "1.16.0",
+    "hnswlib": "installed",
+    "usearch": "installed",
+    "annoy": "installed",
+    "diskann": "unavailable: No module named 'diskannpy'"
+  }
+}

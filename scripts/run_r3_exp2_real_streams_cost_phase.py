@@ -22,10 +22,11 @@ import pandas as pd
 import run_exp11a_pacing_generality as e11a
 import run_r3_exp1_orthogonal_decomp as r3e1
 
+ROOT = Path(__file__).resolve().parents[1]
 K = 4
 LAMBDA_0 = r3e1.LAMBDA_0
-QD_DIR = Path("results/exp11/real_stream_qd")
-OUT_DIR = Path("results/exp11")
+QD_DIR = ROOT / "results" / "exp11" / "real_stream_qd"
+OUT_DIR = ROOT / "results" / "exp11"
 
 
 def eval_with_modes(

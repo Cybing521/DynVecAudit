@@ -26,12 +26,12 @@ from typing import Any, Dict, List
 
 import numpy as np
 
-sys.path.insert(0, "/workspace/pvldb/pydeps")
-sys.path.insert(0, "/workspace/qbam/external/tools")
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "engines"))
 import qbam_io as qio  # noqa: E402
 
-DATA_BASE = Path("/workspace/qbam/data")
-OUT_DIR = Path("/workspace/pvldb/results/r4_exp12")
+DATA_BASE = Path(os.environ.get("DYNVECAUDIT_DATA_BASE", str(ROOT / "data")))
+OUT_DIR = Path(os.environ.get("DYNVECAUDIT_OUT_DIR", str(ROOT / "results" / "exp12")))
 BASE_PROBE_MS = 5.973
 
 

@@ -24,10 +24,13 @@ FLOOR = 95.0
 # Act 1 data: floor-calibrated engine comparisons
 # ---------------------------------------------------------------------------
 def _std(df: pd.DataFrame, sys_c: str, tag_c: str, cpu_s: pd.Series, att_c: str, rec_c: str, p99_c: str, label: str, min_att: Optional[pd.Series] = None) -> pd.DataFrame:
+    a95_c = next((c for c in ("att_0950_pct", "attainment_0950_pct") if c in df.columns), None)
     return pd.DataFrame({
         "workload": label, "system": df[sys_c].astype(str), "tag": df[tag_c].astype(str),
         "cpu_s": cpu_s.astype(float), "att": df[att_c].astype(float),
         "min_att": (min_att.astype(float) if min_att is not None else df[att_c].astype(float)),
+        "att95": (df[a95_c].astype(float).values if a95_c is not None else np.full(len(df), np.nan)),
+        "min_rec": (df["min_recall"].astype(float).values if "min_recall" in df.columns else np.full(len(df), np.nan)),
         "rec": df[rec_c].astype(float),
         "p99_us": df[p99_c].astype(float),
     })
@@ -72,8 +75,10 @@ def engine_configs() -> pd.DataFrame:
             subset=["workload", "seed", "system", "param_tag"], keep="last"
         )
         att_min = b1.groupby(["workload", "system", "param_tag"])["att_0965_pct"].min().rename("att_min")
-        b1 = b1.groupby(["workload", "system", "param_tag"], as_index=False).mean(numeric_only=True).join(att_min, on=["workload", "system", "param_tag"])
+        att95_min = b1.groupby(["workload", "system", "param_tag"])["att_0950_pct"].min().rename("att95_min")
+        b1 = b1.groupby(["workload", "system", "param_tag"], as_index=False).mean(numeric_only=True).join(att_min, on=["workload", "system", "param_tag"]).join(att95_min, on=["workload", "system", "param_tag"])
         b1["att_0965_pct"] = b1["att_min"]  # a config counts as floor-compliant only if every seed meets the floor
+        b1["att_0950_pct"] = b1["att95_min"]
         for wl in ["140K_Drift", "500K_Drift", "500K_CRUD20", "1M_Drift"]:
             s = b1[b1["workload"] == wl]
             if s.empty:
@@ -123,15 +128,15 @@ def calibrated_pairs(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def floor_rankings(df: pd.DataFrame) -> pd.DataFrame:
-    """Per workload: rank configurations by CPU among those with mean recall >= 0.95 (common practice) vs.
-    among floor-compliant ones (others ranked after, by CPU). Reports pair flips, Kendall tau, and whether the
-    winning configuration / engine / family changes, plus how much more CPU the compliant winner costs."""
+def _pair_rankings(df: pd.DataFrame, mask0_fn: Callable[[pd.DataFrame], pd.Series], mask1_fn: Callable[[pd.DataFrame], pd.Series]) -> pd.DataFrame:
+    """Generic per-workload ranking comparison between two eligibility criteria."""
     from scipy.stats import kendalltau
     rows = []
     for wl, s in df[df["family"].isin(["IVF", "Graph", "Other"])].groupby("workload", sort=False):
-        r0 = (~(s["rec"] >= 0.95)).astype(int) * 1e9 + s["cpu_s"]
-        r1 = (~(s["att"] >= FLOOR)).astype(int) * 1e9 + s["cpu_s"]
+        m0 = mask0_fn(s).fillna(False)
+        m1 = mask1_fn(s).fillna(False)
+        r0 = (~m0).astype(int) * 1e9 + s["cpu_s"]
+        r1 = (~m1).astype(int) * 1e9 + s["cpu_s"]
         idx = list(s.index)
         pairs = [(a, b) for i, a in enumerate(idx) for b in idx[i + 1:]]
         flips = sum(np.sign(r0[a] - r0[b]) != np.sign(r1[a] - r1[b]) for a, b in pairs)
@@ -143,6 +148,83 @@ def floor_rankings(df: pd.DataFrame) -> pd.DataFrame:
                      "mean_winner": f"{s.loc[w0, 'system']} {s.loc[w0, 'tag']}", "mean_winner_att": s.loc[w0, "att"],
                      "floor_winner": f"{s.loc[w1, 'system']} {s.loc[w1, 'tag']}",
                      "extra_cpu_pct": 100.0 * (s.loc[w1, "cpu_s"] / s.loc[w0, "cpu_s"] - 1.0)})
+    return pd.DataFrame(rows)
+
+
+def _within_family_flips(df: pd.DataFrame, fam: str, mask0_fn: Callable[[pd.DataFrame], pd.Series], mask1_fn: Callable[[pd.DataFrame], pd.Series]) -> Tuple[int, int]:
+    sub = df[df["family"] == fam]
+    flips = 0
+    total = 0
+    for _, s in sub.groupby("workload", sort=False):
+        m0 = mask0_fn(s).fillna(False)
+        m1 = mask1_fn(s).fillna(False)
+        if not m0.any():
+            continue
+        total += 1
+        w0 = s[m0].loc[s[m0]["cpu_s"].idxmin()]
+        w1 = s[m1].loc[s[m1]["cpu_s"].idxmin()] if m1.any() else None
+        if w1 is None or (w0["system"], w0["tag"]) != (w1["system"], w1["tag"]):
+            flips += 1
+    return flips, total
+
+
+def checkq_decomposition(df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Matched-threshold decomposition of Check Q separating threshold tightening (0.95->0.965)
+    from pure temporal aggregation (Mean>=tau vs >=95% windows>=tau) at identical thresholds."""
+    wls_all = list(df["workload"].unique())
+    wls_att95 = [w for w, s in df.groupby("workload", sort=False) if s["att95"].notna().all()]
+    specs = [
+        ("full_unmatched", "Mean >= 0.95 -> Floor (95% >= 0.965)", wls_all,
+         lambda s: s["rec"] >= 0.95, lambda s: s["att"] >= FLOOR),
+        ("threshold_raise_mean", "Mean >= 0.95 -> Mean >= 0.965", wls_all,
+         lambda s: s["rec"] >= 0.95, lambda s: s["rec"] >= 0.965),
+        ("matched_0965", "Mean >= 0.965 -> Floor (95% >= 0.965)", wls_all,
+         lambda s: s["rec"] >= 0.965, lambda s: s["att"] >= FLOOR),
+        ("matched_0950", "Mean >= 0.95 -> Floor (95% >= 0.95)", wls_att95,
+         lambda s: s["rec"] >= 0.95, lambda s: s["att95"] >= FLOOR),
+        ("threshold_raise_floor", "Floor (95% >= 0.95) -> Floor (95% >= 0.965)", wls_att95,
+         lambda s: s["att95"] >= FLOOR, lambda s: s["att"] >= FLOOR),
+    ]
+    rows = []
+    fr_m965 = pd.DataFrame()
+    fr_m950 = pd.DataFrame()
+    for key, label, wls, m0_fn, m1_fn in specs:
+        d = df[df["workload"].isin(wls)]
+        ig = d[d["family"].isin(["IVF", "Graph"])]
+        m0_ig, m1_ig = m0_fn(ig).fillna(False), m1_fn(ig).fillna(False)
+        fail = m0_ig & ~m1_ig
+        fr = _pair_rankings(d, m0_fn, m1_fn)
+        if key == "matched_0965":
+            fr_m965 = fr.copy()
+        elif key == "matched_0950":
+            fr_m950 = fr.copy()
+        g_flips, g_tot = _within_family_flips(d, "Graph", m0_fn, m1_fn)
+        chg = fr[fr["cfg_change"]]
+        rows.append({
+            "key": key, "comparison": label, "n_workloads": len(fr), "n_cfgs_ivf_graph": len(ig),
+            "pass_base": int(m0_ig.sum()), "pass_target": int(m1_ig.sum()),
+            "hidden_fail": int(fail.sum()),
+            "hidden_fail_graph": int((fail & (ig["family"] == "Graph")).sum()),
+            "hidden_fail_ivf": int((fail & (ig["family"] == "IVF")).sum()),
+            "top1_flips": int(fr["cfg_change"].sum()),
+            "engine_flips": int(fr["engine_change"].sum()),
+            "extra_cpu_med_changed": round(float(chg["extra_cpu_pct"].median()), 2) if len(chg) else 0.0,
+            "extra_cpu_max": round(float(fr["extra_cpu_pct"].max()), 2),
+            "pair_flip_med_pct": round(float(fr["pair_flip_pct"].median()), 2),
+            "graph_top1_flips": g_flips, "graph_top1_total": g_tot,
+        })
+    dec_df = pd.DataFrame(rows)
+    dec_df.to_csv(RES / "paper_tables" / "act1_checkq_decomposition.csv", index=False)
+    fr_m965.to_csv(RES / "paper_tables" / "act1_floor_rankings_matched965.csv", index=False)
+    fr_m950.to_csv(RES / "paper_tables" / "act1_floor_rankings_matched95.csv", index=False)
+    return dec_df, fr_m965, fr_m950
+
+
+def floor_rankings(df: pd.DataFrame) -> pd.DataFrame:
+    """Per workload: rank configurations by CPU among those with mean recall >= 0.95 (common practice) vs.
+    among floor-compliant ones (others ranked after, by CPU). Reports pair flips, Kendall tau, and whether the
+    winning configuration / engine / family changes, plus how much more CPU the compliant winner costs."""
+    out = _pair_rankings(df, lambda s: s["rec"] >= 0.95, lambda s: s["att"] >= FLOOR)
     # engine level: each engine at its cheapest qualifying configuration
     eng = []
     for wl, s in df.groupby("workload", sort=False):
@@ -154,7 +236,6 @@ def floor_rankings(df: pd.DataFrame) -> pd.DataFrame:
         for i, a in enumerate(systems):
             for b in systems[i + 1:]:
                 eng.append({"workload": wl, "flip": bool(np.sign(b0[a] - b0[b]) != np.sign(b1[a] - b1[b]))})
-    out = pd.DataFrame(rows)
     e = pd.DataFrame(eng)
     out.attrs["engine_pair_flips"] = (int(e["flip"].sum()), len(e))
     pd.DataFrame([{"engine_pair_flips": int(e["flip"].sum()), "engine_pairs": len(e)}]).to_csv(
@@ -176,56 +257,101 @@ def make_fig_act1() -> Path:
     out_csv = RES / "paper_tables" / "act1_floor_calibrated_pairs.csv"
     pairs.to_csv(out_csv, index=False)
     df.to_csv(RES / "paper_tables" / "act1_engine_configs.csv", index=False)
-
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(7.6, 2.78), gridspec_kw={"width_ratios": [1.0, 0.72, 1.15], "wspace": 1.06})
-    # (A) mean recall vs attainment
-    sub = df[df["family"].isin(["IVF", "Graph"]) & df["rec"].between(0.85, 1.0)]
-    hidden = sub[(sub["rec"] >= 0.95) & (sub["att"] < FLOOR)]
-    ax1.axhspan(-3, FLOOR, xmin=(0.95 - 0.85) / 0.15, xmax=1.0, facecolor=PAL["rose_fill"], alpha=0.35, linewidth=0)
-    for fam, fc, ec, mk in (("Graph", PAL["peri_fill"], PAL["peri_edge"], "o"), ("IVF", PAL["mint_fill"], PAL["mint_edge"], "s")):
-        s = sub[sub["family"] == fam]
-        ax1.scatter(s["rec"], s["att"], s=16, marker=mk, facecolor=fc, edgecolor=ec, linewidth=0.6, label=fam, zorder=3)
-    ax1.axhline(FLOOR, color=PAL["ink"], linestyle="--", linewidth=0.7)
-    ax1.set_xlim(0.85, 1.0)
-    ax1.set_ylim(-3, 103)
-    ax1.set_xlabel("Mean Recall@10")
-    ax1.set_ylabel("Windows meeting 0.965 (%)")
-    ax1.text(0.853, 72, f"shaded: {len(hidden)} configs\nwith mean $\\geq$0.95\nbut floor missed", fontsize=7.4, color=PAL["rose_edge"], ha="left", va="center")
-    ax1.legend(loc="upper left", fontsize=7.8, handletextpad=0.2, borderaxespad=0.1)
-    panel_tag(ax1, "A", x=-0.30, y=1.02)
-
-    # (B) mean-recall-matched vs floor-matched winner
     fr = floor_rankings(df)
     fr.to_csv(RES / "paper_tables" / "act1_floor_rankings.csv", index=False)
-    fb = fr.sort_values("extra_cpu_pct").reset_index(drop=True)
-    y = np.arange(len(fb))
-    cols = [PAL["rose_edge"] if c else PAL["gray_edge"] for c in fb["cfg_change"]]
-    ax2.hlines(y, 0, fb["extra_cpu_pct"], color=PAL["gray_edge"], linewidth=0.8)
-    ax2.scatter(fb["extra_cpu_pct"], y, s=18, c=cols, zorder=3)
-    ax2.axvline(0, color=PAL["ref"], linewidth=0.7)
-    ax2.set_yticks([])
-    ax2.set_xlim(-8, 115)
-    ax2.set_xlabel("Extra CPU of floor winner (%)")
-    ax2.set_ylabel(f"{len(fb)} workloads (sorted)")
-    n_top = int(fb["cfg_change"].sum())
-    n_eng = int(fb["engine_change"].sum())
-    ax2.text(0.5, -0.19, f"red: mean-recall winner\nmisses floor ({n_top}/{len(fb)})", transform=ax2.transAxes, ha="center", va="top", fontsize=7.4, color=PAL["rose_edge"])
-    ax2.text(0.5, -0.315, f"engine winner same: {len(fb) - n_eng}/{len(fb)}", transform=ax2.transAxes, ha="center", va="top", fontsize=7.4, color=PAL["ink"])
-    panel_tag(ax2, "B", x=-0.12, y=1.02)
+    dec_df, _, _ = checkq_decomposition(df)
+    dmap = dec_df.set_index("key")
 
-    # (C) floor-calibrated ratios
+    # Wide 10.1-in canvas with >=9.0 pt native fonts and generous inter-panel spacing
+    fig = plt.figure(figsize=(10.1, 3.35))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.05, 1.05, 1.02], wspace=0.76)
+    ax1 = fig.add_subplot(gs[0, 0])
+    ax2 = fig.add_subplot(gs[0, 1])
+    ax3 = fig.add_subplot(gs[0, 2])
+
+    # (A) Mean recall vs. floor attainment (0.965), explicitly separating SLA tightening vs temporal collapse
+    sub = df[df["family"].isin(["IVF", "Graph"]) & df["rec"].between(0.85, 1.0)]
+    n_sla = int(dmap.loc["threshold_raise_mean", "hidden_fail"])
+    n_tmp = int(dmap.loc["matched_0965", "hidden_fail"])
+    n_m95 = int(dmap.loc["matched_0950", "hidden_fail"])
+    n_m95_gr = int(dmap.loc["matched_0950", "hidden_fail_graph"])
+
+    # Shaded decomposition regions inside [0.85, 1.0] x [-3, 95]
+    x_lo, x_hi = 0.85, 1.004
+    ax1.axhspan(-3, FLOOR, xmin=(0.95 - x_lo) / (x_hi - x_lo), xmax=(0.965 - x_lo) / (x_hi - x_lo),
+                facecolor=PAL["apri_fill"], alpha=0.52, linewidth=0, zorder=0)
+    ax1.axhspan(-3, FLOOR, xmin=(0.965 - x_lo) / (x_hi - x_lo), xmax=1.0,
+                facecolor=PAL["rose_fill"], alpha=0.50, linewidth=0, zorder=0)
+    ax1.axhline(FLOOR, color=PAL["ink"], linestyle="--", linewidth=0.8, zorder=1)
+    ax1.axvline(0.95, color=PAL["apri_edge"], linestyle=":", linewidth=0.9, zorder=1)
+    ax1.axvline(0.965, color=PAL["rose_edge"], linestyle="--", linewidth=0.9, zorder=1)
+
+    for fam, fc, ec, mk in (("Graph", PAL["peri_fill"], PAL["peri_edge"], "o"),
+                            ("IVF", PAL["mint_fill"], PAL["mint_edge"], "s")):
+        s = sub[sub["family"] == fam]
+        ax1.scatter(s["rec"], s["att"], s=24, marker=mk, facecolor=fc, edgecolor=ec, linewidth=0.7, label=fam, zorder=3)
+
+    ax1.set_xlim(x_lo, x_hi)
+    ax1.set_ylim(-4, 105)
+    ax1.set_xticks([0.85, 0.90, 0.95, 1.00])
+    ax1.set_xlabel("Mean Recall@10", fontsize=10.2)
+    ax1.set_ylabel("Windows $\\geq$ 0.965 (%)", fontsize=10.2)
+    ax1.tick_params(labelsize=9.2)
+    # Compact left-margin callouts positioned in empty space (zero dot overlap)
+    ax1.text(0.853, 76, f"SLA 0.95$\\to$0.965\n{n_sla} cfgs (apricot)",
+             fontsize=8.4, color=PAL["apri_edge"], ha="left", va="center", fontweight="bold")
+    ax1.text(0.853, 58, f"Matched $\\tau$=0.965\n{n_tmp} cfgs (rose)",
+             fontsize=8.4, color=PAL["rose_edge"], ha="left", va="center", fontweight="bold")
+    ax1.text(0.853, 21, f"Matched $\\tau$=0.95\n{n_m95}/155 ({n_m95_gr} Gr)",
+             fontsize=8.3, color=PAL["ink"], ha="left", va="center")
+    ax1.legend(loc="upper left", fontsize=9.0, handletextpad=0.25, borderaxespad=0.15)
+    panel_tag(ax1, "A", x=-0.22, y=1.06)
+
+    # (B) Matched-threshold decomposition of top-1 flips (Overall vs. Within-Graph) + extra CPU
+    bar_specs = [
+        ("full_unmatched", "Unmatched\n0.95$\\to$0.965", PAL["gray_fill"], PAL["gray_edge"]),
+        ("threshold_raise_mean", "SLA raise\n0.95$\\to$0.965", PAL["apri_fill"], PAL["apri_edge"]),
+        ("matched_0965", "Matched\n$\\tau$=0.965", PAL["rose_fill"], PAL["rose_edge"]),
+        ("matched_0950", "Matched\n$\\tau$=0.95", PAL["mint_fill"], PAL["mint_edge"]),
+    ]
+    yb = np.arange(len(bar_specs))[::-1]
+    h = 0.34
+    for i, (k, _, ofc, oec) in enumerate(bar_specs):
+        row = dmap.loc[k]
+        ov_pct = 100.0 * row["top1_flips"] / row["n_workloads"]
+        gr_pct = 100.0 * row["graph_top1_flips"] / row["graph_top1_total"]
+        ax2.barh(yb[i] + h / 2, ov_pct, height=h, facecolor=ofc, edgecolor=oec, linewidth=0.8,
+                 label="Overall top-1" if i == 2 else None, zorder=3)
+        ax2.barh(yb[i] - h / 2, gr_pct, height=h, facecolor=PAL["peri_fill"], edgecolor=PAL["peri_edge"], linewidth=0.8,
+                 label="Within-Graph" if i == 2 else None, zorder=3)
+        ex = int(round(row["extra_cpu_med_changed"]))
+        ax2.text(ov_pct + 2.0, yb[i] + h / 2, f"{int(row['top1_flips'])}/{int(row['n_workloads'])} (+{ex}%)",
+                 va="center", ha="left", fontsize=8.4, color=oec, fontweight="bold")
+        ax2.text(gr_pct + 2.0, yb[i] - h / 2, f"{int(row['graph_top1_flips'])}/{int(row['graph_top1_total'])}",
+                 va="center", ha="left", fontsize=8.4, color=PAL["peri_edge"])
+    ax2.set_yticks(yb)
+    ax2.set_yticklabels([b[1] for b in bar_specs], fontsize=8.8)
+    ax2.set_xlim(0, 122)
+    ax2.set_xticks([0, 25, 50, 75, 100])
+    ax2.set_xlabel("Workloads flipping top-1 (%)", fontsize=10.2)
+    ax2.tick_params(axis="x", labelsize=9.2)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.42, 1.03), ncol=2, fontsize=8.6, handletextpad=0.25, columnspacing=0.6)
+    panel_tag(ax2, "B", x=-0.38, y=1.06)
+
+    # (C) Floor-calibrated ratios across 16 primary update-intensive pairs (Q/u <= 0.25)
     pp = pairs.dropna(subset=["cpu_ratio_graph_over_ivf"]).reset_index(drop=True)
     yy = np.arange(len(pp))[::-1]
-    ax3.axvline(1.0, color=PAL["ink"], linewidth=0.7)
-    ax3.scatter(pp["cpu_ratio_graph_over_ivf"], yy, s=22, marker="s", facecolor=PAL["mint_fill"], edgecolor=PAL["mint_edge"], linewidth=0.7, label="CPU: graph / IVF", zorder=3)
-    ax3.scatter(pp["p99_ratio_ivf_over_graph"], yy, s=22, marker="o", facecolor=PAL["rose_fill"], edgecolor=PAL["rose_edge"], linewidth=0.7, label="$p_{99}$: IVF / graph", zorder=3)
+    ax3.axvline(1.0, color=PAL["ink"], linewidth=0.8, linestyle="-")
+    ax3.scatter(pp["cpu_ratio_graph_over_ivf"], yy, s=28, marker="s", facecolor=PAL["mint_fill"], edgecolor=PAL["mint_edge"], linewidth=0.8, label="CPU: graph/IVF", zorder=3)
+    ax3.scatter(pp["p99_ratio_ivf_over_graph"], yy, s=28, marker="o", facecolor=PAL["rose_fill"], edgecolor=PAL["rose_edge"], linewidth=0.8, label="Iso. $p_{99}$: IVF/graph", zorder=3)
     ax3.set_xscale("log")
-    ax3.set_xlim(0.4, 40)
+    ax3.set_xlim(0.7, 50)
     ax3.set_yticks(yy)
-    ax3.set_yticklabels([short_label(w) for w in pp["workload"]], fontsize=7.4)
-    ax3.set_xlabel("Ratio at matched floor")
-    ax3.legend(loc="upper center", bbox_to_anchor=(0.45, 1.17), ncol=2, fontsize=7.2, handletextpad=0.1, columnspacing=0.6, borderaxespad=0.1)
-    panel_tag(ax3, "C", x=-0.62, y=1.02)
+    ax3.set_yticklabels([short_label(w) for w in pp["workload"]], fontsize=8.2)
+    ax3.set_xlabel("Ratio at matched floor ($Q/u \\leq 0.25$)", fontsize=10.2)
+    ax3.tick_params(axis="x", labelsize=9.2)
+    ax3.legend(loc="lower center", bbox_to_anchor=(0.48, 1.03), ncol=2, fontsize=8.5, handletextpad=0.2, columnspacing=0.5)
+    panel_tag(ax3, "C", x=-0.52, y=1.06)
     return save_both(fig, "fig_act1_floor")
 
 
@@ -341,40 +467,63 @@ def check_family(row) -> Optional[str]:
     return None
 
 
-FAM_ORDER = ["Q: quality floor", "H: horizon", "P: placement, policies", "S: split", "H: refresh/merge", "C: cadence", "P: placement, engines", "Threads (regime)"]
+FAM_ORDER = [
+    "Q: floor (matched 0.965)",
+    "Q: floor (matched 0.95)",
+    "H: horizon",
+    "P: placement, policies",
+    "S: split",
+    "H: refresh/merge",
+    "C: cadence",
+    "P: placement, engines",
+    "Threads (regime)",
+]
 
 
 def make_fig_checks() -> Path:
     fm = pd.read_csv(RES / "paper_tables" / "ranking_flip_matrix.csv")
     fm["family"] = fm.apply(check_family, axis=1)
     fm = fm.dropna(subset=["family"])
-    # Q: the flip-matrix "cpu_vs_attainment" suites compare a cost ranking with a quality ranking, not a ranking
-    # with and without the floor; use the mean-recall-matched vs floor-matched configuration rankings instead.
-    fr = pd.read_csv(RES / "paper_tables" / "act1_floor_rankings.csv")
+    # Q: use matched-threshold mean-vs-floor rankings (tau=0.965 across 17 wls, tau=0.95 across 16 wls)
+    # so threshold tightening (0.95->0.965) is never confounded with temporal aggregation.
+    fr965 = pd.read_csv(RES / "paper_tables" / "act1_floor_rankings_matched965.csv")
+    fr950 = pd.read_csv(RES / "paper_tables" / "act1_floor_rankings_matched95.csv")
     fm = fm[fm["family"] != "Q: quality floor"]
-    q = pd.DataFrame({"suite_id": "act1_" + fr["workload"], "family": "Q: quality floor",
-                      "pairwise_flip_pct": fr["pair_flip_pct"], "top1_flips": fr["cfg_change"].astype(int)})
-    fm = pd.concat([fm, q], ignore_index=True)
+    q965 = pd.DataFrame({
+        "suite_id": "act1_m965_" + fr965["workload"], "family": "Q: floor (matched 0.965)",
+        "pairwise_flip_pct": fr965["pair_flip_pct"], "top1_flips": fr965["cfg_change"].astype(int),
+    })
+    q950 = pd.DataFrame({
+        "suite_id": "act1_m950_" + fr950["workload"], "family": "Q: floor (matched 0.95)",
+        "pairwise_flip_pct": fr950["pair_flip_pct"], "top1_flips": fr950["cfg_change"].astype(int),
+    })
+    fm = pd.concat([fm, q965, q950], ignore_index=True)
     summ = fm.groupby("family").agg(n=("suite_id", "count"), median=("pairwise_flip_pct", "median"),
                                      top1=("top1_flips", lambda s: int((s > 0).sum()))).reindex(FAM_ORDER)
     summ.to_csv(RES / "paper_tables" / "checks_impact_by_family.csv")
-    fig, ax = plt.subplots(figsize=(3.45, 2.35))
+
+    fig, ax = plt.subplots(figsize=(4.95, 3.2))
     rng = np.random.default_rng(3)
     for i, fam in enumerate(FAM_ORDER):
         s = fm[fm["family"] == fam]
         y = len(FAM_ORDER) - 1 - i
         jit = rng.uniform(-0.18, 0.18, size=len(s))
         top = s["top1_flips"] > 0
-        ax.scatter(s.loc[~top, "pairwise_flip_pct"], y + jit[~top.values], s=11, facecolor=PAL["gray_fill"], edgecolor=PAL["gray_edge"], linewidth=0.5, zorder=2)
-        ax.scatter(s.loc[top, "pairwise_flip_pct"], y + jit[top.values], s=11, facecolor=PAL["rose_fill"], edgecolor=PAL["rose_edge"], linewidth=0.5, zorder=3)
+        ax.scatter(s.loc[~top, "pairwise_flip_pct"], y + jit[~top.values], s=22,
+                   facecolor=PAL["gray_fill"], edgecolor=PAL["gray_edge"], linewidth=0.6, zorder=2)
+        ax.scatter(s.loc[top, "pairwise_flip_pct"], y + jit[top.values], s=24,
+                   facecolor=PAL["rose_fill"], edgecolor=PAL["rose_edge"], linewidth=0.7, zorder=3)
         med = summ.loc[fam, "median"]
-        ax.plot([med, med], [y - 0.3, y + 0.3], color=PAL["ink"], linewidth=1.2, zorder=4)
-        ax.text(103, y, f"{int(summ.loc[fam, 'top1'])}/{int(summ.loc[fam, 'n'])}", va="center", ha="left", fontsize=7.2, color=PAL["rose_edge"])
+        ax.plot([med, med], [y - 0.30, y + 0.30], color=PAL["ink"], linewidth=1.6, zorder=4)
+        ax.text(103.5, y, f"{int(summ.loc[fam, 'top1'])}/{int(summ.loc[fam, 'n'])}",
+                va="center", ha="left", fontsize=9.2, color=PAL["rose_edge"], fontweight="bold")
     ax.set_yticks(range(len(FAM_ORDER)))
-    ax.set_yticklabels(FAM_ORDER[::-1], fontsize=7.4)
-    ax.set_xlim(-3, 101)
-    ax.set_xlabel("Configuration or policy pairs that swap order (%)")
-    ax.text(103, len(FAM_ORDER) - 0.35, "winner\nchanged", fontsize=6.9, color=PAL["rose_edge"], ha="left", va="bottom")
+    ax.set_yticklabels(FAM_ORDER[::-1], fontsize=9.3)
+    ax.set_xlim(-3, 102)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.tick_params(axis="x", labelsize=9.2)
+    ax.set_xlabel("Configuration or policy pairs that swap order (%)", fontsize=10.0)
+    ax.text(103.5, len(FAM_ORDER) - 0.35, "winner\nchanged", fontsize=8.8, color=PAL["rose_edge"], ha="left", va="bottom")
     return save_both(fig, "fig_checks_impact")
 
 

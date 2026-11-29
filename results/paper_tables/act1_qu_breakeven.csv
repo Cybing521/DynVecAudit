@@ -1,0 +1,19 @@
+workload,base_qu,ivf_cfg,ivf_query_s,ivf_maint_s,graph_cfg,graph_query_s,graph_maint_s,qu_breakeven
+"SIFT-128 100K (u=2%, Flat)",1.0,faiss_ivf np16,8.1646,0.0983,hnswlib ef64,5.4956,14.7779,5.5
+"SIFT-128 100K (u=2%, SQ8)",1.0,faiss_ivf_sq8 np32,7.0429,0.099,hnswlib ef64,5.4956,14.7779,9.4868
+SIFT-128 100K u=10% Ryzen (diskann),0.25,faiss_ivf np32,38.7293,0.513,diskann L64,8.2479,67.9891,0.5534
+SIFT-128 100K u=10% Ryzen (hnswlib_mut),0.25,faiss_ivf np32,38.7293,0.513,hnswlib_mut ef128,11.5937,86.9022,0.7959
+SIFT-128 100K u=10% Xeon,0.25,faiss_ivf np24,91.5277,2.1364,diskann L64,18.5912,157.4615,0.5324
+SIFT-128 100K CRUD-30,0.25,faiss_ivf np24,18.6676,0.5639,usearch_mut ef128,16.8239,114.6597,15.471
+SIFT-128 100K CRUD-50,0.25,faiss_ivf np24,13.2712,0.5573,usearch_mut ef192,22.3594,102.1604,inf
+GloVe-100 100K (u=10%),0.25,faiss_ivf np96,88.6165,0.4164,hnswlib ef512,62.0649,133.5408,1.2535
+"GIST-960 100K (u=10%, M32)",0.25,faiss_ivf np48,136.3465,3.446,"hnswlib M32,efc400,ef512",35.8985,673.1065,1.6667
+Wiki-768 140K Drift,0.0625,faiss_ivf np64,31.041,4.6183,hnswlib ef128,4.5813,58.7247,0.1278
+Wiki-768 500K Drift,0.025,faiss_ivf np64,106.6423,11.7967,faiss_hnsw ef128,4.682,178.0883,0.0408
+Wiki-768 1M Drift,0.0125,faiss_ivf np64,203.9243,23.3363,faiss_hnsw ef128,4.7903,359.2233,0.0211
+BigANN 1M drift,0.05,faiss_ivf np32,6.4626,1.7573,hnswlib ef128,1.3789,26.1476,0.2399
+BigANN 1M CRUD-20,0.025,faiss_ivf np64,11.5485,1.7615,usearch_rust ef128,2.3997,45.8686,0.1205
+BigANN 5M drift,0.01,faiss_ivf np64,25.0754,94.774,hnswlib ef192,3.3292,210.2312,0.0531
+BigANN 5M CRUD-20,0.005,faiss_ivf np64,24.5382,93.4433,usearch_rust ef192,4.6422,319.908,0.0569
+BigANN 10M drift,0.005,faiss_ivf np64,50.1855,189.0987,hnswlib ef192,3.5919,459.8447,0.0291
+BigANN 10M CRUD-20,0.0025,faiss_ivf np64,46.729,188.9609,usearch_rust ef192,5.2477,726.2968,0.0324

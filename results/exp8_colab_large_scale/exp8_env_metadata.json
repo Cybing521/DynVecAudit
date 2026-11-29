@@ -1,0 +1,18 @@
+{
+  "hostname": "ce906d6aacdc",
+  "os": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "driver_python": "3.13.16",
+  "worker_python": "/content/venv311/bin/python",
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "cpu_count": 12,
+  "ram_gb": 83.47,
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "engines": {
+    "faiss": "1.9.0",
+    "hnswlib": "installed",
+    "usearch": "installed",
+    "annoy": "installed",
+    "diskann": "installed"
+  },
+  "gate4_note": "Cloud vCPU raw timings withheld; only GPU-verified Recall, Peak RSS, Q/M split, relative ratios, and hardware-invariant exact_scan_ops reported."
+}

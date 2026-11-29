@@ -1,0 +1,155 @@
+{
+ "max_abs_diff_vs_11a_pp": 0.0,
+ "n_traces": 2400,
+ "past_qmass_none_mean": 62.52,
+ "past_qmass_uniform_mean": 86.86,
+ "past_qmass_uniform_shift_mean": 88.57,
+ "past_qmass_threshold_mean": 77.32,
+ "past_qmass_thr_capped_mean": 87.01,
+ "past_qmass_uniform_shift_minus_uniform": {
+  "mean": 1.7,
+  "frac_gain_gt1": 0.31,
+  "frac_loss_gt1": 0.17
+ },
+ "past_qmass_threshold_minus_uniform": {
+  "mean": -9.54,
+  "frac_gain_gt1": 0.251,
+  "frac_loss_gt1": 0.529
+ },
+ "past_qmass_thr_capped_minus_uniform": {
+  "mean": 0.15,
+  "frac_gain_gt1": 0.279,
+  "frac_loss_gt1": 0.249
+ },
+ "oracle_1blk_none_mean": 65.43,
+ "oracle_1blk_uniform_mean": 92.66,
+ "oracle_1blk_uniform_shift_mean": 91.65,
+ "oracle_1blk_threshold_mean": 82.88,
+ "oracle_1blk_thr_capped_mean": 92.91,
+ "oracle_1blk_uniform_shift_minus_uniform": {
+  "mean": -1.01,
+  "frac_gain_gt1": 0.13,
+  "frac_loss_gt1": 0.27
+ },
+ "oracle_1blk_threshold_minus_uniform": {
+  "mean": -9.78,
+  "frac_gain_gt1": 0.243,
+  "frac_loss_gt1": 0.518
+ },
+ "oracle_1blk_thr_capped_minus_uniform": {
+  "mean": 0.25,
+  "frac_gain_gt1": 0.303,
+  "frac_loss_gt1": 0.227
+ },
+ "by_gen": {
+  "abrupt1": {
+   "('oracle_1blk', 'none')": 64.29,
+   "('oracle_1blk', 'thr_capped')": 94.5,
+   "('oracle_1blk', 'threshold')": 81.98,
+   "('oracle_1blk', 'uniform')": 94.72,
+   "('oracle_1blk', 'uniform_shift')": 94.17,
+   "('past_qmass', 'none')": 60.36,
+   "('past_qmass', 'thr_capped')": 89.3,
+   "('past_qmass', 'threshold')": 77.23,
+   "('past_qmass', 'uniform')": 90.55,
+   "('past_qmass', 'uniform_shift')": 91.98
+  },
+  "abrupt2": {
+   "('oracle_1blk', 'none')": 60.85,
+   "('oracle_1blk', 'thr_capped')": 91.06,
+   "('oracle_1blk', 'threshold')": 79.6,
+   "('oracle_1blk', 'uniform')": 90.49,
+   "('oracle_1blk', 'uniform_shift')": 89.52,
+   "('past_qmass', 'none')": 55.15,
+   "('past_qmass', 'thr_capped')": 82.54,
+   "('past_qmass', 'threshold')": 70.99,
+   "('past_qmass', 'uniform')": 83.67,
+   "('past_qmass', 'uniform_shift')": 84.43
+  },
+  "abrupt3": {
+   "('oracle_1blk', 'none')": 57.65,
+   "('oracle_1blk', 'thr_capped')": 89.44,
+   "('oracle_1blk', 'threshold')": 78.6,
+   "('oracle_1blk', 'uniform')": 86.83,
+   "('oracle_1blk', 'uniform_shift')": 84.45,
+   "('past_qmass', 'none')": 51.4,
+   "('past_qmass', 'thr_capped')": 76.79,
+   "('past_qmass', 'threshold')": 66.83,
+   "('past_qmass', 'uniform')": 76.97,
+   "('past_qmass', 'uniform_shift')": 76.46
+  },
+  "gradual": {
+   "('oracle_1blk', 'none')": 65.64,
+   "('oracle_1blk', 'thr_capped')": 96.05,
+   "('oracle_1blk', 'threshold')": 84.09,
+   "('oracle_1blk', 'uniform')": 96.17,
+   "('oracle_1blk', 'uniform_shift')": 94.58,
+   "('past_qmass', 'none')": 61.06,
+   "('past_qmass', 'thr_capped')": 94.32,
+   "('past_qmass', 'threshold')": 81.36,
+   "('past_qmass', 'uniform')": 93.79,
+   "('past_qmass', 'uniform_shift')": 93.0
+  },
+  "periodic": {
+   "('oracle_1blk', 'none')": 68.58,
+   "('oracle_1blk', 'thr_capped')": 88.16,
+   "('oracle_1blk', 'threshold')": 85.0,
+   "('oracle_1blk', 'uniform')": 89.02,
+   "('oracle_1blk', 'uniform_shift')": 88.46,
+   "('past_qmass', 'none')": 71.6,
+   "('past_qmass', 'thr_capped')": 80.87,
+   "('past_qmass', 'threshold')": 79.13,
+   "('past_qmass', 'uniform')": 77.47,
+   "('past_qmass', 'uniform_shift')": 86.79
+  },
+  "stationary": {
+   "('oracle_1blk', 'none')": 75.55,
+   "('oracle_1blk', 'thr_capped')": 98.22,
+   "('oracle_1blk', 'threshold')": 88.04,
+   "('oracle_1blk', 'uniform')": 98.74,
+   "('oracle_1blk', 'uniform_shift')": 98.74,
+   "('past_qmass', 'none')": 75.55,
+   "('past_qmass', 'thr_capped')": 98.22,
+   "('past_qmass', 'threshold')": 88.39,
+   "('past_qmass', 'uniform')": 98.74,
+   "('past_qmass', 'uniform_shift')": 98.74
+  }
+ },
+ "by_JB": {
+  "(10, 3)": {
+   "none": 48.92,
+   "thr_capped": 74.2,
+   "threshold": 61.72,
+   "uniform": 75.61,
+   "uniform_shift": 79.25
+  },
+  "(10, 5)": {
+   "none": 69.29,
+   "thr_capped": 88.4,
+   "threshold": 86.72,
+   "uniform": 87.77,
+   "uniform_shift": 89.99
+  },
+  "(10, 7)": {
+   "none": 86.85,
+   "thr_capped": 92.01,
+   "threshold": 92.01,
+   "uniform": 90.88,
+   "uniform_shift": 91.35
+  },
+  "(20, 5)": {
+   "none": 39.76,
+   "thr_capped": 85.91,
+   "threshold": 55.2,
+   "uniform": 85.64,
+   "uniform_shift": 86.92
+  },
+  "(20, 10)": {
+   "none": 67.78,
+   "thr_capped": 94.51,
+   "threshold": 90.96,
+   "uniform": 94.4,
+   "uniform_shift": 95.32
+  }
+ }
+}

@@ -8,7 +8,9 @@ target/
 .venv/
 *.log
 *.jsonl
+!results/track_cf/*.jsonl
 data/
 raw_results/
 .env
 .env.*
+latex/

@@ -1,0 +1,26 @@
+{
+  "smoke": {
+    "usearch-rust": {
+      "recall": 0.98642,
+      "cpu_s": 26.8194,
+      "wall_cpu": 1.0126,
+      "rss_mb": 1044.04
+    },
+    "hnsw-rs": {
+      "recall": 0.98638,
+      "cpu_s": 95.4599,
+      "wall_cpu": 1.0035,
+      "rss_mb": 1043.92
+    }
+  },
+  "scale_replay_36_traces_252_runs": {
+    "rust_cli_wall_ms": 11.462,
+    "python_ref_wall_ms": 64.006,
+    "speedup_x": 5.58
+  },
+  "audit_csv_canon25": {
+    "rust_cli_wall_ms": null,
+    "python_ref_wall_ms": null,
+    "speedup_x": null
+  }
+}

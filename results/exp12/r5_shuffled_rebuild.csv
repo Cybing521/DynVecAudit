@@ -1,0 +1,5 @@
+dataset,trace,system,param_tag,n_live,shuffled_final_recall,build_cpu_s,query_cpu_s,wall_cpu_ratio,probe_ms_mean,probe_slowdown,core
+gist960_u10,abrupt_s05,hnswlib,M16_efc200_ef512_shuf999,500000,0.9314,380.504,0.842,1.0002,6.142,1.0284,2
+gist960_u10,gradual_s05,hnswlib,M16_efc200_ef512_shuf999,500000,0.941,355.06,0.857,1.0002,6.051,1.0131,2
+glove100_u10_q2500,abrupt_s00,hnswlib,M16_efc200_ef512_shuf999,500000,0.97748,167.471,1.655,1.0002,6.182,1.0351,2
+glove100_u10_q2500,gradual_s00,hnswlib,M16_efc200_ef512_shuf999,500000,0.97836,166.559,1.533,1.0002,6.036,1.0106,2
