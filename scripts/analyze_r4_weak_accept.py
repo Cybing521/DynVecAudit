@@ -9,6 +9,7 @@ VM runbook timings are analyzed exclusively as within-VM normalized ratios.
 from __future__ import annotations
 
 import json
+import zlib
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
@@ -218,10 +219,10 @@ def analyze_w3_act2_power_and_neartie() -> Dict[str, Any]:
         sub = df[df["regime"] == reg]
         for pol in policies:
             vals = sub[sub["policy"] == pol].sort_values("trace")["cpu_s"].to_numpy(dtype=float)
-            cells[reg][pol] = bootstrap_mean_ci(vals, seed=20261129 + hash((reg, pol)) % 10000)
+            cells[reg][pol] = bootstrap_mean_ci(vals, seed=20261129 + (zlib.crc32(f"{reg}|{pol}".encode()) % 10000))
         piv = sub.pivot(index="trace", columns="policy", values="cpu_s")
         diff_vals = (piv["gbrt_causal"] - piv["past_qmass"]).to_numpy(dtype=float)
-        paired_diff[reg] = bootstrap_mean_ci(diff_vals, seed=4242 + hash(reg) % 1000)
+        paired_diff[reg] = bootstrap_mean_ci(diff_vals, seed=4242 + (zlib.crc32(reg.encode()) % 1000))
         # Count trace wins where gbrt < past_qmass
         paired_diff[reg]["gbrt_wins_over_pq"] = f"{int((piv['gbrt_causal'] < piv['past_qmass']).sum())}/{len(piv)}"
 

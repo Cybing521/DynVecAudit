@@ -38,6 +38,7 @@ export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 export MPLBACKEND=Agg
+export PYTHONHASHSEED=0
 
 echo "=================================================================="
 echo " DynVecAudit Reproducibility Pipeline (mode: ${MODE})"

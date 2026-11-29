@@ -294,14 +294,14 @@ def build() -> None:
     add_txt(slide, px0 + 0.05, 1.69, 1.05, 0.14, [("IVF (100% att.)", 7.0, True, False, TEAL)], align="left")
 
     add_polyline(slide, [(px0 + 0.03, 1.96), (xa + 0.94, 2.06), (xa + 1.42, 2.26), (xa + 1.82, 2.56), (px1 - 0.04, 2.64)], color=CORAL, width_pt=1.8)
-    add_txt(slide, xa + 1.06, 1.92, 1.10, 0.28, [("Graph (mean >= 0.95\n45/163 miss floor)", 6.7, True, False, CORAL)], align="right")
+    add_txt(slide, xa + 1.00, 1.92, 1.16, 0.28, [("Graph (matched 0.965:\n21/163 miss floor)", 6.6, True, False, CORAL)], align="right")
 
     # Verdict box
     add_rect(
         slide, xa + 0.08, 3.16, 2.12, 0.56,
         [
-            ("Mean match: 12/17 config winner flips", 7.3, False, False, CORAL),
-            ("Floor (Q/u<=5): IVF CPU, Graph p99", 7.2, True, False, TEAL),
+            ("Matched 0.965: 7/17 flips (+79.8% CPU)", 6.9, False, False, CORAL),
+            ("Q/u < (Q/u)*: IVF CPU; Graph iso-p99", 7.0, True, False, TEAL),
         ],
         fill=HDR_BG, border=INK, line_pt=0.8, ml=0.02, mr=0.02,
     )
@@ -355,8 +355,8 @@ def build() -> None:
     add_rect(
         slide, xb + 0.08, 3.16, 2.12, 0.56,
         [
-            ("CPU 1.1–3.7x, p99 3.3–31x (0/290 CCD-iso FP)", 7.0, False, False, CORAL),
-            ("2/6 near-tie + 2/3 IVF flips (68/68 HT TPR)", 7.0, True, False, INK),
+            ("CPU 1.30–2.58x, p99 3.3–31x (0/290 iso FP)", 6.8, False, False, CORAL),
+            ("Fixed c=2 flips 1/5->5/5 (68/68 HT TPR)", 6.9, True, False, INK),
         ],
         fill=HDR_BG, border=INK, line_pt=0.8, ml=0.02, mr=0.02,
     )
@@ -424,8 +424,8 @@ def build() -> None:
     add_rect(
         slide, xc + 0.08, 3.16, 2.12, 0.56,
         [
-            ("Leakage +34.6 pp -> -0.7 pp under audit", 7.2, False, False, MUTED),
-            ("Live engines: 9.3–14.0% CPU saved (35/39)", 7.3, True, False, TEAL),
+            ("Leakage +34.6 pp -> -0.7 pp under audit", 7.1, False, False, MUTED),
+            ("Xeon bridge: 9.3–14.0% CPU saved (35/39)", 7.0, True, False, TEAL),
         ],
         fill=HDR_BG, border=INK, line_pt=0.8, ml=0.02, mr=0.02,
     )

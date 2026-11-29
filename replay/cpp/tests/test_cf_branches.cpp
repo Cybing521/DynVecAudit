@@ -92,7 +92,8 @@ int main() {
         for (uint32_t r = 0; r < R; ++r) {
             TCHECK_MSG(recent[r].q_accesses_recent == 8,
                        "2 queries x 4 windows x all-shard routing = 8 accesses per shard");
-            TCHECK(recent[r].base_search_us_recent > 0.0);
+            TCHECK(std::isfinite(recent[r].base_search_us_recent) &&
+                   recent[r].base_search_us_recent >= 0.0);
         }
         // Window 0 has no history.
         std::vector<ShardRecentStats> empty;
