@@ -135,9 +135,8 @@ def analyze_w2_rebuild_and_gistM() -> Dict[str, Any]:
             "probe_slowdown": round(float(r["probe_slowdown"]), 4),
         })
 
-    # Combine M=16 from rb (abrupt_s05, gradual_s05) with M=32/48 & np48 from gm
-    gist_ab_grad = rb[(rb["dataset"] == "gist960_u10") & (rb["trace"].isin(["abrupt_s05", "gradual_s05"]))].copy()
-    all_gm = pd.concat([gist_ab_grad, gm], ignore_index=True)
+    # Solo CCD0 Core-2 GIST-960 high-M ablation only (avoid mixing 4-worker CCD1 r4_rebuild_control M16 timings)
+    all_gm = gm.copy()
     gm_agg = (
         all_gm.groupby(["system", "param_tag", "M", "ef_c", "ef_or_np"], as_index=False)
         .agg(
@@ -170,12 +169,36 @@ def analyze_w2_rebuild_and_gistM() -> Dict[str, Any]:
             "max_probe": round(float(r["max_probe"]), 4),
         })
 
+    shuf_p = EXP12 / "r5_shuffled_rebuild.csv"
+    shuf_rows = []
+    if shuf_p.exists():
+        shuf_df = pd.read_csv(shuf_p)
+        inc_lookup = {
+            (r["dataset"], r["trace"], r["system"], r["param_tag"]): float(r["final_window_recall"])
+            for _, r in rb.iterrows()
+        }
+        for _, r in shuf_df.iterrows():
+            base_pt = str(r["param_tag"]).replace("_shuf999", "")
+            inc_f = inc_lookup.get((r["dataset"], r["trace"], r["system"], base_pt), float("nan"))
+            shuf_f = float(r["shuffled_final_recall"])
+            shuf_rows.append({
+                "dataset": r["dataset"],
+                "trace": r["trace"],
+                "param_tag": r["param_tag"],
+                "inc_final": round(inc_f, 5),
+                "shuffled_final": round(shuf_f, 5),
+                "delta_shuf_minus_inc": round(shuf_f - inc_f, 5) if not np.isnan(inc_f) else None,
+                "probe_slowdown": round(float(r["probe_slowdown"]), 4),
+            })
+
     return {
         "n_baremetal_rebuild": int(len(rb)),
         "insert_only_max_abs_delta": round(float(rb[rb["dataset"] != "sift100k_u10_q2500_crud30v2"]["rebuild_delta_recall"].abs().max()), 6),
         "crud_hnsw_deltas": [round(float(x), 5) for x in rb[(rb["dataset"] == "sift100k_u10_q2500_crud30v2") & (rb["system"] == "hnswlib")]["rebuild_delta_recall"]],
         "crud_usearch_deltas": [round(float(x), 5) for x in rb[(rb["dataset"] == "sift100k_u10_q2500_crud30v2") & (rb["system"] == "usearch")]["rebuild_delta_recall"]],
         "rebuild_rows": rb_summary,
+        "n_shuffled_rebuild": int(len(shuf_rows)),
+        "shuffled_rebuild_rows": shuf_rows,
         "n_gistM_new_runs": int(len(gm)),
         "gist_m_ablation": gm_rows,
     }
@@ -202,7 +225,7 @@ def analyze_w3_act2_power_and_neartie() -> Dict[str, Any]:
         # Count trace wins where gbrt < past_qmass
         paired_diff[reg]["gbrt_wins_over_pq"] = f"{int((piv['gbrt_causal'] < piv['past_qmass']).sum())}/{len(piv)}"
 
-    # Near-tie real-engine pairs
+    # Near-tie real-engine pairs split cleanly: 6 adjacent graph pairs vs 3 IVF np24/np32 pairs
     nt_pairs = [
         ("faiss_ivf", "np24", "np32"),
         ("hnswlib", "ef64", "ef96"),
@@ -210,6 +233,8 @@ def analyze_w3_act2_power_and_neartie() -> Dict[str, Any]:
     ]
     nt_rows = []
     n_flips = 0
+    graph_flips = 0
+    ivf_flips = 0
     total_cmp = 0
     for tr in ["abrupt_s05", "gradual_s05", "hotspot_s05"]:
         for sysn, p1, p2 in nt_pairs:
@@ -219,6 +244,10 @@ def analyze_w3_act2_power_and_neartie() -> Dict[str, Any]:
             h2 = float(nt[(nt["trace"] == tr) & (nt["regime"] == "sym_dirty_ht_only") & (nt["system"] == sysn) & (nt["param_tag"] == p2)]["total_cpu_s"].iloc[0])
             flip = (c1 < c2) != (h1 < h2)
             n_flips += int(flip)
+            if sysn == "faiss_ivf":
+                ivf_flips += int(flip)
+            else:
+                graph_flips += int(flip)
             total_cmp += 1
             nt_rows.append({
                 "trace": tr, "system": sysn, "p1": p1, "p2": p2,
@@ -228,27 +257,42 @@ def analyze_w3_act2_power_and_neartie() -> Dict[str, Any]:
                 "flip": bool(flip),
             })
 
-    # Full Ryzen OOS probe FPR & TPR across all clean/contended suites
-    clean_ryzen_files = [
+    nt_piv = nt.pivot(index=["trace", "system", "param_tag"], columns="regime", values="total_cpu_s")
+    nt_infl = nt_piv["sym_dirty_ht_only"] / nt_piv["clean_iso10"]
+
+    # Strictly CCD-exclusive clean Ryzen suites (excludes CCD1-concurrent multi-job runs & n5/neartie concurrent with r3_exp3)
+    ccd_exclusive_files = [
         EXP11 / "exp10e1_baremetal_vectordb_crud30.csv",
         EXP11 / "exp11c_gist_clean_core8.csv",
         EXP11 / "exp11e_quake_clean.csv",
         EXP11 / "exp11f_glove_clean.csv",
         EXP11 / "r3_exp4_qu_regime_map.csv",
         EXP11 / "r3_exp6a_native_maint_pacing.csv",
-        EXP12 / "r4_gist960_M_ablation.csv",
-        EXP12 / "r4_rebuild_control.csv",
         EXP12 / "r4_qu_low_uniform_ccd0.csv",
         EXP12 / "r4_realstream_online_bridge.csv",
-        EXP12 / "r4_realstream_live_bridge.csv",
+        EXP12 / "r4_gist960_M_ablation.csv",  # Solo CCD0 Core-2
+        EXP12 / "r5_shuffled_rebuild.csv",    # Solo CCD0 Core-2
     ]
-    clean_probes = []
-    for p in clean_ryzen_files:
-        if p.exists():
-            clean_probes.append(pd.to_numeric(pd.read_csv(p)["probe_slowdown"], errors="coerce").dropna())
-    clean_probes.append(df[df["regime"] == "clean_iso10"]["probe_slowdown"].astype(float))
-    clean_probes.append(nt[nt["regime"] == "clean_iso10"]["probe_slowdown"].astype(float))
+    clean_probes = [
+        pd.to_numeric(pd.read_csv(p)["probe_slowdown"], errors="coerce").dropna()
+        for p in ccd_exclusive_files
+        if p.exists()
+    ]
     all_clean_p = pd.concat(clean_probes, ignore_index=True)
+
+    # Known CCD1 multi-job concurrent runs where 192KB L2 probe remained silent (blind spot boundary)
+    ccd_shared_files = [
+        EXP12 / "r4_rebuild_control.csv",
+        EXP12 / "r4_gist960_M_ablation_ccd1_2core.csv",
+        EXP12 / "r4_realstream_live_bridge.csv",
+        EXP12 / "r4_qu_low_uniform_solo.csv",
+    ]
+    blind_probes = [
+        pd.to_numeric(pd.read_csv(p)["probe_slowdown"], errors="coerce").dropna()
+        for p in ccd_shared_files
+        if p.exists()
+    ]
+    all_blind_p = pd.concat(blind_probes, ignore_index=True) if blind_probes else pd.Series(dtype=float)
 
     dirty_p = pd.concat([
         df[df["regime"] != "clean_iso10"]["probe_slowdown"].astype(float),
@@ -263,13 +307,19 @@ def analyze_w3_act2_power_and_neartie() -> Dict[str, Any]:
             round(float((df[df["regime"] == "sym_dirty_ht_only"].set_index(["trace", "policy"])["cpu_s"] / df[df["regime"] == "clean_iso10"].set_index(["trace", "policy"])["cpu_s"]).min()), 2),
             round(float((df[df["regime"] == "sym_dirty_ht_only"].set_index(["trace", "policy"])["cpu_s"] / df[df["regime"] == "clean_iso10"].set_index(["trace", "policy"])["cpu_s"]).max()), 2),
         ],
+        "engine_ht_inflation_range": [round(float(nt_infl.min()), 2), round(float(nt_infl.max()), 2)],
         "n_neartie_runs": int(len(nt)),
         "neartie_flips": f"{n_flips}/{total_cmp}",
+        "neartie_graph_flips": f"{graph_flips}/6",
+        "neartie_ivf_inversions": f"{ivf_flips}/3",
         "neartie_rows": nt_rows,
         "ryzen_probe_oos": {
-            "clean_n": int(len(all_clean_p)),
+            "clean_ccd_iso_n": int(len(all_clean_p)),
             "clean_fp_gt_125": int((all_clean_p > 1.25).sum()),
             "clean_max_x": round(float(all_clean_p.max()), 3),
+            "blind_ccd_shared_n": int(len(all_blind_p)),
+            "blind_gt_125": int((all_blind_p > 1.25).sum()),
+            "blind_max_x": round(float(all_blind_p.max()), 3) if len(all_blind_p) else 0.0,
             "dirty_n": int(len(dirty_p)),
             "dirty_tp_gt_125": int((dirty_p > 1.25).sum()),
             "dirty_min_x": round(float(dirty_p.min()), 3),
@@ -324,17 +374,18 @@ def analyze_w4_realstream_qu_and_ryzen() -> Dict[str, Any]:
             **{f"{r['system']}_{r['param_tag']}": round(float(r["total_cpu_s"]), 2) for _, r in sub.iterrows()},
         })
 
-    # Ryzen r3_exp3 cross-architecture bridge summary
-    r3_clean = r3_exp3[r3_exp3["probe_slowdown"] <= 1.25].copy()
-    r3_ab_after = r3_exp3[r3_exp3["trace"].str.startswith("abrupt") & (r3_exp3["tsw"] >= 20)].copy()
+    # Ryzen r3_exp3 cross-architecture bridge summary (Check-P filtered!)
+    r3_clean = r3_exp3[(r3_exp3["probe_slowdown"] <= 1.25) & (r3_exp3["wall_cpu_ratio"] <= 1.18)].copy()
+    r3_ab_after = r3_clean[r3_clean["trace"].str.startswith("abrupt") & (r3_clean["tsw"] >= 20)].copy()
     r3_noop = r3_ab_after[r3_ab_after["policy"] == "noop"].set_index(["engine", "trace", "tsw"])["total_cpu_s"]
-    r3_ab_after = r3_ab_after.join(r3_noop.rename("noop_cpu"), on=["engine", "trace", "tsw"])
+    r3_ab_after = r3_ab_after.join(r3_noop.rename("noop_cpu"), on=["engine", "trace", "tsw"]).dropna(subset=["noop_cpu"])
     r3_ab_after["saved_pct"] = 100.0 * (r3_ab_after["noop_cpu"] - r3_ab_after["total_cpu_s"]) / r3_ab_after["noop_cpu"]
     r3_summary = []
     for eng, g in r3_ab_after.groupby("engine", sort=True):
         agg = g.groupby("policy")[["gcr_ops_pct", "saved_pct", "total_cpu_s"]].mean()
         r3_summary.append({
             "engine": eng,
+            "n_abrupt_traces": int(g["trace"].nunique()),
             "pq_gcr": round(float(agg.loc["past_qmass", "gcr_ops_pct"]), 1),
             "pq_paced_gcr": round(float(agg.loc["past_qmass_paced", "gcr_ops_pct"]), 1),
             "pq_saved_pct": round(float(agg.loc["past_qmass", "saved_pct"]), 1),
@@ -345,6 +396,7 @@ def analyze_w4_realstream_qu_and_ryzen() -> Dict[str, Any]:
         "n_online_realstream": int(len(online)),
         "online_realstream": _agg_bridge(online),
         "n_batched_realstream": int(len(batch)),
+        "batched_wc_gt_118": int((batch["wall_cpu_ratio"] > 1.18).sum()),
         "batched_realstream": _agg_bridge(batch),
         "qu_ccd0_n": int(len(qu_ccd0)),
         "qu_ccd0_new_low_points": 15,
@@ -358,7 +410,7 @@ def analyze_w4_realstream_qu_and_ryzen() -> Dict[str, Any]:
         },
         "qu_ccd0_table": low_qu_rows,
         "r3_exp3_n": int(len(r3_exp3)),
-        "r3_exp3_clean_probe_n": int(len(r3_clean)),
+        "r3_exp3_clean_checkp_n": int(len(r3_clean)),
         "r3_exp3_abrupt_after_summary": r3_summary,
     }
 

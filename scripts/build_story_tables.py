@@ -55,7 +55,7 @@ def build_tab_sched_live() -> None:
         f"\\caption{{Live 16-shard scheduler bridges (unmodified engine per shard plus exact-scan delta buffer, $B{{=}}5$ merges). "
         "(a) Greedy live bridge on Ryzen Core-8 (learned \\texttt{GBRT-Causal} vs.\\ \\texttt{Past-QMass}) and online real-timestamp bridge on Ryzen Core-11 ($n{=}48$, w/C $\\le 1.105$): "
         "\\texttt{FAISS-IVF} wins in both GCR and CPU (CLINC $-9.0\\%$), whereas \\texttt{hnswlib} trades $+58$--$123\\%$ graph rebuild CPU ($\\lambda > 2\\lambda_0$). "
-        f"(b) Paced live bridge across {n_eng} engines on Xeon NUMA-1 (w/C $\\le {max_wc:.3f}$): GCR (\\%) / CPU saved vs.\\ \\texttt{{No-Op}} (\\%), averaged over post-budget ($n{{=}}9$), pre-budget ($n{{=}}2$), and no-shift ($n{{=}}2$) traces (Ryzen $n{{=}}162$ confirms: HNSW $72.9\\%$ GCR / $8.0\\%$ saved).}}",
+        f"(b) Paced live bridge across {n_eng} engines on Xeon NUMA-1 (w/C $\\le {max_wc:.3f}$): GCR (\\%) / CPU saved vs.\\ \\texttt{{No-Op}} (\\%), averaged over post-budget ($n{{=}}9$), pre-budget ($n{{=}}2$), and no-shift ($n{{=}}2$) traces (Ryzen $n{{=}}157$ Check-P clean: 72.9\\% GCR; HNSW $+5.8\\%$, USearch $+1.2\\%$, IVF $-8.6\\%$ CPU saved).}}",
         "\\label{tab:sched_live}",
         "\\begin{minipage}[t]{0.40\\textwidth}",
         "\\centering",
@@ -155,7 +155,7 @@ def build_tab_audit_checks() -> None:
         "Check & Rule & Calibration evidence \\\\",
         "\\midrule",
         f"Q: quality floor & $\\ge 95\\%$ of windows reach Recall@10 $\\ge 0.965$ & {calib_q} \\\\",
-        "P: placement & physical core, idle sibling, w/C $\\le 1.18$, probe $\\le 1.25\\times$ & probe: 45/45 calib., 0/417 OOS FPR, 68/68 HT TPR \\\\",
+        "P: placement & physical core, idle sibling, w/C $\\le 1.18$, probe $\\le 1.25\\times$ & probe: 45/45 calib., 0/290 CCD-iso.\\ FPR, 68/68 HT TPR (misses CCD L3) \\\\",
         "C: cadence & compare only against executed $c, c{+}1$ & interpolation error $-10.6\\%$ to $+18.3\\%$ \\\\",
         "S: split & randomize hotspots and $t_{\\text{sw}}$; $|\\rho(f,j)| < 0.70$ & leaky edge $+10.9 \\to +0.01$\\,pp \\\\",
         "H: horizon & credit actions to trace end; separate \\texttt{refresh} & 4-block horizon flips 7.9\\% \\\\",
@@ -187,6 +187,7 @@ def build_story_macros() -> None:
         "exp11/r3_exp3_clean_paced_bridge.csv",
         "exp12/r4_rebuild_control.csv",
         "exp12/r4_gist960_M_ablation.csv",
+        "exp12/r5_shuffled_rebuild.csv",
         "exp12/r4_act2_n5_contention.csv",
         "exp12/r4_act2_neartie_engines.csv",
         "exp12/r4_qu_low_uniform_ccd0.csv",
@@ -301,7 +302,7 @@ def build_story_macros() -> None:
         "QuakeCleanAtt": f"{qk_att:.1f}",
         "QuakeCleanPassTraces": qk_pass,
     }
-    # Out-of-sample probe validation across independent clean bare-metal suites
+    # Strictly CCD-isolated clean bare-metal suites (excludes CCD1 multi-job shared suites & n5/neartie concurrent with r3_exp3)
     oos_probe_files = [
         "exp11/exp10e1_baremetal_vectordb_crud30.csv",
         "exp11/exp11c_gist_clean_core8.csv",
@@ -309,21 +310,12 @@ def build_story_macros() -> None:
         "exp11/exp11f_glove_clean.csv",
         "exp11/r3_exp4_qu_regime_map.csv",
         "exp11/r3_exp6a_native_maint_pacing.csv",
-        "exp12/r4_gist960_M_ablation.csv",
-        "exp12/r4_rebuild_control.csv",
         "exp12/r4_qu_low_uniform_ccd0.csv",
         "exp12/r4_realstream_online_bridge.csv",
-        "exp12/r4_realstream_live_bridge.csv",
+        "exp12/r4_gist960_M_ablation.csv",
+        "exp12/r5_shuffled_rebuild.csv",
     ]
     oos_vals = [pd.to_numeric(pd.read_csv(RES / fp)["probe_slowdown"], errors="coerce").dropna() for fp in oos_probe_files if (RES / fp).exists()]
-    act2_p = RES / "exp12" / "r4_act2_n5_contention.csv"
-    nt_p = RES / "exp12" / "r4_act2_neartie_engines.csv"
-    if act2_p.exists():
-        d_a2 = pd.read_csv(act2_p)
-        oos_vals.append(pd.to_numeric(d_a2[d_a2["regime"] == "clean_iso10"]["probe_slowdown"], errors="coerce").dropna())
-    if nt_p.exists():
-        d_nt = pd.read_csv(nt_p)
-        oos_vals.append(pd.to_numeric(d_nt[d_nt["regime"] == "clean_iso10"]["probe_slowdown"], errors="coerce").dropna())
     oos_all = pd.concat(oos_vals, ignore_index=True) if oos_vals else pd.Series(dtype=float)
     m["ProbeOOSClean"] = str(len(oos_all))
     m["ProbeOOSMax"] = f"{oos_all.max():.2f}" if len(oos_all) else "0.00"
@@ -395,6 +387,16 @@ def build_story_macros() -> None:
         w2 = r4["w2_rebuild_and_gistM"]
         w3 = r4["w3_act2_power_neartie"]
         w4 = r4["w4_realstream_qu_ryzen"]
+        r3_sum = {x["engine"]: x for x in w4["r3_exp3_abrupt_after_summary"]}
+        gm_list = w2["gist_m_ablation"]
+        gm_ivf = next(x for x in gm_list if x["system"] == "faiss_ivf")
+        gm_m32_f = next(x for x in gm_list if x["param_tag"] == "M32_efc200_ef256")
+        gm_ok = [x for x in gm_list if x["att_pct"] >= 95.0 and x["system"] == "hnswlib"]
+        shuf_rows = w2.get("shuffled_rebuild_rows", [])
+        shuf_deltas = [x["delta_shuf_minus_inc"] for x in shuf_rows if x.get("delta_shuf_minus_inc") is not None]
+        shuf_max = max((abs(x) for x in shuf_deltas), default=0.0)
+        shuf_min_s = min(shuf_deltas, default=0.0)
+        shuf_max_s = max(shuf_deltas, default=0.0)
         m.update({
             "BigAnnClustUsearch": f"{w1['clustered_4_4_1']['ratio_usearch_over_ivf_q965']:.1f}",
             "BigAnnClustHnsw": f"{w1['clustered_4_4_1']['ratio_hnsw_over_ivf_q965']:.1f}",
@@ -404,11 +406,28 @@ def build_story_macros() -> None:
             "BigAnnSlidHnsw": f"{w1['sliding_window']['ratio_hnsw_over_ivf_q965']:.1f}",
             "ProbeOOSDirty": str(w3["ryzen_probe_oos"]["dirty_n"]),
             "ProbeOOSDirtyMin": f"{w3['ryzen_probe_oos']['dirty_min_x']:.2f}",
-            "NearTieFlips": w3["neartie_flips"],
-            "GistMRatioMin": f"{min(x['ratio_vs_ivf_np48'] for x in w2['gist_m_ablation'] if x['att_pct'] >= 95.0 and x['system'] == 'hnswlib'):.1f}",
-            "GistMRatioMax": f"{max(x['ratio_vs_ivf_np48'] for x in w2['gist_m_ablation'] if x['att_pct'] >= 95.0 and x['system'] == 'hnswlib'):.1f}",
+            "ProbeBlindSpotN": str(w3["ryzen_probe_oos"]["blind_ccd_shared_n"]),
+            "ProbeBlindSpotMax": f"{w3['ryzen_probe_oos']['blind_max_x']:.2f}",
+            "NearTieGraphFlips": w3["neartie_graph_flips"],
+            "NearTieIVFInversions": w3["neartie_ivf_inversions"],
+            "HTInflEngineMin": f"{w3['engine_ht_inflation_range'][0]:.1f}",
+            "HTInflEngineMax": f"{w3['engine_ht_inflation_range'][1]:.1f}",
+            "GistIVFNpFortyEightCPU": f"{gm_ivf['cpu_s']:.1f}",
+            "GistMThirtyTwoFailCPU": f"{gm_m32_f['cpu_s']:.1f}",
+            "GistMThirtyTwoFailAtt": f"{gm_m32_f['att_pct']:.1f}",
+            "GistMThirtyTwoFailRatio": f"{gm_m32_f['ratio_vs_ivf_np48']:.2f}",
+            "GistMHighMinCPU": f"{min(x['cpu_s'] for x in gm_ok):.0f}",
+            "GistMHighMaxCPU": f"{max(x['cpu_s'] for x in gm_ok):.0f}",
+            "GistMRatioMin": f"{min(x['ratio_vs_ivf_np48'] for x in gm_ok):.1f}",
+            "GistMRatioMax": f"{max(x['ratio_vs_ivf_np48'] for x in gm_ok):.1f}",
+            "ShufMaxAbsDelta": f"{shuf_max:.3f}",
+            "ShufMinDelta": f"{shuf_min_s:+.3f}",
+            "ShufMaxDelta": f"{shuf_max_s:+.3f}",
             "RyzenBridgeN": str(w4["r3_exp3_n"]),
-            "RyzenBridgeCleanN": str(w4["r3_exp3_clean_probe_n"]),
+            "RyzenBridgeCleanN": str(w4["r3_exp3_clean_checkp_n"]),
+            "RyzenHnswCleanSaved": f"{r3_sum['sharded_hnswlib']['pq_paced_saved_pct']:.1f}",
+            "RyzenUsearchCleanSaved": f"{r3_sum['sharded_usearch']['pq_paced_saved_pct']:.1f}",
+            "RyzenIVFCleanSaved": f"{r3_sum['sharded_faiss_ivf']['pq_paced_saved_pct']:.1f}",
         })
     lines = ["% Auto-generated by experiments/build_story_tables.py -- DO NOT HAND-EDIT"]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
@@ -496,7 +515,7 @@ def build_tab_highdim_floor() -> None:
         "\\centering",
         "\\small",
         "\\renewcommand{\\arraystretch}{0.88}",
-        "\\caption{High-dimensional floor on Ryzen ($100\\text{K}\\to 500\\text{K}$, $Q/u{=}0.25$, $w/C \\le 1.014$). Middle: GIST-960 high-$M$ ($n{=}10$, Cores~12/14): $(32,400,512)$ and $M{=}48$ reach $100\\%$ att.\\ at $4.9$--$5.3\\times$ \\texttt{FAISS-IVF (np48)} CPU. Across $16$ rebuild controls, insert-only \\texttt{GIST/GloVe} give $\\Delta_{\\text{reb}}{=}0.000$ vs.\\ CRUD-30\\% \\texttt{USearch} $+0.013$--$+0.014$. Below-floor ($<95\\%$) marked $^\\dagger$.}",
+        "\\caption{High-dimensional floor on Ryzen ($100\\text{K}\\to 500\\text{K}$, $Q/u{=}0.25$, $w/C \\le 1.014$). Middle: solo CCD0 Core-2 GIST-960 high-$M$ ablation ($n{=}10$): raising $(M,ef_c,ef)$ to $(32,400,512)$ or $M{=}48$ reaches $100\\%$ att.\\ at high CPU vs.\\ \\texttt{FAISS-IVF (np48)}. Same-order insert-only \\texttt{GIST/GloVe} rebuilds are deterministic ($\\Delta{=}0.000$ by construction; shuffled-order controls isolate drift) vs.\\ CRUD-30\\% \\texttt{USearch} $+0.013$--$+0.014$. Below-floor ($<95\\%$) marked $^\\dagger$.}",
         "\\label{tab:highdim_floor}",
         "\\resizebox{\\columnwidth}{!}{%",
         "\\begin{tabular}{llrrrr}",
@@ -527,7 +546,7 @@ def build_tab_highdim_floor() -> None:
     if gm_p.exists():
         gm = pd.read_csv(gm_p)
         gma = gm.groupby(["system", "param_tag"], as_index=False)[["total_cpu_s", "mean_recall", "att_0965_pct", "mean_p99_us"]].mean()
-        gm_picks = [("faiss_ivf", "np48", "FAISS-IVF (np48)"), ("hnswlib", "M32_efc200_ef256", "hnswlib (M32,ef256)"), ("hnswlib", "M32_efc400_ef512", "hnswlib (M32,efc400,512)"), ("hnswlib", "M48_efc400_ef256", "hnswlib (M48,efc400,256)")]
+        gm_picks = [("faiss_ivf", "np48", "FAISS-IVF (np48)"), ("hnswlib", "M32_efc200_ef256", "hnswlib (M32,ef256)"), ("hnswlib", "M32_efc400_ef512", "hnswlib (M32,efc400,512)"), ("hnswlib", "M48_efc400_ef256", "hnswlib (M48,efc400,256)"), ("hnswlib", "M48_efc400_ef512", "hnswlib (M48,efc400,512)")]
         gma_sub = pd.concat([gma[(gma["system"] == s) & (gma["param_tag"] == t)].assign(disp=d) for s, t, d in gm_picks], ignore_index=True)
         gm_ok = gma_sub["att_0965_pct"] >= 95.0
         b_c = gma_sub.loc[gm_ok, "total_cpu_s"].nsmallest(2).index.tolist()
@@ -645,7 +664,7 @@ def build_tab_bigann_runbook() -> None:
         "\\centering",
         "\\small",
         "\\renewcommand{\\arraystretch}{0.88}",
-        "\\caption{Big-ANN-10M 1M-active official streaming runbooks ($n{=}26$ VM runs + $12$ rebuild controls, CUDA GT $1.000$ vs.\\ FlatL2, $\\le 2.5\\,$GB RAM, $w/C \\le 1.007$). CPU normalized to \\texttt{FAISS-IVF (np32)} ($1.00\\times$): \\texttt{USearch (ef128)} meets $\\ge 0.95$ mean ($0.965$/$0.961$) yet fails \\texttt{Check Q} ($35\\%$/$25\\%$), losing $+0.028$--$+0.035$ to deletion holes ($\\Delta_{\\text{reb}}$); compliant graphs need $8.8$--$58.8\\times$ CPU, while \\texttt{np64} passes strict $\\ge 0.99$.}",
+        "\\caption{Big-ANN'23-style 1M streaming runbooks regenerated on a 2M BigANN-10M slice (64 clusters, $n{=}26$ VM runs + $12$ rebuild controls, 6 workers/VM, CUDA GT $1.000$ vs.\\ FlatL2, $\\le 2.5\\,$GB RAM, $w/C \\le 1.007$). CPU normalized to compliant \\texttt{FAISS-IVF (np32)} ($1.00\\times$): Check~Q keeps overall top-1 unchanged (\\texttt{np32} passes) yet catches \\texttt{USearch (ef128)} inside the graph family (0.965/0.961 mean vs.\\ $35\\%$/$25\\%$ att., $+0.028$--$+0.035$ hole loss $\\Delta_{\\text{reb}}$). Graph ratios ($8.8$--$58.8\\times$) far exceed the $3.7\\times$ contention bound; \\texttt{np64} passes $\\ge 0.99$.}",
         "\\label{tab:bigann_runbook}",
         "\\resizebox{\\columnwidth}{!}{%",
         "\\begin{tabular}{llrrrrr}",
@@ -722,7 +741,7 @@ def build_tab_trap4_contention_v2() -> None:
         "\\centering",
         "\\small",
         "\\renewcommand{\\arraystretch}{0.91}",
-        f"\\caption{{Symmetric placement and contention: (a) Dual Xeon 8352V placement regimes ($n=186$, ratios vs.\\ Isolated NUMA-0 No-Op; under Same-Socket 8w, \\texttt{{Past-QMass}} inverts above \\texttt{{No-Op}} and $c{{=}}2$ in wall time and $p_{{99}}$); (b) Same-regime contention on Ryzen Core-10 ($n=75$: $n{{=}}5$ independent \\texttt{{abrupt}} traces per cell, mean [95\\% CI]) plus adjacent real-engine near-ties ($n{{=}}36$). HT-sibling contention inflates CPU {w3['ht_inflation_range'][0]:.2f}--{w3['ht_inflation_range'][1]:.2f}$\\times$, flips {w3['neartie_flips']} near-tie engine comparisons (\\texttt{{np24/np32}}, \\texttt{{ef64/ef96}}), and keeps w/C $\\le 1.003$, while the L2-GEMV probe achieves 0/{oos['clean_n']} OOS FPR ($\\le {oos['clean_max_x']:.2f}\\times$) and {oos['dirty_tp_gt_125']}/{oos['dirty_n']} HT TPR (${oos['dirty_min_x']:.2f}$--${oos['dirty_max_x']:.2f}\\times$).}}",
+        f"\\caption{{Symmetric placement and contention: (a) Dual Xeon 8352V ($n=186$, ratios vs.\\ Iso.\\ NUMA-0 No-Op; under 8w, \\texttt{{Past-QMass}} inverts above \\texttt{{No-Op}}/$c{{=}}2$ in wall/$p_{{99}}$); (b) Same-regime contention on Ryzen Core-10 ($n=75$: $n{{=}}5$ \\texttt{{abrupt}} traces/cell, mean [95\\% CI]; oversubscribed \\texttt{{No-Op}} sits below HT-sib.\\ due to OS time-slicing reducing sibling overlap) plus adjacent real-engine pairs ($n{{=}}36$, $n{{=}}1$/cell). HT inflates CPU {w3['ht_inflation_range'][0]:.2f}--{w3['ht_inflation_range'][1]:.2f}$\\times$ ({w3['engine_ht_inflation_range'][0]:.2f}--{w3['engine_ht_inflation_range'][1]:.2f}$\\times$ across engines), flips {w3['neartie_graph_flips']} sub-8\\% graph near-ties (\\texttt{{ef64/96}}) and {w3['neartie_ivf_inversions']} IVF \\texttt{{np24/32}} pairs at w/C $\\le 1.003$. The L2-GEMV probe yields 0/{oos['clean_ccd_iso_n']} CCD-isolated FP ($\\le {oos['clean_max_x']:.2f}\\times$) and {oos['dirty_tp_gt_125']}/{oos['dirty_n']} HT TP (${oos['dirty_min_x']:.2f}$--${oos['dirty_max_x']:.2f}\\times$), while missing 0/{oos['blind_ccd_shared_n']} CCD-shared L3 runs.}}",
         "\\label{tab:trap4_contention}",
         "\\begin{minipage}[t]{0.47\\textwidth}",
         "\\centering",
@@ -772,8 +791,8 @@ def build_tab_trap4_contention_v2() -> None:
     lines += [
         "\\midrule",
         f"Paired GBRT--PQ & ${pdiff['clean_iso10']['mean']:+.1f}$ [{pdiff['clean_iso10']['ci95_lo']:.1f}, {pdiff['clean_iso10']['ci95_hi']:.1f}] & ${pdiff['sym_dirty_ht_only']['mean']:+.1f}$ [{pdiff['sym_dirty_ht_only']['ci95_lo']:.1f}, {pdiff['sym_dirty_ht_only']['ci95_hi']:.1f}] & ${pdiff['sym_dirty_oversub']['mean']:+.1f}$ [{pdiff['sym_dirty_oversub']['ci95_lo']:.1f}, {pdiff['sym_dirty_oversub']['ci95_hi']:.1f}] \\\\",
-        f"Real-engine pairs & 0 flips (baseline) & \\textbf{{{w3['neartie_flips']} flip}} (probe ${oos['dirty_min_x']:.2f}$--${oos['dirty_max_x']:.2f}\\times$) & Max w/C $\\le 1.003$ \\\\",
-        f"Probe clean / HT & 0/{oos['clean_n']} FP ($\\le {oos['clean_max_x']:.2f}\\times$) & {oos['dirty_tp_gt_125']}/{oos['dirty_n']} TP (100\\%) & Blind $w/C$ misses all \\\\",
+        f"Real-engine pairs & $0.2$--$77\\%$ clean gaps & \\textbf{{{w3['neartie_graph_flips']} graph, {w3['neartie_ivf_inversions']} IVF}} & HT probe ${oos['dirty_min_x']:.2f}$--${oos['dirty_max_x']:.2f}\\times$ \\\\",
+        f"Probe: iso / HT / L3 & 0/{oos['clean_ccd_iso_n']} FP ($\\le {oos['clean_max_x']:.2f}\\times$) & {oos['dirty_tp_gt_125']}/{oos['dirty_n']} HT TP (100\\%) & 0/{oos['blind_ccd_shared_n']} L3-shared missed \\\\",
         "\\bottomrule",
         "\\end{tabular}}",
         "\\end{minipage}",

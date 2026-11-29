@@ -200,7 +200,7 @@ def build() -> None:
         slide, 0.14, 0.09, 6.92, 0.21,
         [([
             ("DynVecAudit", False, True, False, INK),
-            ("  —  End-to-End Evaluation & Auditing Pipeline (6,039 Bare-Metal + 207 Cloud-GT Runs, 3,120 Replays, 100K–10M)", False, False, False, INK),
+            ("  —  End-to-End Evaluation & Auditing Pipeline (6,043 Bare-Metal + 207 Cloud-GT Runs, 3,120 Replays, 100K–10M)", False, False, False, INK),
         ], 7.4, False, False, INK)],
         fill=HDR_BG, border=None,
     )
@@ -345,9 +345,9 @@ def build() -> None:
     add_rect(
         slide, xb + 1.18, 2.46, 1.00, 0.62,
         [
-            ("17.6 ms Probe", 7.0, False, False, MUTED),
+            ("192 KB GEMV Probe", 6.8, False, False, MUTED),
             ("Probe >= 1.46x", 7.4, True, False, TEAL),
-            ("Caught (AUC 1.00)", 7.0, True, False, TEAL),
+            ("HT AUC 1.00", 7.0, True, False, TEAL),
         ],
         fill=TEAL_BG, border=TEAL, line_pt=0.85, ml=0.02, mr=0.02,
     )
@@ -355,8 +355,8 @@ def build() -> None:
     add_rect(
         slide, xb + 0.08, 3.16, 2.12, 0.56,
         [
-            ("CPU 1.3–2.6x, p99 3.3–31x (0/417 OOS FPR)", 7.1, False, False, CORAL),
-            ("4/9 near-ties flip under HT (68/68 TPR)", 7.1, True, False, INK),
+            ("CPU 1.1–3.7x, p99 3.3–31x (0/290 CCD-iso FP)", 7.0, False, False, CORAL),
+            ("2/6 near-tie + 2/3 IVF flips (68/68 HT TPR)", 7.0, True, False, INK),
         ],
         fill=HDR_BG, border=INK, line_pt=0.8, ml=0.02, mr=0.02,
     )
