@@ -1,0 +1,383 @@
+{
+  "equal_tolerance_17wl": {
+    "baseline_95_all": {
+      "matched_0965_hidden_cfgs": 21,
+      "matched_0965_top1_flips": "7/17",
+      "matched_0965_graph_flips": "5/16",
+      "ivf_cpu_wins": "16/16",
+      "graph_over_ivf_ratio_range": [
+        1.54,
+        9.0
+      ]
+    },
+    "strict_equal_100_all": {
+      "matched_0965_hidden_cfgs": 25,
+      "matched_0965_top1_flips": "7/17",
+      "matched_0965_graph_flips": "6/16",
+      "ivf_cpu_wins": "16/16",
+      "graph_over_ivf_ratio_range": [
+        1.54,
+        9.0
+      ]
+    },
+    "relaxed_10w_90_vs_40w_95": {
+      "matched_0965_hidden_cfgs": 20,
+      "matched_0965_top1_flips": "6/17",
+      "matched_0965_graph_flips": "5/16",
+      "ivf_cpu_wins": "16/16",
+      "graph_over_ivf_ratio_range": [
+        1.54,
+        9.0
+      ]
+    },
+    "uniform_90_all": {
+      "matched_0965_hidden_cfgs": 17,
+      "matched_0965_top1_flips": "5/17",
+      "matched_0965_graph_flips": "4/16",
+      "ivf_cpu_wins": "16/16",
+      "graph_over_ivf_ratio_range": [
+        1.54,
+        9.0
+      ]
+    }
+  },
+  "sampling_noise_21_hidden": {
+    "n_hidden_matched_0965": 21,
+    "exceed_1_645_se_95pct_onesided": 8,
+    "exceed_2_0_se": 7,
+    "exceed_3_0_se": 7,
+    "median_z_drop": 0.85,
+    "max_z_drop": 10.18,
+    "min_z_drop": -2.19,
+    "by_window_count": {
+      "10": {
+        "n_hidden": 2,
+        "exceed_1_645_se": 0,
+        "exceed_3_0_se": 0,
+        "median_z_drop": 0.14
+      },
+      "40": {
+        "n_hidden": 19,
+        "exceed_1_645_se": 8,
+        "exceed_3_0_se": 7,
+        "median_z_drop": 1.01
+      }
+    }
+  },
+  "perquery_granularity_and_bootstrap": {
+    "sift100k_drift": {
+      "granularity_matrix": [
+        {
+          "T": 40,
+          "width_mult": "1x",
+          "rule": "att90",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 40,
+          "width_mult": "1x",
+          "rule": "att95",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 40,
+          "width_mult": "1x",
+          "rule": "att100",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 20,
+          "width_mult": "2x",
+          "rule": "att90",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 20,
+          "width_mult": "2x",
+          "rule": "att95",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 20,
+          "width_mult": "2x",
+          "rule": "att100",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 10,
+          "width_mult": "4x",
+          "rule": "att90",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 10,
+          "width_mult": "4x",
+          "rule": "att95",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 10,
+          "width_mult": "4x",
+          "rule": "att100",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 5,
+          "width_mult": "8x",
+          "rule": "att90",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 5,
+          "width_mult": "8x",
+          "rule": "att95",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 5,
+          "width_mult": "8x",
+          "rule": "att100",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np16",
+          "top1_graph": "hnswlib__ef64",
+          "ivf_wins_cpu": true
+        }
+      ],
+      "query_bootstrap": {
+        "250": {
+          "n_boot": 500,
+          "ivf_top1_pct": 100.0,
+          "overall_top1_dist": {
+            "faiss_ivf__np16": 461,
+            "faiss_ivf__np24": 39
+          },
+          "graph_top1_dist": {
+            "hnswlib__ef64": 500
+          }
+        },
+        "500": {
+          "n_boot": 500,
+          "ivf_top1_pct": 100.0,
+          "overall_top1_dist": {
+            "faiss_ivf__np16": 498,
+            "faiss_ivf__np24": 2
+          },
+          "graph_top1_dist": {
+            "hnswlib__ef64": 500
+          }
+        },
+        "1000": {
+          "n_boot": 500,
+          "ivf_top1_pct": 100.0,
+          "overall_top1_dist": {
+            "faiss_ivf__np16": 500
+          },
+          "graph_top1_dist": {
+            "hnswlib__ef64": 500
+          }
+        },
+        "2500": {
+          "n_boot": 500,
+          "ivf_top1_pct": 100.0,
+          "overall_top1_dist": {
+            "faiss_ivf__np16": 500
+          },
+          "graph_top1_dist": {
+            "hnswlib__ef64": 500
+          }
+        }
+      }
+    },
+    "sift100k_crud30": {
+      "granularity_matrix": [
+        {
+          "T": 40,
+          "width_mult": "1x",
+          "rule": "att90",
+          "hidden_at_0965": 1,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef128",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 40,
+          "width_mult": "1x",
+          "rule": "att95",
+          "hidden_at_0965": 1,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef128",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 40,
+          "width_mult": "1x",
+          "rule": "att100",
+          "hidden_at_0965": 1,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef128",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 20,
+          "width_mult": "2x",
+          "rule": "att90",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef96",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 20,
+          "width_mult": "2x",
+          "rule": "att95",
+          "hidden_at_0965": 1,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef128",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 20,
+          "width_mult": "2x",
+          "rule": "att100",
+          "hidden_at_0965": 1,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef128",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 10,
+          "width_mult": "4x",
+          "rule": "att90",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef96",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 10,
+          "width_mult": "4x",
+          "rule": "att95",
+          "hidden_at_0965": 1,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef128",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 10,
+          "width_mult": "4x",
+          "rule": "att100",
+          "hidden_at_0965": 1,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef128",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 5,
+          "width_mult": "8x",
+          "rule": "att90",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef96",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 5,
+          "width_mult": "8x",
+          "rule": "att95",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef96",
+          "ivf_wins_cpu": true
+        },
+        {
+          "T": 5,
+          "width_mult": "8x",
+          "rule": "att100",
+          "hidden_at_0965": 0,
+          "top1_overall": "faiss_ivf__np24",
+          "top1_graph": "usearch__ef96",
+          "ivf_wins_cpu": true
+        }
+      ],
+      "query_bootstrap": {
+        "250": {
+          "n_boot": 500,
+          "ivf_top1_pct": 100.0,
+          "overall_top1_dist": {
+            "faiss_ivf__np24": 500
+          },
+          "graph_top1_dist": {
+            "usearch__ef128": 487,
+            "usearch__ef96": 13
+          }
+        },
+        "500": {
+          "n_boot": 500,
+          "ivf_top1_pct": 100.0,
+          "overall_top1_dist": {
+            "faiss_ivf__np24": 500
+          },
+          "graph_top1_dist": {
+            "usearch__ef128": 487,
+            "usearch__ef96": 13
+          }
+        },
+        "1000": {
+          "n_boot": 500,
+          "ivf_top1_pct": 100.0,
+          "overall_top1_dist": {
+            "faiss_ivf__np24": 500
+          },
+          "graph_top1_dist": {
+            "usearch__ef128": 493,
+            "usearch__ef96": 7
+          }
+        },
+        "2500": {
+          "n_boot": 500,
+          "ivf_top1_pct": 100.0,
+          "overall_top1_dist": {
+            "faiss_ivf__np24": 500
+          },
+          "graph_top1_dist": {
+            "usearch__ef128": 498,
+            "usearch__ef96": 2
+          }
+        }
+      }
+    }
+  }
+}

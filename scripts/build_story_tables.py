@@ -51,11 +51,11 @@ def build_tab_sched_live() -> None:
         "\\centering",
         "\\footnotesize",
         "\\setlength{\\tabcolsep}{3.2pt}",
-        "\\renewcommand{\\arraystretch}{0.91}",
-        f"\\caption{{Live 16-shard scheduler bridges (unmodified engine per shard plus exact-scan delta buffer, $B{{=}}5$ merges). "
-        "(a) Greedy live bridge on Ryzen Core-8 (learned \\texttt{GBRT-Causal} vs.\\ \\texttt{Past-QMass}) and online real-timestamp bridge on Ryzen Core-11 ($n{=}48$, w/C $\\le 1.105$): "
-        "\\texttt{FAISS-IVF} cuts total CPU (CLINC $-9.0\\%$, query $-11.3\\%$); \\texttt{hnswlib} cuts query CPU ($-22.4\\%$ CLINC / $-8.0\\%$ Wiki) yet graph rebuilds add $+144.9\\% / +66.4\\%$ of No-Op CPU ($+122.5\\% / +58.4\\%$ net, above break-even $\\lambda^*$). "
-        f"(b) Paced live bridge across {n_eng} engines on Xeon NUMA-1 (w/C $\\le {max_wc:.3f}$): GCR (\\%) / CPU saved vs.\\ \\texttt{{No-Op}} (\\%), averaged over post-budget ($n{{=}}9$), pre-budget ($n{{=}}2$), and no-shift ($n{{=}}2$) traces (Ryzen $n{{=}}157$ Check-P clean: 72.9\\% GCR; HNSW $+5.8\\%$, USearch $+1.2\\%$; IVF $-8.6\\%$ due to degenerate full-list $n_{{\\text{{probe}}}}{{=}}n_{{\\text{{list}}}}{{=}}16$ scan).}}",
+        "\\renewcommand{\\arraystretch}{0.87}",
+        f"\\caption{{Live 16-shard delta-buffered bridges ($B{{=}}5$ merges). "
+        "(a) Greedy (Ryzen Core-8) and online real-stream (Core-11, $n{=}48$, w/C $\\le 1.105$): "
+        "\\texttt{FAISS-IVF} cuts CPU (CLINC $-9.0\\%$); \\texttt{hnswlib} cuts query CPU ($-22.4\\%$/$-8.0\\%$) yet full graph rebuilds add $+144.9\\%$/$+66.4\\%$ ($+122.5\\%$/$+58.4\\%$ net, above $\\lambda^*$). "
+        f"(b) Paced Xeon NUMA-1 bridge ({n_eng} engines, w/C $\\le {max_wc:.3f}$): GCR (\\%) / CPU saved vs.\\ \\texttt{{No-Op}} (\\%) across post-budget ($n{{=}}9$), pre-budget ($n{{=}}2$), and no-shift ($n{{=}}2$) traces (Ryzen $n{{=}}157$: 72.9\\% GCR; HNSW $+5.8\\%$, USearch $+1.2\\%$; IVF $-8.6\\%$ from degenerate $n_{{\\text{{probe}}}}{{=}}n_{{\\text{{list}}}}{{=}}16$).}}",
         "\\label{tab:sched_live}",
         "\\begin{minipage}[t]{0.42\\textwidth}",
         "\\centering",
@@ -175,10 +175,10 @@ def build_tab_audit_checks() -> None:
         "\\toprule",
         "Check & Protocol defect & Decision inverted & Actionable rule & Calibration evidence \\\\",
         "\\midrule",
-        f"Q: quality floor & Mean recall hides late-window collapse & Cheapest config / graph winner fails SLA & $\\ge 95\\%$ windows $\\ge \\tau$ (main $\\tau{{=}}0.965$) & {calib_q} \\\\",
+        f"Q: quality floor & Mean recall hides late-window collapse & Cheapest config / graph winner fails SLA & $\\ge 95\\%$ windows $\\ge \\tau$ (verify $T$, equal tol.) & {calib_q} \\\\",
         f"P: placement & Silent HT/sibling contention (w/C $\\approx 1$) & Cost ratios \\& close schedulers (\\texttt{{Fixed}} vs.\\ \\texttt{{No-Op}}) & Isolated CCD/core, w/C $\\le 1.18$, probe $\\le 1.25\\times$ & {calib_p} \\\\",
         "C: cadence (secondary) & Interpolating cost between cadences & Non-convex cost baseline (magnitude guard) & Compare only against executed $c, c{+}1$ & interpolation error $-10.6\\%$ to $+18.3\\%$ \\\\",
-        "S: split & Fixed switch time / monotone counters & Learned forecasters falsely beat history & Randomize hotspots/$t_{\\text{sw}}$; $|\\rho(f,j)| < 0.70$ & leaky edge $+10.9 \\to +0.01$\\,pp (20/21 suites flip) \\\\",
+        "S: split \\& causality & Non-causal / fixed-split clock proxies & Learned forecasters falsely beat history & Enforce $\\mathcal{F}_{j-1}$; randomize $t_{\\text{sw}}$; flag $|\\rho|\\ge 0.70$ & leaky $+10.9\\to+0.01$\\,pp; $2{\\times}2$ low-$|\\rho|$ leaks $+12.5$\\,pp \\\\",
         "H: horizon & Truncating credit; conflating ops & Short-horizon bias; refresh vs.\\ merge & Credit actions to trace end; separate \\texttt{refresh} & 4-block horizon flips 7.9\\% (6/6 suites flip) \\\\",
         "\\bottomrule",
         "\\end{tabular}}",
@@ -1358,9 +1358,9 @@ def build_merged_tables() -> None:
     _write_paired_table(
         "tab_phase_and_bigann.tex",
         "tab:phase_bigann",
-        "Late-window decay and 1M streaming runbooks (below-floor $<95\\%$ marked $^\\dagger$). "
-        "(a) Recall by trace phase (first/middle/last third, Ryzen Core-8, mean of 3 traces): graph recall decays late while whole-trace mean hides it. "
-        "(b) Big-ANN'23-style 1M streaming runbooks on a 2M BigANN-10M slice (64 clusters, $n{=}26$ VM + 12 rebuild controls, 6 workers/VM, CUDA GT 1.000, $\\le 2.5$\\,GB RAM, $w/C \\le 1.007$; normalized to \\texttt{FAISS-IVF np32}): Check~Q catches \\texttt{USearch (ef128)} inside graphs (35\\%/25\\% att., $+0.028$--$+0.035$ $\\Delta_{\\text{reb}}$); solo-VM probed controls ($n{=}10$, probe $\\le 1.03\\times$, $w/C \\le 1.006$) confirm 7.45--20.6$\\times$ (Clustered), 17.9--59.4$\\times$ (Sliding), and 0.93--0.95$\\times$ for \\texttt{IVF-SQ8 (np64)}.",
+        "Late-window decay and 1M streaming runbooks ($<95\\%$ marked $^\\dagger$). "
+        "(a) Recall by trace phase (first/mid/last third, Ryzen Core-8, 3-trace mean): graphs decay late while mean recall hides it. "
+        "(b) Big-ANN'23-style 1M runbooks (2M BigANN-10M slice, 64 clusters, $n{=}26$ + 12 rebuilds, $\\le 2.5$\\,GB RAM, $w/C \\le 1.007$, vs.\\ \\texttt{IVF np32}): Check~Q catches \\texttt{USearch ef128} (35\\%/25\\% att.); solo-VM probed controls ($n{=}10$, probe $\\le 1.03\\times$) confirm 7.45--20.6$\\times$ (Clustered), 17.9--59.4$\\times$ (Sliding), and 0.93--0.95$\\times$ \\texttt{IVF-SQ8}.",
         "tab_phase_recall.tex",
         "(a) Recall by Trace Phase (Ryzen Core-8)",
         "0.46",
@@ -1371,18 +1371,18 @@ def build_merged_tables() -> None:
     _write_paired_table(
         "tab_highdim_and_qu.tex",
         "tab:highdim_qu",
-        "High-dimensional floor and $Q/u$ crossover boundaries (below-floor $<95\\%$ marked $^\\dagger$). "
+        "High-dimensional floor and $Q/u$ crossover boundaries ($<95\\%$ marked $^\\dagger$). "
         "(a) Ryzen high-dim floor ($100\\text{K}\\to 500\\text{K}$, $Q/u{=}0.25$, $w/C \\le 1.014$): solo CCD0 GIST-960 high-$M$ ($n{=}10$) hits 100\\% att.\\ at 5.1--6.2$\\times$ IVF CPU; insert-only rebuilds are deterministic ($\\Delta{=}0.000$) vs.\\ CRUD-30\\% \\texttt{USearch} $+0.013$--$+0.014$. "
-        "(b) Floor-compliant CPU (s) $\\downarrow$ across $Q/u \\in [0.25, 10.0]$ on 100K SIFT ($u{=}2\\%$, $n{=}87$, probe $\\le 1.11\\times$, all $\\ge 95\\%$ att.): \\texttt{IVF-SQ8 (np32)} crosses \\texttt{hnswlib (ef64)} near $10$ (Flat near 5.5), while Eq.~\\eqref{eq:qu_star} shrinks $(Q/u)^*$ two orders of magnitude with scale.",
+        "(b) Floor-compliant CPU (s) $\\downarrow$ across $Q/u \\in [0.25, 10.0]$ on 100K SIFT ($u{=}2\\%$, $n{=}87$, probe $\\le 1.11\\times$, all $\\ge 95\\%$ att.): \\texttt{IVF-SQ8 (np32)} crosses \\texttt{hnswlib (ef64)} near $10$ (Flat near 5.5), while Eq.~\\eqref{eq:qu_star} shifts $(Q/u)^*$ down two orders of magnitude with scale.",
         "tab_highdim_floor.tex",
         "(a) High-Dim \\& High-$M$ Floor (Ryzen, $Q/u{=}0.25$)",
         "0.43",
         "tab_qu_regime.tex",
-        "(b) $Q/u$ Crossover Sweep (100K SIFT, $u{=}2\\%$) \\& Analytical $(Q/u)^*$",
+        "(b) $Q/u$ Crossover Sweep (100K SIFT, $u{=}2\\%$) \\& First-Order $(Q/u)^*$",
         "0.55",
         strip_right_mc=True,
         right_footer=(
-            "\\textit{Analytical Flat-IVF break-even $(Q/u)^*$ (graph beats IVF above $(Q/u)^*$):} "
+            "\\textit{First-order Flat-IVF break-even $(Q/u)^*$ (graph beats IVF above $(Q/u)^*$):} "
             "SIFT $u{=}2\\%$: 5.5 (SQ8 9.5); SIFT $u{=}10\\%$: 0.53--0.80; CRUD-30/50: 15.5--$\\infty$; "
             "GloVe-100: 1.25; GIST-960 ($M{=}32$): 1.67; Wiki-768 (140K--1M): 0.021--0.128; BigANN (1M--10M): 0.029--0.240."
         ),

@@ -1,0 +1,101 @@
+[
+  {
+    "workload": "sift100k_drift",
+    "system": "faiss_ivf",
+    "param_tag": "np16",
+    "cpu_s": 53.1991,
+    "build_cpu_s": 3.3221,
+    "mean_recall": 0.9846,
+    "min_recall": 0.96852,
+    "att_0965_pct": 100.0,
+    "att_0950_pct": 100.0
+  },
+  {
+    "workload": "sift100k_drift",
+    "system": "faiss_ivf",
+    "param_tag": "np24",
+    "cpu_s": 82.4996,
+    "build_cpu_s": 3.2751,
+    "mean_recall": 0.99369,
+    "min_recall": 0.98988,
+    "att_0965_pct": 100.0,
+    "att_0950_pct": 100.0
+  },
+  {
+    "workload": "sift100k_drift",
+    "system": "faiss_ivf",
+    "param_tag": "np32",
+    "cpu_s": 112.1293,
+    "build_cpu_s": 3.3238,
+    "mean_recall": 0.99734,
+    "min_recall": 0.99512,
+    "att_0965_pct": 100.0,
+    "att_0950_pct": 100.0
+  },
+  {
+    "workload": "sift100k_drift",
+    "system": "hnswlib",
+    "param_tag": "ef64",
+    "cpu_s": 169.8398,
+    "build_cpu_s": 23.0555,
+    "mean_recall": 0.98918,
+    "min_recall": 0.96884,
+    "att_0965_pct": 100.0,
+    "att_0950_pct": 100.0
+  },
+  {
+    "workload": "sift100k_drift",
+    "system": "hnswlib",
+    "param_tag": "ef96",
+    "cpu_s": 173.1687,
+    "build_cpu_s": 23.0909,
+    "mean_recall": 0.99292,
+    "min_recall": 0.97916,
+    "att_0965_pct": 100.0,
+    "att_0950_pct": 100.0
+  },
+  {
+    "workload": "sift100k_drift",
+    "system": "hnswlib",
+    "param_tag": "ef128",
+    "cpu_s": 176.8638,
+    "build_cpu_s": 23.0718,
+    "mean_recall": 0.99548,
+    "min_recall": 0.9882,
+    "att_0965_pct": 100.0,
+    "att_0950_pct": 100.0
+  },
+  {
+    "workload": "sift100k_drift",
+    "system": "usearch",
+    "param_tag": "ef64",
+    "cpu_s": 262.7196,
+    "build_cpu_s": 32.6366,
+    "mean_recall": 0.98879,
+    "min_recall": 0.96856,
+    "att_0965_pct": 100.0,
+    "att_0950_pct": 100.0
+  },
+  {
+    "workload": "sift100k_drift",
+    "system": "usearch",
+    "param_tag": "ef96",
+    "cpu_s": 268.7161,
+    "build_cpu_s": 32.6911,
+    "mean_recall": 0.99299,
+    "min_recall": 0.98068,
+    "att_0965_pct": 100.0,
+    "att_0950_pct": 100.0
+  },
+  {
+    "workload": "sift100k_drift",
+    "system": "usearch",
+    "param_tag": "ef128",
+    "cpu_s": 276.9986,
+    "build_cpu_s": 32.5077,
+    "mean_recall": 0.99536,
+    "min_recall": 0.9866,
+    "att_0965_pct": 100.0,
+    "att_0950_pct": 100.0
+  }
+]
