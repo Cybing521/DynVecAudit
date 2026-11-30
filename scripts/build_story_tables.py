@@ -214,6 +214,7 @@ def build_story_macros() -> None:
         "exp12/r5_act2_neartie_n3.csv",
         "exp12/r5_act2_compliant_neartie_n3.csv",
         "exp12/r5_concurrent_rw.csv",
+        "exp12/r6_xeon_native_vs_rwlock_concurrent_rw.csv",
         "exp12/r5_qu_second_dataset.csv",
         "exp12/r4_qu_low_uniform_ccd0.csv",
         "exp12/r4_realstream_online_bridge.csv",
