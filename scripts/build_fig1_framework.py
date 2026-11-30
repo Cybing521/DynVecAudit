@@ -200,7 +200,7 @@ def build() -> None:
         slide, 0.14, 0.09, 6.92, 0.21,
         [([
             ("DynVecAudit", False, True, False, INK),
-            ("  —  End-to-End Evaluation & Auditing Pipeline (6,284 Bare-Metal + 233 Cloud-GT Runs, 3,120 Replays, 100K–10M)", False, False, False, INK),
+            ("  —  End-to-End Evaluation & Auditing Pipeline (6,425 Bare-Metal + 233 Cloud-GT Runs, 3,120 Replays, 100K–10M)", False, False, False, INK),
         ], 7.4, False, False, INK)],
         fill=HDR_BG, border=None,
     )

@@ -122,34 +122,38 @@ def analyze_17_workloads() -> Dict[str, Any]:
 
 def analyze_perquery_matrices() -> Dict[str, Any]:
     out: Dict[str, Any] = {}
-    for wl in ("sift100k_drift", "sift100k_crud30"):
+    for wl in ("sift100k_drift", "sift100k_crud30", "real768_140k_drift_s0"):
         npz_p = RES / "exp12" / f"perquery_hits_{wl}.npz"
         meta_p = RES / "exp12" / f"meta_{wl}.json"
         if not (npz_p.exists() and meta_p.exists()):
             continue
         z = np.load(npz_p)
         meta = json.loads(meta_p.read_text(encoding="utf-8"))
-        # Window width / count re-aggregation: T in {40, 20, 10, 5}
+        first_key = meta[0].get("key") or f"{meta[0]['system']}__{meta[0]['param_tag']}"
+        T_orig, Q_orig = z[first_key].shape
+        t_grid = (40, 20, 10, 5) if T_orig == 40 else (10, 5, 2)
+        nq_grid = (250, 500, 1000, 2500) if Q_orig == 2500 else (100, 250, 500)
+
         gran_rows = []
-        for T_new in (40, 20, 10, 5):
-            block = 40 // T_new
+        for T_new in t_grid:
+            block = T_orig // T_new
             for rule_name, thr_pct in [("att90", 90.0), ("att95", 95.0), ("att100", 100.0)]:
                 qual = []
                 qual_graph = []
                 hidden_cnt = 0
                 for m in meta:
-                    key = f"{m['system']}__{m['param_tag']}"
-                    hits = z[key]  # (40, 2500)
-                    # Aggregate every `block` consecutive windows
-                    agg = hits.reshape(T_new, block * hits.shape[1]).mean(axis=1) / 10.0
+                    key = m.get("key") or f"{m['system']}__{m['param_tag']}"
+                    eng = m.get("engine") or m["system"]
+                    hits = z[key]
+                    agg = hits.reshape(T_new, block * Q_orig).mean(axis=1) / 10.0
                     mean_r = float(agg.mean())
                     att = 100.0 * float(np.mean(agg >= 0.965))
                     if mean_r >= 0.965 and att < thr_pct:
                         hidden_cnt += 1
                     if att >= thr_pct:
-                        qual.append((m["cpu_s"], key, m["system"]))
-                        if m["system"] != "faiss_ivf":
-                            qual_graph.append((m["cpu_s"], key, m["system"]))
+                        qual.append((m["cpu_s"], key, eng))
+                        if eng != "faiss_ivf":
+                            qual_graph.append((m["cpu_s"], key, eng))
                 qual.sort()
                 qual_graph.sort()
                 gran_rows.append({
@@ -162,29 +166,27 @@ def analyze_perquery_matrices() -> Dict[str, Any]:
                     "ivf_wins_cpu": bool(qual and qual[0][2] == "faiss_ivf"),
                 })
 
-        # Bootstrap query-sampling stability across n_q in {250, 500, 1000, 2500}
         rng = np.random.default_rng(42)
         boot_summary = {}
         n_boot = 500
-        for nq_sub in (250, 500, 1000, 2500):
+        for nq_sub in nq_grid:
             top1_counts: Dict[str, int] = {}
             gtop1_counts: Dict[str, int] = {}
             ivf_win_cnt = 0
-            # Pre-sample query indices per window once per bootstrap draw for paired comparison
             for _ in range(n_boot):
-                idx_q = rng.integers(0, 2500, size=(40, nq_sub))
+                idx_q = rng.integers(0, Q_orig, size=(T_orig, nq_sub))
                 q_all = []
                 q_gr = []
                 for m in meta:
-                    key = f"{m['system']}__{m['param_tag']}"
+                    key = m.get("key") or f"{m['system']}__{m['param_tag']}"
+                    eng = m.get("engine") or m["system"]
                     hits = z[key]
-                    # gather sampled queries per window
                     sampled = np.take_along_axis(hits, idx_q, axis=1).mean(axis=1) / 10.0
                     att = 100.0 * float(np.mean(sampled >= 0.965))
                     if att >= 95.0:
-                        q_all.append((m["cpu_s"], key, m["system"]))
-                        if m["system"] != "faiss_ivf":
-                            q_gr.append((m["cpu_s"], key, m["system"]))
+                        q_all.append((m["cpu_s"], key, eng))
+                        if eng != "faiss_ivf":
+                            q_gr.append((m["cpu_s"], key, eng))
                 q_all.sort()
                 q_gr.sort()
                 if q_all:
