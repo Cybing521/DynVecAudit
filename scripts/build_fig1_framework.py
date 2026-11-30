@@ -200,7 +200,7 @@ def build() -> None:
         slide, 0.14, 0.09, 6.92, 0.21,
         [([
             ("DynVecAudit", False, True, False, INK),
-            ("  —  End-to-End Evaluation & Auditing Pipeline (6,043 Bare-Metal + 207 Cloud-GT Runs, 3,120 Replays, 100K–10M)", False, False, False, INK),
+            ("  —  End-to-End Evaluation & Auditing Pipeline (6,218 Bare-Metal + 207 Cloud-GT Runs, 3,120 Replays, 100K–10M)", False, False, False, INK),
         ], 7.4, False, False, INK)],
         fill=HDR_BG, border=None,
     )
@@ -355,8 +355,8 @@ def build() -> None:
     add_rect(
         slide, xb + 0.08, 3.16, 2.12, 0.56,
         [
-            ("CPU 1.30–2.58x, p99 3.3–31x (0/290 iso FP)", 6.8, False, False, CORAL),
-            ("Fixed c=2 flips 1/5->5/5 (68/68 HT TPR)", 6.9, True, False, INK),
+            ("CPU 1.30–2.58x, p99 3.3–31x (0/374 iso FP)", 6.8, False, False, CORAL),
+            ("Fixed c=2 flips 1/5->5/5 (135/135 HT TPR)", 6.9, True, False, INK),
         ],
         fill=HDR_BG, border=INK, line_pt=0.8, ml=0.02, mr=0.02,
     )

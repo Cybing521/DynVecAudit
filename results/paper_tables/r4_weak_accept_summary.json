@@ -1104,15 +1104,61 @@
         "flip": false
       }
     ],
+    "neartie_isolated_n3": {
+      "n_runs": 108,
+      "max_wc": 1.0003,
+      "trial_flips": "0/27",
+      "mean_flips": "0/9",
+      "ht_inflation_by_system": {
+        "faiss_ivf": {
+          "min": 2.23,
+          "mean": 2.52,
+          "max": 2.72
+        },
+        "hnswlib": {
+          "min": 1.53,
+          "mean": 1.55,
+          "max": 1.56
+        },
+        "usearch": {
+          "min": 1.57,
+          "mean": 1.61,
+          "max": 1.62
+        }
+      },
+      "hnsw_ef96_over_ivf_np32_compression_pct": [
+        38.4,
+        42.8
+      ],
+      "ivf_cv_clean_pct": [
+        0.12,
+        0.65
+      ],
+      "ivf_cv_ht_pct": [
+        0.15,
+        8.59
+      ]
+    },
+    "neartie_compliant": {
+      "n_runs": 29,
+      "max_wc": 1.0002,
+      "min_att_pct": 95.0,
+      "complete_pairs": 6,
+      "flips": "0/6",
+      "ht_inflation_range": [
+        1.51,
+        1.63
+      ]
+    },
     "ryzen_probe_oos": {
-      "clean_ccd_iso_n": 290,
+      "clean_ccd_iso_n": 374,
       "clean_fp_gt_125": 0,
       "clean_max_x": 1.118,
-      "blind_ccd_shared_n": 115,
+      "blind_ccd_shared_n": 133,
       "blind_gt_125": 0,
       "blind_max_x": 1.169,
-      "dirty_n": 68,
-      "dirty_tp_gt_125": 68,
+      "dirty_n": 135,
+      "dirty_tp_gt_125": 135,
       "dirty_min_x": 1.78,
       "dirty_max_x": 2.073
     }
@@ -1306,5 +1352,61 @@
         "pq_paced_saved_pct": 1.2
       }
     ]
+  },
+  "w5_r5_followup": {
+    "qu_validation": {
+      "n_runs": 14,
+      "checkp_flags": 0,
+      "probe_max_x": 1.057,
+      "wc_max": 1.0036,
+      "sift128_u10_crossover_qu": 0.705,
+      "sift128_u10_min_att_pct": 100.0,
+      "glove100_u10_raw_crossover_qu": 1.802,
+      "glove100_ivf_att_pct": 100.0,
+      "glove100_hnsw_att_pct": 20.0
+    },
+    "concurrent_rw": {
+      "n_runs": 24,
+      "n_concurrent_runs": 18,
+      "min_att_pct": 100.0,
+      "checkp_flags": 0,
+      "probe_max_x": 1.056,
+      "ivf_p999_ms_range": [
+        12.0,
+        26.6
+      ],
+      "graph_p999_s_range": [
+        2.02,
+        3.74
+      ],
+      "matched_graph_over_ivf_p999_ratio_range": [
+        94.4,
+        264.4
+      ],
+      "ivf_e2e_qps_range": [
+        4996,
+        12983
+      ],
+      "graph_e2e_qps_range": [
+        633,
+        1123
+      ],
+      "matched_ivf_over_graph_qps_ratio_range": [
+        4.6,
+        18.7
+      ],
+      "usearch_8t_p99_ms_range": [
+        2.65,
+        4.62
+      ],
+      "ivf_8t_p99_ms_range": [
+        1.38,
+        2.92
+      ],
+      "hnsw_8t_p99_ms_range": [
+        0.22,
+        0.25
+      ]
+    }
   }
 }

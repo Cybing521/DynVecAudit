@@ -6,9 +6,9 @@ This manifest documents every dataset, preprocessing/ground-truth builder, rando
 
 ## 1. Packaged Experimental Results (`results/`)
 
-To guarantee zero-failure reproducibility during review, the complete sanitized experimental corpus (`336` files, `~20.8 MB` uncompressed / `~3.7 MB` compressed) is packaged directly under `results/` inside this repository:
+To guarantee zero-failure reproducibility during review, the complete sanitized experimental corpus (`340` files) is packaged directly under `results/` inside this repository:
 
-- **Audited dynamic runs**: `6,250` runs (`6,043` bare-metal CPU runs + `207` same-VM cloud ratio runs) across `8` backends (`7` codebases: `FAISS-IVF`, `hnswlib`, `USearch` Python/Rust, `FreshDiskANN`, `Quake`, `Annoy`, `hnsw_rs`, plus `LanceDB`/`Milvus` bare-metal diagnostics).
+- **Audited dynamic runs**: `6,425` runs (`6,218` bare-metal CPU runs + `207` same-VM cloud ratio runs) across `8` backends (`7` codebases: `FAISS-IVF`, `hnswlib`, `USearch` Python/Rust, `FreshDiskANN`, `Quake`, `Annoy`, `hnsw_rs`, plus `LanceDB`/`Milvus` bare-metal diagnostics).
 - **Counterfactual replay traces**: `3,120` core synthetic/factorial/phase traces (`2,400` pacing generality + `480` multi-check $2^3$ factorial + `240` $\lambda/\lambda_0$ cost-phase traces) plus `54` real-timestamp replay streams (`18` `Wikimedia-210d` + `36` `CLINC-150`) and `5` full-trace counterfactual JSONL logs (`results/track_cf/*.jsonl`).
 - **Real-stream $(Q, D^\Delta)$ arrival matrices**: `18` compact `.npz` archives under `results/exp11/real_stream_qd/` (zero external download needed to reproduce all real-stream pacing analyses).
 - **Automated provenance verification**: run `python3 scripts/verify_run_counts.py`.
@@ -73,8 +73,8 @@ Every LaTeX table, macro file, and figure in the paper is deterministically rege
 | `latex/tables/tab_bigann_runbook.tex` | `exp12/exp12a_bigann_official_runbook.csv`, `exp12/exp12a_1m_rebuild_control.csv`, `exp12/exp12a_protocol_audit_summary.json` | `build_story_tables.py` |
 | `latex/tables/tab_real_engines_1m_arxiv.tex` | `exp6_real_engine_traps/*`, `exp7_gpu_1m_arxiv/*`, `exp8_colab_large_scale/*`, `exp9_rust_and_scale/*`, `exp11/exp11b1_*.csv` | `build_paper_tables.py` |
 | `latex/tables/tab_highdim_floor.tex` | `exp11/exp11c_gist_clean_core8.csv`, `exp11/exp11e_quake_clean.csv`, `exp11/exp11f_glove_clean.csv`, `exp12/r4_gist960_M_ablation.csv`, `exp12/r4_rebuild_control.csv`, `exp12/r5_shuffled_rebuild.csv` | `build_story_tables.py` |
-| `latex/tables/tab_qu_regime.tex` | `exp11/r3_exp4_qu_regime_map.csv`, `exp12/r4_qu_low_uniform_ccd0.csv`, `exp9_mimo_supplement/m3_qu_crossover_real_engines.csv` | `build_story_tables.py` |
-| `latex/tables/tab_trap4_contention.tex` | `stage1_hygiene/hygiene_summary.csv`, `exp10_llm01/exp10b4_trap4_sym_dirty_roc.csv`, `exp12/r4_act2_n5_contention.csv` | `build_paper_tables.py` → `build_story_tables.py` |
+| `latex/tables/tab_qu_regime.tex` | `exp11/r3_exp4_qu_regime_map.csv`, `exp12/r4_qu_low_uniform_ccd0.csv`, `exp12/r5_qu_second_dataset.csv`, `exp9_mimo_supplement/m3_qu_crossover_real_engines.csv` | `build_story_tables.py` |
+| `latex/tables/tab_trap4_contention.tex` | `stage1_hygiene/hygiene_summary.csv`, `exp10_llm01/exp10b4_trap4_sym_dirty_roc.csv`, `exp12/r4_act2_n5_contention.csv`, `exp12/r5_act2_neartie_n3.csv`, `exp12/r5_act2_compliant_neartie_n3.csv` | `build_paper_tables.py` → `build_story_tables.py` |
 | `latex/tables/tab_exp2_traps12.tex` | `exp2_predictors_cadence/mimo_core8_575_summary.csv`, `exp2_predictors_cadence/*.json`, `leakage_2x2/` | `build_paper_tables.py` |
 | `latex/tables/tab_sched_live.tex` | `paper_tables/tab_m1_bridge.csv`, `exp11/exp11b*_paced_bridge.csv`, `exp11/r3_exp3_clean_paced_bridge.csv`, `exp12/r4_realstream_online_bridge.csv` | `build_story_tables.py` |
 | `latex/tables/tab_native_maint.tex` | `exp11/r3_exp6a_native_maint_pacing.csv` | `build_story_tables.py` |
