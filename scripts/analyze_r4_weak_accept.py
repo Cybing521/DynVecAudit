@@ -567,6 +567,53 @@ def analyze_w5_r5_followup() -> Dict[str, Any]:
             "ivf_8t_p99_ms_range": [round(float((r8[r8["system"] == "faiss_ivf"]["p99_us"] / 1000.0).min()), 2), round(float((r8[r8["system"] == "faiss_ivf"]["p99_us"] / 1000.0).max()), 2)],
             "hnsw_8t_p99_ms_range": [round(float((r8[r8["system"] == "hnswlib"]["p99_us"] / 1000.0).min()), 2), round(float((r8[r8["system"] == "hnswlib"]["p99_us"] / 1000.0).max()), 2)],
         }
+
+    cqa_p = EXP12 / "r5_colab_1m_qu_crossover.csv"
+    if cqa_p.exists():
+        qa = pd.read_csv(cqa_p)
+        piv_qa = qa.pivot(index="q_to_u_ratio", columns="param_tag", values="total_cpu_s").sort_index()
+        xovers: Dict[str, float | None] = {}
+        for tag in ("ivf1024_np64", "ivf4096_np128", "sq8_1024_np64"):
+            diff = piv_qa["hnsw_ef128"] - piv_qa[tag]
+            xs, ys = diff.index.to_list(), diff.to_list()
+            xval = None
+            for i in range(len(xs) - 1):
+                if ys[i] * ys[i + 1] <= 0:
+                    xval = round(float(xs[i]) + (0.0 - float(ys[i])) * (float(xs[i + 1]) - float(xs[i])) / (float(ys[i + 1]) - float(ys[i])), 3)
+                    break
+            xovers[tag] = xval
+        out["colab_1m_qu"] = {
+            "n_runs": int(len(qa)),
+            "min_att_pct": round(float(qa["att_0965_pct"].min()), 1),
+            "probe_range": [round(float(qa["probe_slowdown"].min()), 3), round(float(qa["probe_slowdown"].max()), 3)],
+            "wc_max": round(float(qa["wall_cpu_ratio"].max()), 4),
+            "crossover_qu": xovers,
+        }
+
+    cqb_p = EXP12 / "r5_colab_bigann_solo_probed.csv"
+    if cqb_p.exists():
+        qb = pd.read_csv(cqb_p)
+        rbs: Dict[str, Any] = {}
+        for rb, grp in qb.groupby("runbook", sort=True):
+            np32 = float(grp[(grp["system"] == "faiss_ivf") & (grp["param_tag"] == "np32")]["total_cpu_s"].iloc[0])
+            rb_map: Dict[str, Any] = {}
+            for _, r in grp.iterrows():
+                ktag = f"{r['system']}_{r['param_tag']}" if r["system"] in ("usearch", "hnswlib") else str(r["param_tag"])
+                rb_map[ktag] = {
+                    "total_cpu_s": round(float(r["total_cpu_s"]), 2),
+                    "ratio_vs_np32": round(float(r["total_cpu_s"]) / np32, 2),
+                    "p99_ms": round(float(r["p99_us"]) / 1000.0, 2),
+                    "att_0965_pct": round(float(r["att_0965_pct"]), 1),
+                    "probe_slowdown": round(float(r["probe_slowdown"]), 3),
+                }
+            rbs[str(rb)] = rb_map
+        out["colab_bigann_solo"] = {
+            "n_runs": int(len(qb)),
+            "min_att_pct": round(float(qb["att_0965_pct"].min()), 1),
+            "probe_range": [round(float(qb["probe_slowdown"].min()), 3), round(float(qb["probe_slowdown"].max()), 3)],
+            "wc_max": round(float(qb["wall_cpu_ratio"].max()), 4),
+            "runbooks": rbs,
+        }
     return out
 
 

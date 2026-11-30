@@ -55,7 +55,7 @@ def build_tab_sched_live() -> None:
         f"\\caption{{Live 16-shard scheduler bridges (unmodified engine per shard plus exact-scan delta buffer, $B{{=}}5$ merges). "
         "(a) Greedy live bridge on Ryzen Core-8 (learned \\texttt{GBRT-Causal} vs.\\ \\texttt{Past-QMass}) and online real-timestamp bridge on Ryzen Core-11 ($n{=}48$, w/C $\\le 1.105$): "
         "\\texttt{FAISS-IVF} cuts total CPU (CLINC $-9.0\\%$, query $-11.3\\%$); \\texttt{hnswlib} cuts query CPU ($-22.4\\%$ CLINC / $-8.0\\%$ Wiki) yet graph rebuilds add $+144.9\\% / +66.4\\%$ of No-Op CPU ($+122.5\\% / +58.4\\%$ net, above break-even $\\lambda^*$). "
-        f"(b) Paced live bridge across {n_eng} engines on Xeon NUMA-1 (w/C $\\le {max_wc:.3f}$): GCR (\\%) / CPU saved vs.\\ \\texttt{{No-Op}} (\\%), averaged over post-budget ($n{{=}}9$), pre-budget ($n{{=}}2$), and no-shift ($n{{=}}2$) traces (Ryzen $n{{=}}157$ Check-P clean: 72.9\\% GCR; HNSW $+5.8\\%$, USearch $+1.2\\%$; IVF $-8.6\\%$ due to full-list $n_{{\\text{{probe}}}}{{=}}n_{{\\text{{list}}}}{{=}}16$ scan).}}",
+        f"(b) Paced live bridge across {n_eng} engines on Xeon NUMA-1 (w/C $\\le {max_wc:.3f}$): GCR (\\%) / CPU saved vs.\\ \\texttt{{No-Op}} (\\%), averaged over post-budget ($n{{=}}9$), pre-budget ($n{{=}}2$), and no-shift ($n{{=}}2$) traces (Ryzen $n{{=}}157$ Check-P clean: 72.9\\% GCR; HNSW $+5.8\\%$, USearch $+1.2\\%$; IVF $-8.6\\%$ due to degenerate full-list $n_{{\\text{{probe}}}}{{=}}n_{{\\text{{list}}}}{{=}}16$ scan).}}",
         "\\label{tab:sched_live}",
         "\\begin{minipage}[t]{0.42\\textwidth}",
         "\\centering",
@@ -176,8 +176,8 @@ def build_tab_audit_checks() -> None:
         "Check & Protocol defect & Decision inverted & Actionable rule & Calibration evidence \\\\",
         "\\midrule",
         f"Q: quality floor & Mean recall hides late-window collapse & Cheapest config / graph winner fails SLA & $\\ge 95\\%$ windows $\\ge \\tau$ (main $\\tau{{=}}0.965$) & {calib_q} \\\\",
-        f"P: placement & Silent HT/sibling contention (w/C $\\approx 1$) & Scheduler ranking (\\texttt{{Fixed}} vs.\\ \\texttt{{No-Op}}) & Isolated CCD/core, w/C $\\le 1.18$, probe $\\le 1.25\\times$ & {calib_p} \\\\",
-        "C: cadence & Interpolating cost between cadences & Non-convex cost baseline error & Compare only against executed $c, c{+}1$ & interpolation error $-10.6\\%$ to $+18.3\\%$ \\\\",
+        f"P: placement & Silent HT/sibling contention (w/C $\\approx 1$) & Cost ratios \\& close schedulers (\\texttt{{Fixed}} vs.\\ \\texttt{{No-Op}}) & Isolated CCD/core, w/C $\\le 1.18$, probe $\\le 1.25\\times$ & {calib_p} \\\\",
+        "C: cadence (secondary) & Interpolating cost between cadences & Non-convex cost baseline (magnitude guard) & Compare only against executed $c, c{+}1$ & interpolation error $-10.6\\%$ to $+18.3\\%$ \\\\",
         "S: split & Fixed switch time / monotone counters & Learned forecasters falsely beat history & Randomize hotspots/$t_{\\text{sw}}$; $|\\rho(f,j)| < 0.70$ & leaky edge $+10.9 \\to +0.01$\\,pp (20/21 suites flip) \\\\",
         "H: horizon & Truncating credit; conflating ops & Short-horizon bias; refresh vs.\\ merge & Credit actions to trace end; separate \\texttt{refresh} & 4-block horizon flips 7.9\\% (6/6 suites flip) \\\\",
         "\\bottomrule",
@@ -222,6 +222,8 @@ def build_story_macros() -> None:
     r4_cloud_files = [
         "exp12/exp12a_bigann_official_runbook.csv",
         "exp12/exp12a_1m_rebuild_control.csv",
+        "exp12/r5_colab_1m_qu_crossover.csv",
+        "exp12/r5_colab_bigann_solo_probed.csv",
     ]
     n_exp11_r3 = sum(len(pd.read_csv(RES / f)) for f in exp11_r3_files if (RES / f).exists())
     n_r4_bm = sum(len(pd.read_csv(RES / f)) for f in r4_bm_files if (RES / f).exists())
@@ -506,6 +508,27 @@ def build_story_macros() -> None:
                 "ConcUsearchEightPNNMax": f"{cw['usearch_8t_p99_ms_range'][1]:.2f}",
                 "ConcIVFEightPNNMin": f"{cw['ivf_8t_p99_ms_range'][0]:.2f}",
                 "ConcIVFEightPNNMax": f"{cw['ivf_8t_p99_ms_range'][1]:.2f}",
+            })
+        if "colab_1m_qu" in w5:
+            c1m = w5["colab_1m_qu"]
+            m.update({
+                "QuOneMFlat": f"{c1m['crossover_qu']['ivf1024_np64']:.2f}",
+                "QuOneMFourK": f"{c1m['crossover_qu']['ivf4096_np128']:.2f}",
+                "QuOneMSQ": f"{c1m['crossover_qu']['sq8_1024_np64']:.2f}",
+                "QuOneMProbeMax": f"{c1m['probe_range'][1]:.2f}",
+            })
+        if "colab_bigann_solo" in w5:
+            bs = w5["colab_bigann_solo"]
+            cr, sr = bs["runbooks"]["clustered_4_4_1"], bs["runbooks"]["sliding_window"]
+            m.update({
+                "BigAnnSoloClustSQ": f"{cr['sq8_np64']['ratio_vs_np32']:.2f}",
+                "BigAnnSoloClustUsearch": f"{cr['usearch_ef192']['ratio_vs_np32']:.2f}",
+                "BigAnnSoloClustHnsw": f"{cr['hnswlib_ef128']['ratio_vs_np32']:.1f}",
+                "BigAnnSoloSlidSQ": f"{sr['sq8_np64']['ratio_vs_np32']:.2f}",
+                "BigAnnSoloSlidUsearch": f"{sr['usearch_ef192']['ratio_vs_np32']:.1f}",
+                "BigAnnSoloSlidHnsw": f"{sr['hnswlib_ef128']['ratio_vs_np32']:.1f}",
+                "BigAnnSoloProbeMax": f"{bs['probe_range'][1]:.2f}",
+                "BigAnnSoloWCMax": f"{bs['wc_max']:.3f}",
             })
     # Check Q matched-threshold decomposition macros
     dec_p = OUT_CSV / "act1_checkq_decomposition.csv"
@@ -957,6 +980,16 @@ def build_tab_bigann_runbook() -> None:
     import json as _json
     r4 = _json.loads(p.read_text(encoding="utf-8"))
     w1 = r4["w1_bigann_1m"]
+    bs = r4.get("w5_r5_followup", {}).get("colab_bigann_solo", {})
+    solo_note = ""
+    if bs:
+        cr, sr = bs["runbooks"]["clustered_4_4_1"], bs["runbooks"]["sliding_window"]
+        solo_note = (
+            f" Solo-VM probed controls ($n{{=}}{bs['n_runs']}$, probe $\\le {bs['probe_range'][1]:.2f}\\times$, w/C $\\le {bs['wc_max']:.3f}$) "
+            f"confirm {cr['usearch_ef192']['ratio_vs_np32']:.2f}--{cr['hnswlib_ef128']['ratio_vs_np32']:.1f}$\\times$ (Clustered) and "
+            f"{sr['usearch_ef192']['ratio_vs_np32']:.1f}--{sr['hnswlib_ef128']['ratio_vs_np32']:.1f}$\\times$ (Sliding), "
+            f"while \\texttt{{IVF-SQ8 (np64)}} runs {cr['sq8_np64']['ratio_vs_np32']:.2f}--{sr['sq8_np64']['ratio_vs_np32']:.2f}$\\times$ \\texttt{{np32}}."
+        )
     rb_map = {(x["runbook"], x["system"], x["param_tag"]): x["delta_scratch_minus_inc"] for x in w1["rebuild_1m"]}
     disp = {"faiss_ivf": "FAISS-IVF", "usearch": "USearch", "diskann": "FreshDiskANN", "hnswlib": "hnswlib"}
     lines = [
@@ -965,7 +998,7 @@ def build_tab_bigann_runbook() -> None:
         "\\centering",
         "\\small",
         "\\renewcommand{\\arraystretch}{0.88}",
-        "\\caption{Big-ANN'23-style 1M streaming runbooks regenerated on a 2M BigANN-10M slice (64 clusters, $n{=}26$ VM runs + $12$ rebuild controls, 6 workers/VM, CUDA GT $1.000$ vs.\\ FlatL2, $\\le 2.5\\,$GB RAM, $w/C \\le 1.007$). CPU normalized to compliant \\texttt{FAISS-IVF (np32)} ($1.00\\times$): Check~Q keeps overall top-1 unchanged (\\texttt{np32} passes) yet catches \\texttt{USearch (ef128)} inside the graph family (0.965/0.961 mean vs.\\ $35\\%$/$25\\%$ att., $+0.028$--$+0.035$ hole loss $\\Delta_{\\text{reb}}$). Graph ratios ($8.8$--$58.8\\times$) far exceed the $3.7\\times$ contention bound; \\texttt{np64} passes $\\ge 0.99$.}",
+        f"\\caption{{Big-ANN'23-style 1M streaming runbooks regenerated on a 2M BigANN-10M slice (64 clusters, $n{{=}}26$ VM runs + $12$ rebuild controls, 6 workers/VM, CUDA GT $1.000$ vs.\\ FlatL2, $\\le 2.5\\,$GB RAM, $w/C \\le 1.007$). CPU normalized to compliant \\texttt{{FAISS-IVF (np32)}} ($1.00\\times$): Check~Q catches \\texttt{{USearch (ef128)}} inside graphs (0.965/0.961 mean vs.\\ $35\\%$/$25\\%$ att., $+0.028$--$+0.035$ $\\Delta_{{\\text{{reb}}}}$).{solo_note}}}",
         "\\label{tab:bigann_runbook}",
         "\\resizebox{\\columnwidth}{!}{%",
         "\\begin{tabular}{llrrrrr}",
@@ -1070,7 +1103,7 @@ def build_tab_trap4_contention_v2() -> None:
         "\\centering",
         "\\small",
         "\\renewcommand{\\arraystretch}{0.91}",
-        f"\\caption{{Symmetric placement and contention: (a) Dual Xeon 8352V ($n=186$, ratios vs.\\ Iso.\\ NUMA-0 No-Op; under 8w, \\texttt{{Past-QMass}} inverts above \\texttt{{No-Op}}/$c{{=}}2$ in wall/$p_{{99}}$); (b) Same-regime contention on Ryzen Core-10 ($n=75$: $n{{=}}5$ \\texttt{{abrupt}} traces/cell, mean [95\\% CI]; oversubscribed \\texttt{{No-Op}} sits below HT-sib.\\ as OS time-slicing reduces sibling overlap). Symmetric HT inflates CPU {w3['ht_inflation_range'][0]:.2f}--{w3['ht_inflation_range'][1]:.2f}$\\times$ at w/C $\\le 1.003$ and flips \\texttt{{Fixed $c{{=}}2$}} vs.\\ \\texttt{{No-Op}} from {fc_c['wins']}/{fc_c['n']} wins in clean (${fc_c['mean']:+.1f}$\\,s [{fc_c['lo']:+.1f}, {fc_c['hi']:+.1f}]) to \\textbf{{{fc_h['wins']}/{fc_h['n']}}} wins under HT (${fc_h['mean']:+.1f}$\\,s) and oversubscription (${fc_o['mean']:+.1f}$\\,s).{iso_note} The L2-GEMV probe yields 0/{oos['clean_ccd_iso_n']} CCD-isolated FP ($\\le {oos['clean_max_x']:.2f}\\times$) and {oos['dirty_tp_gt_125']}/{oos['dirty_n']} HT TP (${oos['dirty_min_x']:.2f}$--${oos['dirty_max_x']:.2f}\\times$), while flagging 0/{oos['blind_ccd_shared_n']} CCD-shared L3 runs.}}",
+        f"\\caption{{Symmetric placement and contention: (a) Dual Xeon 8352V ($n=186$, ratios vs.\\ Iso.\\ NUMA-0 No-Op; under 8w, \\texttt{{Past-QMass}} inverts above \\texttt{{No-Op}}/$c{{=}}2$ in wall/$p_{{99}}$); (b) Same-regime contention on Ryzen Core-10 ($n=75$: $n{{=}}5$ \\texttt{{abrupt}} traces/cell, mean [95\\% CI]; oversubscribed \\texttt{{No-Op}} sits below HT-sib.\\ as OS time-slicing reduces sibling overlap). Symmetric HT inflates CPU {w3['ht_inflation_range'][0]:.2f}--{w3['ht_inflation_range'][1]:.2f}$\\times$ at w/C $\\le 1.003$ and flips \\texttt{{Fixed $c{{=}}2$}} vs.\\ \\texttt{{No-Op}} from {fc_c['wins']}/{fc_c['n']} wins in clean (${fc_c['mean']:+.1f}$\\,s [{fc_c['lo']:+.1f}, {fc_c['hi']:+.1f}]) to \\textbf{{{fc_h['wins']}/{fc_h['n']}}} wins (exact sign-test $p{{=}}0.0625$) under HT (${fc_h['mean']:+.1f}$\\,s) and oversubscription (${fc_o['mean']:+.1f}$\\,s).{iso_note} The L2-GEMV probe yields 0/{oos['clean_ccd_iso_n']} CCD-isolated FP ($\\le {oos['clean_max_x']:.2f}\\times$) and {oos['dirty_tp_gt_125']}/{oos['dirty_n']} HT TP (${oos['dirty_min_x']:.2f}$--${oos['dirty_max_x']:.2f}\\times$), while flagging 0/{oos['blind_ccd_shared_n']} CCD-shared L3 runs.}}",
         "\\label{tab:trap4_contention}",
         "\\begin{minipage}[t]{0.46\\textwidth}",
         "\\centering",

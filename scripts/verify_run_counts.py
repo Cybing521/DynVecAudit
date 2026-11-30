@@ -3,8 +3,8 @@
 
 Checks:
   1. All required packaged CSV/JSON/JSONL/NPZ inputs exist under results/.
-  2. Computes exact audited run counts matching the paper's 6,425-run corpus ledger
-     (6,218 bare-metal + 207 cloud VM ratio runs) and 3,120+ replay traces.
+  2. Computes exact audited run counts matching the paper's 6,451-run corpus ledger
+     (6,218 bare-metal + 233 cloud VM ratio runs) and 3,120+ replay traces.
   3. Verifies zero private host/user/path strings leaked into packaged results/.
 """
 from __future__ import annotations
@@ -51,6 +51,8 @@ POST_BASE_BM_R4_R5: List[str] = [
 POST_BASE_CLOUD_R4: List[str] = [
     "exp12/exp12a_bigann_official_runbook.csv",
     "exp12/exp12a_1m_rebuild_control.csv",
+    "exp12/r5_colab_1m_qu_crossover.csv",
+    "exp12/r5_colab_bigann_solo_probed.csv",
 ]
 
 REQUIRED_BASE_CSVS: List[str] = [
@@ -180,7 +182,7 @@ def main() -> int:
         "per_file_post_base": {**map_exp11, **map_r4_bm, **map_r4_cloud},
     }
     print(json.dumps(summary, indent=2))
-    assert total_runs >= 6425, f"Unexpectedly low run count: {total_runs}"
+    assert total_runs >= 6451, f"Unexpectedly low run count: {total_runs}"
     assert n_pacing_traces == 2400, f"Expected 2400 pacing traces, got {n_pacing_traces}"
     assert n_factorial_traces == 480, f"Expected 480 factorial traces, got {n_factorial_traces}"
     assert n_phase_synth == 240, f"Expected 240 phase traces, got {n_phase_synth}"

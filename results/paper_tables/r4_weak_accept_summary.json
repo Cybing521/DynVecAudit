@@ -1407,6 +1407,105 @@
         0.22,
         0.25
       ]
+    },
+    "colab_1m_qu": {
+      "n_runs": 16,
+      "min_att_pct": 100.0,
+      "probe_range": [
+        0.942,
+        1.01
+      ],
+      "wc_max": 1.0049,
+      "crossover_qu": {
+        "ivf1024_np64": 0.13,
+        "ivf4096_np128": 0.246,
+        "sq8_1024_np64": 0.316
+      }
+    },
+    "colab_bigann_solo": {
+      "n_runs": 10,
+      "min_att_pct": 100.0,
+      "probe_range": [
+        0.981,
+        1.029
+      ],
+      "wc_max": 1.0056,
+      "runbooks": {
+        "clustered_4_4_1": {
+          "np32": {
+            "total_cpu_s": 76.2,
+            "ratio_vs_np32": 1.0,
+            "p99_ms": 2.93,
+            "att_0965_pct": 100.0,
+            "probe_slowdown": 0.991
+          },
+          "np64": {
+            "total_cpu_s": 141.12,
+            "ratio_vs_np32": 1.85,
+            "p99_ms": 4.96,
+            "att_0965_pct": 100.0,
+            "probe_slowdown": 0.986
+          },
+          "sq8_np64": {
+            "total_cpu_s": 71.22,
+            "ratio_vs_np32": 0.93,
+            "p99_ms": 2.41,
+            "att_0965_pct": 100.0,
+            "probe_slowdown": 1.029
+          },
+          "usearch_ef192": {
+            "total_cpu_s": 567.33,
+            "ratio_vs_np32": 7.45,
+            "p99_ms": 1.5,
+            "att_0965_pct": 100.0,
+            "probe_slowdown": 0.981
+          },
+          "hnswlib_ef128": {
+            "total_cpu_s": 1570.21,
+            "ratio_vs_np32": 20.61,
+            "p99_ms": 0.51,
+            "att_0965_pct": 100.0,
+            "probe_slowdown": 0.981
+          }
+        },
+        "sliding_window": {
+          "np32": {
+            "total_cpu_s": 35.08,
+            "ratio_vs_np32": 1.0,
+            "p99_ms": 2.62,
+            "att_0965_pct": 100.0,
+            "probe_slowdown": 1.003
+          },
+          "np64": {
+            "total_cpu_s": 63.48,
+            "ratio_vs_np32": 1.81,
+            "p99_ms": 4.44,
+            "att_0965_pct": 100.0,
+            "probe_slowdown": 0.995
+          },
+          "sq8_np64": {
+            "total_cpu_s": 33.2,
+            "ratio_vs_np32": 0.95,
+            "p99_ms": 2.14,
+            "att_0965_pct": 100.0,
+            "probe_slowdown": 0.984
+          },
+          "usearch_ef192": {
+            "total_cpu_s": 625.95,
+            "ratio_vs_np32": 17.85,
+            "p99_ms": 1.49,
+            "att_0965_pct": 100.0,
+            "probe_slowdown": 0.986
+          },
+          "hnswlib_ef128": {
+            "total_cpu_s": 2083.84,
+            "ratio_vs_np32": 59.41,
+            "p99_ms": 0.51,
+            "att_0965_pct": 100.0,
+            "probe_slowdown": 0.991
+          }
+        }
+      }
     }
   }
 }
