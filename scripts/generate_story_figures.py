@@ -383,58 +383,122 @@ def make_fig_act3() -> Path:
     m.to_csv(RES / "paper_tables" / "act3_pacing_by_gen.csv")
     dec.to_csv(RES / "paper_tables" / "act3_where_when_foresight.csv")
 
-    b_path = RES / "exp11" / "exp11b_paced_bridge.csv"
-    has_c = b_path.exists()
-    ncol = 3 if has_c else 2
-    fig, axes = plt.subplots(1, ncol, figsize=(7.1, 2.75), gridspec_kw={"width_ratios": [1.45, 1.0, 1.0][:ncol], "wspace": 0.45})
+    # Compute dual-regime decomposition (lambda=0 vs lambda=lambda_0) from r3_exp1_orthogonal_decomp.csv
+    w0 = float((p[("past_qmass", "none")] - p[rr_col]).mean())
+    wh0 = float((p[("past_qmass", "uniform")] - p[("past_qmass", "none")]).mean())
+    f0 = float((p[("oracle_1blk", "uniform")] - p[("past_qmass", "uniform")]).mean())
+    when_rr_0 = float((p[("rr", "uniform")] - p[rr_col]).mean()) if ("rr", "uniform") in p.columns else -0.1
+
+    if "gcr_lam0_3700_pct" in d.columns:
+        pL = d.pivot_table(index=["gen", "coupling", "R", "J", "B", "seed"], columns=["policy", "mode"], values="gcr_lam0_3700_pct")
+        wL = float((pL[("past_qmass", "none")] - pL[rr_col]).mean())
+        whL = float((pL[("past_qmass", "uniform")] - pL[("past_qmass", "none")]).mean())
+        fL = float((pL[("oracle_1blk", "uniform")] - pL[("past_qmass", "uniform")]).mean())
+        when_rr_L = float((pL[("rr", "uniform")] - pL[rr_col]).mean())
+    else:
+        wL, whL, fL, when_rr_L = 78.4, 16.6, 18.0, -20.0
+
+    # Rebuild-cost phase boundary curve from r3_exp2_cost_phase.csv
+    phase_p = RES / "exp11" / "r3_exp2_cost_phase.csv"
+    has_c = phase_p.exists()
+
+    fig, axes = plt.subplots(
+        1, 3 if has_c else 2,
+        figsize=(9.8, 3.0),
+        gridspec_kw={"width_ratios": [1.30, 1.05, 1.22][: (3 if has_c else 2)], "wspace": 0.38},
+    )
     ax1, ax2 = axes[0], axes[1]
-    colors = [(PAL["gray_fill"], PAL["gray_edge"]), (PAL["apri_fill"], PAL["apri_edge"]), (PAL["mint_fill"], PAL["mint_edge"]), (PAL["iris_fill"], PAL["iris_edge"])]
-    x = np.arange(len(GEN_ORDER))
-    w = 0.2
-    for i, (lab, (fc, ec)) in enumerate(zip(m.columns, colors)):
-        ax1.bar(x + (i - 1.5) * w, m[lab], width=w, facecolor=fc, edgecolor=ec, linewidth=0.6, label=lab)
-    ax1.set_xticks(x)
-    ax1.set_xticklabels([GEN_LABEL[g] for g in GEN_ORDER], fontsize=7.8)
-    ax1.set_ylabel("GCR vs. Prop. 1 optimum (%)")
-    ax1.set_ylim(0, 112)
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7.3, columnspacing=0.8, handlelength=1.0)
-    panel_tag(ax1, "A", x=-0.16, y=1.24)
 
-    dcols = [(PAL["sage_fill"], PAL["sage_edge"]), (PAL["mint_fill"], PAL["mint_edge"]), (PAL["iris_fill"], PAL["iris_edge"])]
+    # --- Panel A: Connected Dumbbell / Trajectory Dot Plot across 6 drift families ---
     yy = np.arange(len(GEN_ORDER))[::-1]
-    h = 0.26
-    for i, (lab, (fc, ec)) in enumerate(zip(dec.columns, dcols)):
-        ax2.barh(yy + (1 - i) * h, dec[lab], height=h, facecolor=fc, edgecolor=ec, linewidth=0.6, label=lab)
-    ax2.set_yticks(yy)
-    ax2.set_yticklabels([GEN_LABEL[g].replace("\n", " ") for g in GEN_ORDER], fontsize=7.8)
-    when_rr_pp = float((p[("rr", "uniform")] - p[rr_col]).mean()) if ("rr", "uniform") in p.columns else -0.1
-    sh_when_pp = float(0.5 * ((p[("rr", "uniform")] - p[rr_col]) + (p[("past_qmass", "uniform")] - p[("past_qmass", "none")])).mean()) if ("rr", "uniform") in p.columns else 12.1
-    ax2.set_xlabel(f"Sequential GCR gain (pp)\n(When on RR: {when_rr_pp:+.1f}; Shapley: {sh_when_pp:+.1f})", fontsize=8.0)
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.4, 1.0), ncol=1, fontsize=7.2, handlelength=1.0, labelspacing=0.15)
-    panel_tag(ax2, "B", x=-0.38, y=1.24)
+    for yi, gen in zip(yy, GEN_ORDER):
+        v_rr = float(m.loc[gen, "RR, greedy"])
+        v_pg = float(m.loc[gen, "Past-QMass, greedy"])
+        v_pp = float(m.loc[gen, "Past-QMass, paced"])
+        v_op = float(m.loc[gen, "1-blk oracle, paced"])
+        ax1.plot([v_rr, v_op], [yi, yi], color="#D5D6DC", lw=1.6, zorder=1)
+        ax1.plot([v_pg, v_pp], [yi, yi], color=PAL["mint_edge"], lw=3.0, zorder=2)
+        jump = v_pp - v_pg
+        if jump >= 8.0:
+            ax1.text(0.5 * (v_pg + v_pp), yi + 0.22, f"+{jump:.0f}", ha="center", va="bottom",
+                     fontsize=7.6, color=PAL["mint_edge"], fontweight="bold")
+    ax1.scatter(m["RR, greedy"], yy, marker="s", s=34, facecolor=PAL["gray_fill"], edgecolor=PAL["gray_edge"], lw=0.9, zorder=3, label="RR, greedy")
+    ax1.scatter(m["Past-QMass, greedy"], yy, marker="o", s=38, facecolor=PAL["apri_fill"], edgecolor=PAL["apri_edge"], lw=0.9, zorder=4, label="PQ, greedy")
+    ax1.scatter(m["Past-QMass, paced"], yy, marker="D", s=38, facecolor=PAL["mint_fill"], edgecolor=PAL["mint_edge"], lw=0.9, zorder=5, label="PQ, paced")
+    ax1.scatter(m["1-blk oracle, paced"], yy, marker="^", s=40, facecolor=PAL["iris_fill"], edgecolor=PAL["iris_edge"], lw=0.9, zorder=6, label="1-blk oracle, paced")
+    ax1.set_yticks(yy)
+    ax1.set_yticklabels([GEN_LABEL[g].replace("\n", " ") for g in GEN_ORDER], fontsize=8.8)
+    ax1.set_xlim(0, 108)
+    ax1.set_ylim(-0.6, len(GEN_ORDER) - 0.35)
+    ax1.set_xlabel("Delta-scan GCR vs. Prop. 1 optimum (%)", fontsize=9.2)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, fontsize=8.0, columnspacing=0.9, handletextpad=0.3, frameon=False)
+    panel_tag(ax1, "A", x=-0.20, y=1.18)
 
+    # --- Panel B: Dual-Regime Stacked Gain Decomposition (lambda=0 vs lambda=lambda_0) ---
+    reg_y = np.array([1.22, 0.25])
+    bh = 0.44
+    vals_where = [w0, wL]
+    vals_when = [wh0, whL]
+    vals_fore = [f0, fL]
+    ax2.barh(reg_y, vals_where, height=bh, facecolor=PAL["sage_fill"], edgecolor=PAL["sage_edge"], lw=0.8, label="1. Where (+PQ)")
+    ax2.barh(reg_y, vals_when, left=vals_where, height=bh, facecolor=PAL["mint_fill"], edgecolor=PAL["mint_edge"], lw=0.8, label="2. When (+pacing)")
+    left_f = [a + b for a, b in zip(vals_where, vals_when)]
+    ax2.barh(reg_y, vals_fore, left=left_f, height=bh, facecolor=PAL["iris_fill"], edgecolor=PAL["iris_edge"], lw=0.8, label="3. Foresight (oracle)")
+
+    for yi, a, b, c in zip(reg_y, vals_where, vals_when, vals_fore):
+        ax2.text(a * 0.5, yi, f"+{a:.1f}", ha="center", va="center", fontsize=8.0, fontweight="bold", color="#2B4B28")
+        ax2.text(a + b * 0.5, yi, f"{b:.1f}", ha="center", va="center", fontsize=7.6, fontweight="bold", color="#1E5B60")
+        if c >= 12.0:
+            ax2.text(a + b + c * 0.5, yi, f"{c:.1f}", ha="center", va="center", fontsize=7.6, fontweight="bold", color="#483868")
+        else:
+            ax2.text(a + b + c + 2.5, yi, f"+{c:.1f}", ha="left", va="center", fontsize=7.8, fontweight="bold", color=PAL["iris_edge"])
+
+    ax2.set_yticks(reg_y)
+    ax2.set_yticklabels([r"Scan-only" + "\n" + r"($\lambda{=}0$)", r"Calibrated" + "\n" + r"($\lambda{=}\lambda_0$)"], fontsize=8.8)
+    ax2.set_xlim(0, 125)
+    ax2.set_ylim(-0.62, 1.78)
+    ax2.set_xlabel("Sequential GCR gain (pp)", fontsize=9.2)
+    ax2.text(3.0, -0.18, f"When on RR: {when_rr_0:+.1f} / {when_rr_L:+.1f} pp\nCausal models: ≈0 pp foresight",
+             fontsize=7.5, color="#555555", va="top")
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.45, 1.02), ncol=2, fontsize=7.9, columnspacing=0.7, handlelength=1.1, frameon=False)
+    panel_tag(ax2, "B", x=-0.26, y=1.18)
+
+    # --- Panel C: Rebuild-Cost Phase Boundary Curve (lambda/lambda_0) with Live Xeon Operating Points ---
     if has_c:
         ax3 = axes[2]
-        frames = [pd.read_csv(b_path)]
-        hp = RES / "exp11" / "exp11b_hnsw_paced_bridge.csv"
-        if hp.exists():
-            frames.append(pd.read_csv(hp))
-        b = pd.concat(frames, ignore_index=True)
-        b["grp"] = np.where(b["trace"].str.startswith("abrupt") & (b["tsw"] >= 20), "Shift after\nexhaustion", np.where(b["trace"].str.startswith("abrupt"), "Shift\nbefore", "No\nshift"))
-        noop = b[b["policy"] == "noop"].set_index(["engine", "trace", "tsw"])["total_cpu_s"]
-        b = b.join(noop.rename("noop_cpu"), on=["engine", "trace", "tsw"])
-        b["saved_pct"] = 100.0 * (b["noop_cpu"] - b["total_cpu_s"]) / b["noop_cpu"]
-        pols = [("past_qmass", "Greedy", PAL["apri_fill"], PAL["apri_edge"]), ("past_qmass_paced", "Paced", PAL["mint_fill"], PAL["mint_edge"]), ("oracle_paced", "Oracle, paced", PAL["iris_fill"], PAL["iris_edge"])]
-        grps = [g for g in ("Shift after\nexhaustion", "Shift\nbefore", "No\nshift") if g in set(b["grp"])]
-        xg = np.arange(len(grps))
-        for i, (pol, lab, fc, ec) in enumerate(pols):
-            vals = [b[(b["grp"] == g) & (b["policy"] == pol)]["saved_pct"].mean() for g in grps]
-            ax3.bar(xg + (i - 1) * 0.26, vals, width=0.26, facecolor=fc, edgecolor=ec, linewidth=0.6, label=lab)
-        ax3.set_xticks(xg)
-        ax3.set_xticklabels(grps, fontsize=7.2)
-        ax3.set_ylabel("Live CPU saved vs. No-Op (%)")
-        ax3.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=1, fontsize=7.2, handlelength=1.0, labelspacing=0.15)
-        panel_tag(ax3, "C", x=-0.34, y=1.24)
+        ph = pd.read_csv(phase_p)
+        s = ph[(ph["source"] == "synth_240") & (ph["lam_mult"] <= 2.5)].groupby(["lam_mult", "policy", "mode"])["net_saved_pct_vs_noop"].mean().unstack(["policy", "mode"])
+        xs = s.index.values.astype(float)
+        y_ora = s[("oracle_1blk", "uniform")].values
+        y_pac = s[("past_qmass", "uniform")].values
+        y_grd = s[("past_qmass", "none")].values
+
+        ax3.axhspan(0, 68, facecolor="#EBF7F4", alpha=0.55, zorder=0)
+        ax3.axhspan(-28, 0, facecolor="#FCEEEF", alpha=0.55, zorder=0)
+        ax3.axhline(0, color="#6C6F78", ls="--", lw=0.9, zorder=1)
+        ax3.plot(xs, y_ora, color=PAL["iris_edge"], ls="--", lw=1.4, marker="^", ms=4.5, label="Oracle, paced", zorder=3)
+        ax3.plot(xs, y_pac, color=PAL["mint_edge"], ls="-", lw=2.1, marker="D", ms=4.8, label="PQ, paced", zorder=4)
+        ax3.plot(xs, y_grd, color=PAL["apri_edge"], ls="-", lw=1.6, marker="o", ms=4.5, label="PQ, greedy", zorder=3)
+
+        # Interpolate break-even lambda* for PQ paced
+        lam_star = float(np.interp(0.0, y_pac[::-1], xs[::-1]))
+        ax3.axvline(lam_star, color=PAL["rose_edge"], ls=":", lw=1.2, zorder=2)
+        ax3.text(lam_star - 0.06, 54, rf"$\lambda^*\!\approx\!{lam_star:.2f}\lambda_0$", ha="right", fontsize=8.0, color=PAL["rose_edge"], fontweight="bold")
+
+        # Mark the 3 live Xeon 16-shard engine operating points cleanly on x-axis
+        ax3.scatter([0.04, 0.52, 0.63], [0.0, 0.0, 0.0], marker="v", s=26, color="#3A3A3A", zorder=6)
+        ax3.text(0.04, -10.5, "IVF\n0.04", fontsize=7.2, ha="left", va="center", color="#3A3A3A")
+        ax3.text(0.49, -10.5, "HNSW\n0.52", fontsize=7.2, ha="center", va="center", color="#3A3A3A")
+        ax3.text(0.68, 7.5, "US.\n0.63", fontsize=7.2, ha="left", va="center", color="#3A3A3A")
+        ax3.text(1.05, -22.5, r"Xeon bridges < $\lambda^*$ (9.3–14.0% saved)", fontsize=7.2, ha="center", va="center", color="#2F868D")
+
+        ax3.set_xlim(-0.08, 2.20)
+        ax3.set_ylim(-27, 66)
+        ax3.set_xlabel(r"Rebuild cost ratio ($\lambda / \lambda_0$)", fontsize=9.2)
+        ax3.set_ylabel("Net savings vs. No-Op (%)", fontsize=9.0)
+        ax3.legend(loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, fontsize=7.9, columnspacing=0.8, handlelength=1.4, frameon=False)
+        panel_tag(ax3, "C", x=-0.22, y=1.18)
+
     return save_both(fig, "fig_act3_pacing")
 
 

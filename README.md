@@ -8,7 +8,7 @@ Official reproducibility artifact for the **PVLDB Volume 20 (VLDB 2027)** Experi
 
 ## Overview
 
-**DynVecAudit** is an open-source measurement-hygiene suite, 8-backend dynamic lifecycle harness (`7` codebases), and deterministic counterfactual replay simulator for dynamic approximate nearest neighbor (ANN) vector indexes under shifting workloads, mixed CRUD/runbook churn, and real-timestamp streams (`6,477` audited runs = `6,244` bare-metal runs + `233` cloud VM ratio runs, plus `3,120` counterfactual replay traces = `2,400` pacing generality + `480` multi-check factorial + `240` phase-boundary traces across `100K–10M` vectors and `128–960` dimensions).
+**DynVecAudit** is an open-source measurement-hygiene suite, 8-backend dynamic lifecycle harness (`7` codebases), and deterministic counterfactual replay simulator for dynamic approximate nearest neighbor (ANN) vector indexes under shifting workloads, mixed CRUD/runbook churn, and real-timestamp streams (`6,517` audited runs = `6,284` bare-metal runs + `233` cloud VM ratio runs, plus `3,120` counterfactual replay traces = `2,400` pacing generality + `480` multi-check factorial + `240` phase-boundary traces across `100K–10M` vectors and `128–960` dimensions).
 
 ### Five Audit Checks (`hygiene/audit_hygiene.py`)
 

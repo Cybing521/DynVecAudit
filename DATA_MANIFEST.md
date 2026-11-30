@@ -8,7 +8,7 @@ This manifest documents every dataset, preprocessing/ground-truth builder, rando
 
 To guarantee zero-failure reproducibility during review, the complete sanitized experimental corpus (`342` files) is packaged directly under `results/` inside this repository:
 
-- **Audited dynamic runs**: `6,477` runs (`6,244` bare-metal CPU runs + `233` same-VM cloud ratio runs) across `8` backends (`7` codebases: `FAISS-IVF`, `hnswlib`, `USearch` Python/Rust, `FreshDiskANN`, `Quake`, `Annoy`, `hnsw_rs`, plus `LanceDB`/`Milvus` bare-metal diagnostics, including 50 concurrent 4t/8t R+W runs comparing coarse RWLock vs. native graph concurrency).
+- **Audited dynamic runs**: `6,517` runs (`6,284` bare-metal CPU runs + `233` same-VM cloud ratio runs) across `8` backends (`7` codebases: `FAISS-IVF`, `hnswlib`, `USearch` Python/Rust, `FreshDiskANN`, `Quake`, `Annoy`, `hnsw_rs`, plus `LanceDB`/`Milvus` bare-metal diagnostics, including 50 concurrent 4t/8t R+W runs comparing coarse RWLock vs. native graph concurrency and 40 cross-architecture Xeon $n{=}10$ Act 2 contention runs).
 - **Counterfactual replay traces**: `3,120` core synthetic/factorial/phase traces (`2,400` pacing generality + `480` multi-check $2^3$ factorial + `240` $\lambda/\lambda_0$ cost-phase traces) plus `54` real-timestamp replay streams (`18` `Wikimedia-210d` + `36` `CLINC-150`) and `5` full-trace counterfactual JSONL logs (`results/track_cf/*.jsonl`).
 - **Real-stream $(Q, D^\Delta)$ arrival matrices**: `18` compact `.npz` archives under `results/exp11/real_stream_qd/` (zero external download needed to reproduce all real-stream pacing analyses).
 - **Automated provenance verification**: run `python3 scripts/verify_run_counts.py`.

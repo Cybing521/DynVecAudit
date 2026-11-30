@@ -215,6 +215,7 @@ def build_story_macros() -> None:
         "exp12/r5_act2_compliant_neartie_n3.csv",
         "exp12/r5_concurrent_rw.csv",
         "exp12/r6_xeon_native_vs_rwlock_concurrent_rw.csv",
+        "exp12/r6_xeon_act2_n10_contention.csv",
         "exp12/r5_qu_second_dataset.csv",
         "exp12/r4_qu_low_uniform_ccd0.csv",
         "exp12/r4_realstream_online_bridge.csv",
@@ -1289,6 +1290,118 @@ def build_tab_phase_recall() -> None:
     (OUT_TEX / "tab_phase_recall.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def _extract_tabular(tex_name: str, strip_multicolumn_footer: bool = False) -> str:
+    txt = (OUT_TEX / tex_name).read_text(encoding="utf-8")
+    i0 = txt.index("\\begin{tabular}")
+    i1 = txt.index("\\end{tabular}") + len("\\end{tabular}")
+    tab = txt[i0:i1]
+    if strip_multicolumn_footer:
+        kept = []
+        raw_lines = tab.splitlines()
+        for idx, ln in enumerate(raw_lines):
+            if "\\multicolumn{10}" in ln:
+                continue
+            if ln.strip() == "\\midrule" and idx + 1 < len(raw_lines) and "\\multicolumn{10}" in raw_lines[idx + 1]:
+                continue
+            kept.append(ln)
+        tab = "\n".join(kept)
+    return tab
+
+
+def _write_paired_table(
+    out_name: str,
+    label: str,
+    caption: str,
+    left_tex: str,
+    left_title: str,
+    left_w: str,
+    right_tex: str,
+    right_title: str,
+    right_w: str,
+    strip_right_mc: bool = False,
+    right_footer: str = "",
+) -> None:
+    ltab = _extract_tabular(left_tex)
+    rtab = _extract_tabular(right_tex, strip_multicolumn_footer=strip_right_mc)
+    lines = [
+        f"% Auto-generated paired table by experiments/build_story_tables.py from {left_tex} + {right_tex}",
+        "\\begin{table*}[t]",
+        "\\centering",
+        "\\small",
+        "\\setlength{\\tabcolsep}{3.5pt}",
+        "\\renewcommand{\\arraystretch}{0.88}",
+        f"\\caption{{{caption}}}",
+        f"\\label{{{label}}}",
+        f"\\begin{{minipage}}[t]{{{left_w}\\textwidth}}",
+        "\\centering",
+        f"{{\\footnotesize\\textbf{{{left_title}}}}}\\\\[2pt]",
+        "\\resizebox{\\linewidth}{!}{%",
+        ltab + "}",
+        "\\end{minipage}\\hfill",
+        f"\\begin{{minipage}}[t]{{{right_w}\\textwidth}}",
+        "\\centering",
+        f"{{\\footnotesize\\textbf{{{right_title}}}}}\\\\[2pt]",
+        "\\resizebox{\\linewidth}{!}{%",
+        rtab + "}",
+    ]
+    if right_footer:
+        lines.append(f"\\\\[3pt]{{\\scriptsize\\raggedright {right_footer}\\par}}")
+    lines += [
+        "\\end{minipage}",
+        "\\end{table*}",
+    ]
+    (OUT_TEX / out_name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def build_merged_tables() -> None:
+    """Combine complementary single-column tables into 3 balanced double-column paired tables (15 -> 12 tables, zero dropped data)."""
+    _write_paired_table(
+        "tab_phase_and_bigann.tex",
+        "tab:phase_bigann",
+        "Late-window decay and 1M streaming runbooks (below-floor $<95\\%$ marked $^\\dagger$). "
+        "(a) Recall by trace phase (first/middle/last third, Ryzen Core-8, mean of 3 traces): graph recall decays late while whole-trace mean hides it. "
+        "(b) Big-ANN'23-style 1M streaming runbooks on a 2M BigANN-10M slice (64 clusters, $n{=}26$ VM + 12 rebuild controls, 6 workers/VM, CUDA GT 1.000, $\\le 2.5$\\,GB RAM, $w/C \\le 1.007$; normalized to \\texttt{FAISS-IVF np32}): Check~Q catches \\texttt{USearch (ef128)} inside graphs (35\\%/25\\% att., $+0.028$--$+0.035$ $\\Delta_{\\text{reb}}$); solo-VM probed controls ($n{=}10$, probe $\\le 1.03\\times$, $w/C \\le 1.006$) confirm 7.45--20.6$\\times$ (Clustered), 17.9--59.4$\\times$ (Sliding), and 0.93--0.95$\\times$ for \\texttt{IVF-SQ8 (np64)}.",
+        "tab_phase_recall.tex",
+        "(a) Recall by Trace Phase (Ryzen Core-8)",
+        "0.46",
+        "tab_bigann_runbook.tex",
+        "(b) Big-ANN'23-Style 1M Streaming Runbooks (2M Slice)",
+        "0.52",
+    )
+    _write_paired_table(
+        "tab_highdim_and_qu.tex",
+        "tab:highdim_qu",
+        "High-dimensional floor and $Q/u$ crossover boundaries (below-floor $<95\\%$ marked $^\\dagger$). "
+        "(a) Ryzen high-dim floor ($100\\text{K}\\to 500\\text{K}$, $Q/u{=}0.25$, $w/C \\le 1.014$): solo CCD0 GIST-960 high-$M$ ($n{=}10$) hits 100\\% att.\\ at 5.1--6.2$\\times$ IVF CPU; insert-only rebuilds are deterministic ($\\Delta{=}0.000$) vs.\\ CRUD-30\\% \\texttt{USearch} $+0.013$--$+0.014$. "
+        "(b) Floor-compliant CPU (s) $\\downarrow$ across $Q/u \\in [0.25, 10.0]$ on 100K SIFT ($u{=}2\\%$, $n{=}87$, probe $\\le 1.11\\times$, all $\\ge 95\\%$ att.): \\texttt{IVF-SQ8 (np32)} crosses \\texttt{hnswlib (ef64)} near $10$ (Flat near 5.5), while Eq.~\\eqref{eq:qu_star} shrinks $(Q/u)^*$ two orders of magnitude with scale.",
+        "tab_highdim_floor.tex",
+        "(a) High-Dim \\& High-$M$ Floor (Ryzen, $Q/u{=}0.25$)",
+        "0.43",
+        "tab_qu_regime.tex",
+        "(b) $Q/u$ Crossover Sweep (100K SIFT, $u{=}2\\%$) \\& Analytical $(Q/u)^*$",
+        "0.55",
+        strip_right_mc=True,
+        right_footer=(
+            "\\textit{Analytical Flat-IVF break-even $(Q/u)^*$ (graph beats IVF above $(Q/u)^*$):} "
+            "SIFT $u{=}2\\%$: 5.5 (SQ8 9.5); SIFT $u{=}10\\%$: 0.53--0.80; CRUD-30/50: 15.5--$\\infty$; "
+            "GloVe-100: 1.25; GIST-960 ($M{=}32$): 1.67; Wiki-768 (140K--1M): 0.021--0.128; BigANN (1M--10M): 0.029--0.240."
+        ),
+    )
+    _write_paired_table(
+        "tab_pacing_and_native.tex",
+        "tab:pacing_native",
+        "Pacing boundaries and native in-place maintenance without delta buffers. "
+        "(a) \\texttt{Past-QMass} GCR (\\%) over \\ReplayTraces{} replays under greedy, uniform-cap, and min-spacing pacing (Gain/Loss $>1$\\,pp; extra paced 1-blk oracle). "
+        "(b) In-place maintenance ($n{=}50$ clean Ryzen runs, probe $\\le 1.05\\times$, $B{=}5$): IVF hits 100\\% att.\\ under \\texttt{No-Op}, while \\texttt{hnswlib} CRUD-30 trades $+3.6\\%$/$+5.2\\%$ CPU for tombstone recall recovery.",
+        "tab_pacing_sensitivity.tex",
+        "(a) Pacing Sensitivity (2,400 Replays)",
+        "0.47",
+        "tab_native_maint.tex",
+        "(b) Native In-Place Maintenance ($n{=}50$, No Delta Buffer)",
+        "0.51",
+    )
+
+
 if __name__ == "__main__":
     build_tab_sched_live()
     build_tab_audit_checks()
@@ -1300,4 +1413,5 @@ if __name__ == "__main__":
     build_tab_bigann_runbook()
     build_tab_trap4_contention_v2()
     build_tab_native_maint()
+    build_merged_tables()
     build_story_macros()

@@ -43,6 +43,7 @@ POST_BASE_BM_R4_R5: List[str] = [
     "exp12/r5_act2_compliant_neartie_n3.csv",
     "exp12/r5_concurrent_rw.csv",
     "exp12/r6_xeon_native_vs_rwlock_concurrent_rw.csv",
+    "exp12/r6_xeon_act2_n10_contention.csv",
     "exp12/r5_qu_second_dataset.csv",
     "exp12/r4_qu_low_uniform_ccd0.csv",
     "exp12/r4_realstream_online_bridge.csv",
@@ -183,7 +184,7 @@ def main() -> int:
         "per_file_post_base": {**map_exp11, **map_r4_bm, **map_r4_cloud},
     }
     print(json.dumps(summary, indent=2))
-    assert total_runs >= 6477, f"Unexpectedly low run count: {total_runs}"
+    assert total_runs >= 6517, f"Unexpectedly low run count: {total_runs}"
     assert n_pacing_traces == 2400, f"Expected 2400 pacing traces, got {n_pacing_traces}"
     assert n_factorial_traces == 480, f"Expected 480 factorial traces, got {n_factorial_traces}"
     assert n_phase_synth == 240, f"Expected 240 phase traces, got {n_phase_synth}"

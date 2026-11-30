@@ -200,7 +200,7 @@ def build() -> None:
         slide, 0.14, 0.09, 6.92, 0.21,
         [([
             ("DynVecAudit", False, True, False, INK),
-            ("  —  End-to-End Evaluation & Auditing Pipeline (6,244 Bare-Metal + 233 Cloud-GT Runs, 3,120 Replays, 100K–10M)", False, False, False, INK),
+            ("  —  End-to-End Evaluation & Auditing Pipeline (6,284 Bare-Metal + 233 Cloud-GT Runs, 3,120 Replays, 100K–10M)", False, False, False, INK),
         ], 7.4, False, False, INK)],
         fill=HDR_BG, border=None,
     )
@@ -355,8 +355,8 @@ def build() -> None:
     add_rect(
         slide, xb + 0.08, 3.16, 2.12, 0.56,
         [
-            ("CPU 1.30–2.58x, p99 3.3–31x (0/374 iso FP)", 6.8, False, False, CORAL),
-            ("Fixed c=2 flips 1/5->5/5 (135/135 HT TPR)", 6.9, True, False, INK),
+            ("CPU 1.30–2.58x, p99 3.3–31x (0/394 iso FP)", 6.8, False, False, CORAL),
+            ("Fixed c=2 flips 1/5->5/5 (155/155 HT TPR)", 6.9, True, False, INK),
         ],
         fill=HDR_BG, border=INK, line_pt=0.8, ml=0.02, mr=0.02,
     )
@@ -388,7 +388,7 @@ def build() -> None:
             line_pt=0.75, dash=(not used), ml=0.0, mr=0.0, mt=0.0, mb=0.0,
         )
 
-    add_txt(slide, xc + 0.14, 2.23, 2.04, 0.16, [("Paced (cap Bj/8): reacts -> 86.9% (+24.4 pp)", 6.9, True, False, TEAL)], align="left")
+    add_txt(slide, xc + 0.14, 2.23, 2.04, 0.16, [("Paced (λ=0): 86.9% (+24.4 pp; λ0: +16.6)", 6.6, True, False, TEAL)], align="left")
     ry_p = 2.41
     for i in range(9):
         sx = slot_x0 + i * (sw + sgap)
