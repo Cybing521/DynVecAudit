@@ -83,12 +83,20 @@ mkdir -p latex/tables latex/figures results/paper_tables
 python3 scripts/compute_flip_matrix.py
 python3 scripts/compute_protocol_reaudit_and_pareto.py
 python3 scripts/analyze_r4_weak_accept.py
+python3 scripts/audit_cost_criterion_oos.py
 python3 scripts/build_paper_tables.py
 python3 scripts/generate_paper_figures.py
 python3 scripts/generate_story_figures.py
 python3 scripts/analyze_floor_sensitivity.py
 python3 scripts/build_story_tables.py
-python3 scripts/build_fig1_framework.py
+if command -v soffice >/dev/null 2>&1 || command -v libreoffice >/dev/null 2>&1; then
+  python3 scripts/build_fig1_editorial_pptx.py
+  cp latex/figures/fig1_editorial_pptx/fig1_dynvecaudit_editorial.pdf latex/figures/fig1_framework.pdf
+  cp latex/figures/fig1_editorial_pptx/fig1_dynvecaudit_editorial.pptx latex/figures/fig1_framework.pptx
+  if [[ -f latex/figures/fig1_editorial_pptx/fig1_dynvecaudit_editorial.png ]]; then
+    cp latex/figures/fig1_editorial_pptx/fig1_dynvecaudit_editorial.png latex/figures/fig1_framework.png
+  fi
+fi
 
 N_TEX="$(find latex/tables -maxdepth 1 -name '*.tex' | wc -l | tr -d ' ')"
 N_PDF="$(find latex/figures -maxdepth 1 -name '*.pdf' | wc -l | tr -d ' ')"

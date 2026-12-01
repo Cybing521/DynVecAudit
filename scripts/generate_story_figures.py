@@ -262,9 +262,9 @@ def make_fig_act1() -> Path:
     dec_df, _, _ = checkq_decomposition(df)
     dmap = dec_df.set_index("key")
 
-    # Wide 10.1-in canvas with >=9.0 pt native fonts and generous inter-panel spacing
-    fig = plt.figure(figsize=(10.1, 3.35))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.05, 1.05, 1.02], wspace=0.76)
+    # 1:1 PVLDB print-ready canvas (width=0.96\textwidth -> >=7.0pt actual printed text, zero overlap)
+    fig = plt.figure(figsize=(9.2, 2.72))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.05, 1.05, 0.96], wspace=1.02)
     ax1 = fig.add_subplot(gs[0, 0])
     ax2 = fig.add_subplot(gs[0, 1])
     ax3 = fig.add_subplot(gs[0, 2])
@@ -276,8 +276,8 @@ def make_fig_act1() -> Path:
     n_m95 = int(dmap.loc["matched_0950", "hidden_fail"])
     n_m95_gr = int(dmap.loc["matched_0950", "hidden_fail_graph"])
 
-    # Shaded decomposition regions inside [0.85, 1.0] x [-3, 95]
-    x_lo, x_hi = 0.85, 1.004
+    # Shaded decomposition regions inside [0.805, 1.005] x [-3, 95]
+    x_lo, x_hi = 0.805, 1.005
     ax1.axhspan(-3, FLOOR, xmin=(0.95 - x_lo) / (x_hi - x_lo), xmax=(0.965 - x_lo) / (x_hi - x_lo),
                 facecolor=PAL["apri_fill"], alpha=0.52, linewidth=0, zorder=0)
     ax1.axhspan(-3, FLOOR, xmin=(0.965 - x_lo) / (x_hi - x_lo), xmax=1.0,
@@ -289,23 +289,23 @@ def make_fig_act1() -> Path:
     for fam, fc, ec, mk in (("Graph", PAL["peri_fill"], PAL["peri_edge"], "o"),
                             ("IVF", PAL["mint_fill"], PAL["mint_edge"], "s")):
         s = sub[sub["family"] == fam]
-        ax1.scatter(s["rec"], s["att"], s=24, marker=mk, facecolor=fc, edgecolor=ec, linewidth=0.7, label=fam, zorder=3)
+        ax1.scatter(s["rec"], s["att"], s=23, marker=mk, facecolor=fc, edgecolor=ec, linewidth=0.7, label=fam, zorder=3)
 
     ax1.set_xlim(x_lo, x_hi)
-    ax1.set_ylim(-4, 105)
+    ax1.set_ylim(-4, 106)
     ax1.set_xticks([0.85, 0.90, 0.95, 1.00])
     ax1.set_xlabel("Mean Recall@10", fontsize=10.2)
     ax1.set_ylabel("Windows $\\geq$ 0.965 (%)", fontsize=10.2)
-    ax1.tick_params(labelsize=9.2)
-    # Compact left-margin callouts positioned in empty space (zero dot overlap)
-    ax1.text(0.853, 76, f"SLA 0.95$\\to$0.965\n{n_sla} cfgs (apricot)",
-             fontsize=8.4, color=PAL["apri_edge"], ha="left", va="center", fontweight="bold")
-    ax1.text(0.853, 58, f"Matched $\\tau$=0.965\n{n_tmp} cfgs (rose)",
-             fontsize=8.4, color=PAL["rose_edge"], ha="left", va="center", fontweight="bold")
-    ax1.text(0.853, 21, f"Matched $\\tau$=0.95\n{n_m95}/155 ({n_m95_gr} Gr)",
-             fontsize=8.3, color=PAL["ink"], ha="left", va="center")
-    ax1.legend(loc="upper left", fontsize=9.0, handletextpad=0.25, borderaxespad=0.15)
-    panel_tag(ax1, "A", x=-0.22, y=1.06)
+    ax1.tick_params(labelsize=9.4)
+    # Compact left-margin callouts positioned in empty space (strictly left of x=0.915 dots)
+    ax1.text(0.809, 73, f"SLA 0.95$\\to$0.965\n{n_sla} cfgs",
+             fontsize=8.8, color=PAL["apri_edge"], ha="left", va="center", fontweight="bold")
+    ax1.text(0.809, 49, f"Matched $\\tau$=0.965\n{n_tmp} cfgs",
+             fontsize=8.8, color=PAL["rose_edge"], ha="left", va="center", fontweight="bold")
+    ax1.text(0.809, 17, f"Matched $\\tau$=0.95\n{n_m95}/155 ({n_m95_gr} Gr)",
+             fontsize=8.8, color=PAL["ink"], ha="left", va="center")
+    ax1.legend(loc="upper left", fontsize=9.1, handletextpad=0.25, borderaxespad=0.15)
+    panel_tag(ax1, "A", x=-0.26, y=1.06)
 
     # (B) Matched-threshold decomposition of top-1 flips (Overall vs. Within-Graph) + extra CPU
     bar_specs = [
@@ -325,33 +325,33 @@ def make_fig_act1() -> Path:
         ax2.barh(yb[i] - h / 2, gr_pct, height=h, facecolor=PAL["peri_fill"], edgecolor=PAL["peri_edge"], linewidth=0.8,
                  label="Within-Graph" if i == 2 else None, zorder=3)
         ex = int(round(row["extra_cpu_med_changed"]))
-        ax2.text(ov_pct + 2.0, yb[i] + h / 2, f"{int(row['top1_flips'])}/{int(row['n_workloads'])} (+{ex}%)",
-                 va="center", ha="left", fontsize=8.4, color=oec, fontweight="bold")
-        ax2.text(gr_pct + 2.0, yb[i] - h / 2, f"{int(row['graph_top1_flips'])}/{int(row['graph_top1_total'])}",
-                 va="center", ha="left", fontsize=8.4, color=PAL["peri_edge"])
+        ax2.text(ov_pct + 2.5, yb[i] + h / 2, f"{int(row['top1_flips'])}/{int(row['n_workloads'])} (+{ex}%)",
+                 va="center", ha="left", fontsize=8.9, color=oec, fontweight="bold")
+        ax2.text(gr_pct + 2.5, yb[i] - h / 2, f"{int(row['graph_top1_flips'])}/{int(row['graph_top1_total'])}",
+                 va="center", ha="left", fontsize=8.9, color=PAL["peri_edge"])
     ax2.set_yticks(yb)
-    ax2.set_yticklabels([b[1] for b in bar_specs], fontsize=8.8)
-    ax2.set_xlim(0, 122)
+    ax2.set_yticklabels([b[1] for b in bar_specs], fontsize=9.1)
+    ax2.set_xlim(0, 152)
     ax2.set_xticks([0, 25, 50, 75, 100])
     ax2.set_xlabel("Workloads flipping top-1 (%)", fontsize=10.2)
-    ax2.tick_params(axis="x", labelsize=9.2)
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.42, 1.03), ncol=2, fontsize=8.6, handletextpad=0.25, columnspacing=0.6)
-    panel_tag(ax2, "B", x=-0.38, y=1.06)
+    ax2.tick_params(axis="x", labelsize=9.4)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.45, 1.03), ncol=2, fontsize=9.1, handletextpad=0.25, columnspacing=0.6)
+    panel_tag(ax2, "B", x=-0.50, y=1.06)
 
     # (C) Floor-calibrated ratios across 16 primary update-intensive pairs (Q/u <= 0.25)
     pp = pairs.dropna(subset=["cpu_ratio_graph_over_ivf"]).reset_index(drop=True)
     yy = np.arange(len(pp))[::-1]
     ax3.axvline(1.0, color=PAL["ink"], linewidth=0.8, linestyle="-")
-    ax3.scatter(pp["cpu_ratio_graph_over_ivf"], yy, s=28, marker="s", facecolor=PAL["mint_fill"], edgecolor=PAL["mint_edge"], linewidth=0.8, label="CPU: graph/IVF", zorder=3)
-    ax3.scatter(pp["p99_ratio_ivf_over_graph"], yy, s=28, marker="o", facecolor=PAL["rose_fill"], edgecolor=PAL["rose_edge"], linewidth=0.8, label="Iso. $p_{99}$: IVF/graph", zorder=3)
+    ax3.scatter(pp["cpu_ratio_graph_over_ivf"], yy, s=26, marker="s", facecolor=PAL["mint_fill"], edgecolor=PAL["mint_edge"], linewidth=0.8, label="CPU: graph/IVF", zorder=3)
+    ax3.scatter(pp["p99_ratio_ivf_over_graph"], yy, s=26, marker="o", facecolor=PAL["rose_fill"], edgecolor=PAL["rose_edge"], linewidth=0.8, label="Iso. $p_{99}$: IVF/graph", zorder=3)
     ax3.set_xscale("log")
     ax3.set_xlim(0.7, 50)
     ax3.set_yticks(yy)
-    ax3.set_yticklabels([short_label(w) for w in pp["workload"]], fontsize=8.2)
+    ax3.set_yticklabels([short_label(w) for w in pp["workload"]], fontsize=8.9)
     ax3.set_xlabel("Ratio at matched floor ($Q/u \\leq 0.25$)", fontsize=10.2)
-    ax3.tick_params(axis="x", labelsize=9.2)
-    ax3.legend(loc="lower center", bbox_to_anchor=(0.48, 1.03), ncol=2, fontsize=8.5, handletextpad=0.2, columnspacing=0.5)
-    panel_tag(ax3, "C", x=-0.52, y=1.06)
+    ax3.tick_params(axis="x", labelsize=9.4)
+    ax3.legend(loc="lower center", bbox_to_anchor=(0.42, 1.03), ncol=2, fontsize=9.0, handletextpad=0.2, columnspacing=0.45)
+    panel_tag(ax3, "C", x=-0.62, y=1.06)
     return save_both(fig, "fig_act1_floor")
 
 
@@ -404,8 +404,8 @@ def make_fig_act3() -> Path:
 
     fig, axes = plt.subplots(
         1, 3 if has_c else 2,
-        figsize=(9.8, 3.0),
-        gridspec_kw={"width_ratios": [1.30, 1.05, 1.22][: (3 if has_c else 2)], "wspace": 0.38},
+        figsize=(9.5, 2.55),
+        gridspec_kw={"width_ratios": [1.28, 1.06, 1.24][: (3 if has_c else 2)], "wspace": 0.42},
     )
     ax1, ax2 = axes[0], axes[1]
 
@@ -421,18 +421,18 @@ def make_fig_act3() -> Path:
         jump = v_pp - v_pg
         if jump >= 8.0:
             ax1.text(0.5 * (v_pg + v_pp), yi + 0.22, f"+{jump:.0f}", ha="center", va="bottom",
-                     fontsize=7.6, color=PAL["mint_edge"], fontweight="bold")
+                     fontsize=8.6, color=PAL["mint_edge"], fontweight="bold")
     ax1.scatter(m["RR, greedy"], yy, marker="s", s=34, facecolor=PAL["gray_fill"], edgecolor=PAL["gray_edge"], lw=0.9, zorder=3, label="RR, greedy")
     ax1.scatter(m["Past-QMass, greedy"], yy, marker="o", s=38, facecolor=PAL["apri_fill"], edgecolor=PAL["apri_edge"], lw=0.9, zorder=4, label="PQ, greedy")
     ax1.scatter(m["Past-QMass, paced"], yy, marker="D", s=38, facecolor=PAL["mint_fill"], edgecolor=PAL["mint_edge"], lw=0.9, zorder=5, label="PQ, paced")
     ax1.scatter(m["1-blk oracle, paced"], yy, marker="^", s=40, facecolor=PAL["iris_fill"], edgecolor=PAL["iris_edge"], lw=0.9, zorder=6, label="1-blk oracle, paced")
     ax1.set_yticks(yy)
-    ax1.set_yticklabels([GEN_LABEL[g].replace("\n", " ") for g in GEN_ORDER], fontsize=8.8)
+    ax1.set_yticklabels([GEN_LABEL[g].replace("\n", " ") for g in GEN_ORDER], fontsize=9.2)
     ax1.set_xlim(0, 108)
     ax1.set_ylim(-0.6, len(GEN_ORDER) - 0.35)
-    ax1.set_xlabel("Delta-scan GCR vs. Prop. 1 optimum (%)", fontsize=9.2)
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, fontsize=8.0, columnspacing=0.9, handletextpad=0.3, frameon=False)
-    panel_tag(ax1, "A", x=-0.20, y=1.18)
+    ax1.set_xlabel("Delta-scan GCR vs. Prop. 1 optimum (%)", fontsize=9.8)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, fontsize=8.8, columnspacing=0.8, handletextpad=0.3, frameon=False)
+    panel_tag(ax1, "A", x=-0.20, y=1.20)
 
     # --- Panel B: Dual-Regime Stacked Gain Decomposition (lambda=0 vs lambda=lambda_0) ---
     reg_y = np.array([1.22, 0.25])
@@ -443,25 +443,25 @@ def make_fig_act3() -> Path:
     ax2.barh(reg_y, vals_where, height=bh, facecolor=PAL["sage_fill"], edgecolor=PAL["sage_edge"], lw=0.8, label="1. Where (+PQ)")
     ax2.barh(reg_y, vals_when, left=vals_where, height=bh, facecolor=PAL["mint_fill"], edgecolor=PAL["mint_edge"], lw=0.8, label="2. When (+pacing)")
     left_f = [a + b for a, b in zip(vals_where, vals_when)]
-    ax2.barh(reg_y, vals_fore, left=left_f, height=bh, facecolor=PAL["iris_fill"], edgecolor=PAL["iris_edge"], lw=0.8, label="3. Foresight (oracle)")
+    ax2.barh(reg_y, vals_fore, left=left_f, height=bh, facecolor=PAL["iris_fill"], edgecolor=PAL["iris_edge"], lw=0.8, label="3. Foresight")
 
     for yi, a, b, c in zip(reg_y, vals_where, vals_when, vals_fore):
-        ax2.text(a * 0.5, yi, f"+{a:.1f}", ha="center", va="center", fontsize=8.0, fontweight="bold", color="#2B4B28")
-        ax2.text(a + b * 0.5, yi, f"{b:.1f}", ha="center", va="center", fontsize=7.6, fontweight="bold", color="#1E5B60")
+        ax2.text(a * 0.5, yi, f"+{a:.1f}", ha="center", va="center", fontsize=8.8, fontweight="bold", color="#2F4D2C")
+        ax2.text(a + b * 0.5, yi, f"{b:.1f}", ha="center", va="center", fontsize=8.6, fontweight="bold", color="#134A48")
         if c >= 12.0:
-            ax2.text(a + b + c * 0.5, yi, f"{c:.1f}", ha="center", va="center", fontsize=7.6, fontweight="bold", color="#483868")
+            ax2.text(a + b + c * 0.5, yi, f"{c:.1f}", ha="center", va="center", fontsize=8.6, fontweight="bold", color="#433C36")
         else:
-            ax2.text(a + b + c + 2.5, yi, f"+{c:.1f}", ha="left", va="center", fontsize=7.8, fontweight="bold", color=PAL["iris_edge"])
+            ax2.text(a + b + c + 2.5, yi, f"+{c:.1f}", ha="left", va="center", fontsize=8.8, fontweight="bold", color=PAL["iris_edge"])
 
     ax2.set_yticks(reg_y)
-    ax2.set_yticklabels([r"Scan-only" + "\n" + r"($\lambda{=}0$)", r"Calibrated" + "\n" + r"($\lambda{=}\lambda_0$)"], fontsize=8.8)
-    ax2.set_xlim(0, 125)
-    ax2.set_ylim(-0.62, 1.78)
-    ax2.set_xlabel("Sequential GCR gain (pp)", fontsize=9.2)
-    ax2.text(3.0, -0.18, f"When on RR: {when_rr_0:+.1f} / {when_rr_L:+.1f} pp\nCausal models: ≈0 pp foresight",
-             fontsize=7.5, color="#555555", va="top")
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.45, 1.02), ncol=2, fontsize=7.9, columnspacing=0.7, handlelength=1.1, frameon=False)
-    panel_tag(ax2, "B", x=-0.26, y=1.18)
+    ax2.set_yticklabels([r"Scan-only" + "\n" + r"($\lambda{=}0$)", r"Calibrated" + "\n" + r"($\lambda{=}\lambda_0$)"], fontsize=9.2)
+    ax2.set_xlim(0, 128)
+    ax2.set_ylim(-0.68, 1.78)
+    ax2.set_xlabel("Sequential GCR gain (pp)", fontsize=9.8)
+    ax2.text(3.0, -0.16, f"When on RR: {when_rr_0:+.1f} / {when_rr_L:+.1f} pp\nCausal models: ≈0 pp foresight",
+             fontsize=8.6, color="#4B5563", va="top")
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.44, 1.02), ncol=2, fontsize=8.8, columnspacing=0.55, handlelength=0.95, frameon=False)
+    panel_tag(ax2, "B", x=-0.38, y=1.20)
 
     # --- Panel C: Rebuild-Cost Phase Boundary Curve (lambda/lambda_0) with Live Xeon Operating Points ---
     if has_c:
@@ -473,9 +473,9 @@ def make_fig_act3() -> Path:
         y_pac = s[("past_qmass", "uniform")].values
         y_grd = s[("past_qmass", "none")].values
 
-        ax3.axhspan(0, 68, facecolor="#EBF7F4", alpha=0.55, zorder=0)
-        ax3.axhspan(-28, 0, facecolor="#FCEEEF", alpha=0.55, zorder=0)
-        ax3.axhline(0, color="#6C6F78", ls="--", lw=0.9, zorder=1)
+        ax3.axhspan(0, 68, facecolor="#EAF4F3", alpha=0.60, zorder=0)
+        ax3.axhspan(-30, 0, facecolor="#F9ECEE", alpha=0.60, zorder=0)
+        ax3.axhline(0, color=PAL["gray_edge"], ls="--", lw=0.9, zorder=1)
         ax3.plot(xs, y_ora, color=PAL["iris_edge"], ls="--", lw=1.4, marker="^", ms=4.5, label="Oracle, paced", zorder=3)
         ax3.plot(xs, y_pac, color=PAL["mint_edge"], ls="-", lw=2.1, marker="D", ms=4.8, label="PQ, paced", zorder=4)
         ax3.plot(xs, y_grd, color=PAL["apri_edge"], ls="-", lw=1.6, marker="o", ms=4.5, label="PQ, greedy", zorder=3)
@@ -483,21 +483,21 @@ def make_fig_act3() -> Path:
         # Interpolate break-even lambda* for PQ paced
         lam_star = float(np.interp(0.0, y_pac[::-1], xs[::-1]))
         ax3.axvline(lam_star, color=PAL["rose_edge"], ls=":", lw=1.2, zorder=2)
-        ax3.text(lam_star - 0.06, 54, rf"$\lambda^*\!\approx\!{lam_star:.2f}\lambda_0$", ha="right", fontsize=8.0, color=PAL["rose_edge"], fontweight="bold")
+        ax3.text(lam_star - 0.06, 54, rf"$\lambda^*\!\approx\!{lam_star:.2f}\lambda_0$", ha="right", fontsize=8.8, color=PAL["rose_edge"], fontweight="bold")
 
         # Mark the 3 live Xeon 16-shard engine operating points cleanly on x-axis
-        ax3.scatter([0.04, 0.52, 0.63], [0.0, 0.0, 0.0], marker="v", s=26, color="#3A3A3A", zorder=6)
-        ax3.text(0.04, -10.5, "IVF\n0.04", fontsize=7.2, ha="left", va="center", color="#3A3A3A")
-        ax3.text(0.49, -10.5, "HNSW\n0.52", fontsize=7.2, ha="center", va="center", color="#3A3A3A")
-        ax3.text(0.68, 7.5, "US.\n0.63", fontsize=7.2, ha="left", va="center", color="#3A3A3A")
-        ax3.text(1.05, -22.5, r"Xeon bridges < $\lambda^*$ (9.3–14.0% saved)", fontsize=7.2, ha="center", va="center", color="#2F868D")
+        ax3.scatter([0.04, 0.52, 0.63], [0.0, 0.0, 0.0], marker="v", s=26, color=PAL["ink"], zorder=6)
+        ax3.text(0.02, -11.5, "IVF\n0.04", fontsize=8.6, ha="left", va="center", color=PAL["ink"])
+        ax3.text(0.50, -11.5, "HNSW\n0.52", fontsize=8.6, ha="center", va="center", color=PAL["ink"])
+        ax3.text(0.84, 6.0, "US.\n0.63", fontsize=8.6, ha="left", va="center", color=PAL["ink"])
+        ax3.text(1.06, -24.5, r"Xeon < $\lambda^*$ (9.3–14.0% saved)", fontsize=8.6, ha="center", va="center", color=PAL["mint_edge"])
 
-        ax3.set_xlim(-0.08, 2.20)
-        ax3.set_ylim(-27, 66)
-        ax3.set_xlabel(r"Rebuild cost ratio ($\lambda / \lambda_0$)", fontsize=9.2)
-        ax3.set_ylabel("Net savings vs. No-Op (%)", fontsize=9.0)
-        ax3.legend(loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, fontsize=7.9, columnspacing=0.8, handlelength=1.4, frameon=False)
-        panel_tag(ax3, "C", x=-0.22, y=1.18)
+        ax3.set_xlim(-0.08, 2.22)
+        ax3.set_ylim(-29, 66)
+        ax3.set_xlabel(r"Rebuild cost ratio ($\lambda / \lambda_0$)", fontsize=9.8)
+        ax3.set_ylabel("Net savings vs. No-Op (%)", fontsize=9.8)
+        ax3.legend(loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, fontsize=8.8, columnspacing=0.7, handlelength=1.2, frameon=False)
+        panel_tag(ax3, "C", x=-0.24, y=1.20)
 
     return save_both(fig, "fig_act3_pacing")
 
@@ -566,7 +566,7 @@ def make_fig_checks() -> Path:
                                      top1=("top1_flips", lambda s: int((s > 0).sum()))).reindex(FAM_ORDER)
     summ.to_csv(RES / "paper_tables" / "checks_impact_by_family.csv")
 
-    fig, ax = plt.subplots(figsize=(4.95, 3.2))
+    fig, ax = plt.subplots(figsize=(3.55, 2.55))
     rng = np.random.default_rng(3)
     for i, fam in enumerate(FAM_ORDER):
         s = fm[fm["family"] == fam]
@@ -579,15 +579,15 @@ def make_fig_checks() -> Path:
                    facecolor=PAL["rose_fill"], edgecolor=PAL["rose_edge"], linewidth=0.7, zorder=3)
         med = summ.loc[fam, "median"]
         ax.plot([med, med], [y - 0.30, y + 0.30], color=PAL["ink"], linewidth=1.6, zorder=4)
-        ax.text(103.5, y, f"{int(summ.loc[fam, 'top1'])}/{int(summ.loc[fam, 'n'])}",
-                va="center", ha="left", fontsize=9.2, color=PAL["rose_edge"], fontweight="bold")
+        ax.text(104.0, y, f"{int(summ.loc[fam, 'top1'])}/{int(summ.loc[fam, 'n'])}",
+                va="center", ha="left", fontsize=11.0, color=PAL["rose_edge"], fontweight="bold")
     ax.set_yticks(range(len(FAM_ORDER)))
-    ax.set_yticklabels(FAM_ORDER[::-1], fontsize=9.3)
+    ax.set_yticklabels(FAM_ORDER[::-1], fontsize=10.8)
     ax.set_xlim(-3, 102)
     ax.set_xticks([0, 25, 50, 75, 100])
-    ax.tick_params(axis="x", labelsize=9.2)
-    ax.set_xlabel("Configuration or policy pairs that swap order (%)", fontsize=10.0)
-    ax.text(103.5, len(FAM_ORDER) - 0.35, "winner\nchanged", fontsize=8.8, color=PAL["rose_edge"], ha="left", va="bottom")
+    ax.tick_params(axis="x", labelsize=10.8)
+    ax.set_xlabel("Pairs swapping order (%)", fontsize=11.4)
+    ax.text(104.0, len(FAM_ORDER) - 0.32, "winner\nflip", fontsize=10.6, color=PAL["rose_edge"], ha="left", va="bottom")
     return save_both(fig, "fig_checks_impact")
 
 

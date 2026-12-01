@@ -24,14 +24,14 @@ RES = ROOT / "results"
 FIG_DIR = ROOT / "latex" / "figures"
 
 PAL = {
-    "mint_fill": "#C4ECDA", "mint_edge": "#2F868D", "mint_mid": "#77D6C7",
-    "peri_fill": "#DAE2F5", "peri_edge": "#4B6EB0", "peri_mid": "#809ED7",
-    "rose_fill": "#F5B7BE", "rose_edge": "#C24B56", "rose_mid": "#E57C84",
-    "iris_fill": "#E9E3EB", "iris_edge": "#77609B", "iris_mid": "#B1AFD4",
-    "apri_fill": "#F8CDAC", "apri_edge": "#D47A38", "apri_mid": "#F4B183",
-    "sage_fill": "#E1EFD9", "sage_edge": "#548B50", "sage_mid": "#B3D5AA",
-    "gray_fill": "#D5D6DC", "gray_edge": "#6C6F78",
-    "ink": "#3A3A3A", "ref": "#C8C8CE",
+    "mint_fill": "#D8ECEA", "mint_edge": "#1B6664", "mint_mid": "#4B9A96",
+    "peri_fill": "#E4E7EC", "peri_edge": "#374151", "peri_mid": "#7B8494",
+    "rose_fill": "#F3D9DC", "rose_edge": "#9E2A33", "rose_mid": "#C85C65",
+    "iris_fill": "#EAE6E1", "iris_edge": "#5E564E", "iris_mid": "#968C81",
+    "apri_fill": "#F4E6D4", "apri_edge": "#9A6128", "apri_mid": "#C9945B",
+    "sage_fill": "#E2ECE1", "sage_edge": "#4A6F46", "sage_mid": "#7DA479",
+    "gray_fill": "#ECEEF1", "gray_edge": "#6B7280",
+    "ink": "#1F242C", "ref": "#CBD0D6",
 }
 
 PAD_BOX = dict(boxstyle="square,pad=0.05", facecolor="#FFFFFF", edgecolor="none", alpha=0.88)
@@ -41,12 +41,12 @@ def setup_style() -> None:
     plt.rcParams.update({
         "font.family": "sans-serif",
         "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
-        "font.size": 8.5,
-        "axes.titlesize": 8.6,
-        "axes.labelsize": 8.5,
-        "xtick.labelsize": 8.0,
-        "ytick.labelsize": 8.0,
-        "legend.fontsize": 8.0,
+        "font.size": 9.5,
+        "axes.titlesize": 9.8,
+        "axes.labelsize": 10.0,
+        "xtick.labelsize": 9.2,
+        "ytick.labelsize": 9.2,
+        "legend.fontsize": 9.2,
         "axes.linewidth": 0.8,
         "axes.edgecolor": PAL["ink"],
         "axes.labelcolor": PAL["ink"],
@@ -201,8 +201,8 @@ def make_fig3() -> Path:
     g = df.groupby(["regime", "arm"], as_index=False)[["total_cpu_ms", "mean_p95_us", "mean_p99_us"]].mean()
 
     fig, (ax1, ax2, ax3) = plt.subplots(
-        1, 3, figsize=(9.2, 2.75),
-        gridspec_kw={"width_ratios": [1.14, 1.06, 1.04], "wspace": 0.38, "left": 0.06, "right": 0.98, "top": 0.78, "bottom": 0.20},
+        1, 3, figsize=(9.0, 2.40),
+        gridspec_kw={"width_ratios": [1.14, 1.06, 1.04], "wspace": 0.42, "left": 0.06, "right": 0.98, "top": 0.76, "bottom": 0.21},
     )
     x = np.arange(len(regimes))
     w = 0.24
@@ -218,18 +218,18 @@ def make_fig3() -> Path:
         if arm == "noop":
             iso_v = vals[0]
             ax1.text(bars[0].get_x() + bars[0].get_width() / 2, vals[0] + 16, "1.00\u00d7",
-                     ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=ec)
+                     ha="center", va="bottom", fontsize=9.2, fontweight="bold", color=ec)
             ax1.text(bars[4].get_x() + bars[4].get_width() / 2, vals[4] + 16, f"{vals[4]/iso_v:.2f}\u00d7",
-                     ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=ec)
+                     ha="center", va="bottom", fontsize=9.2, fontweight="bold", color=ec)
 
     ax1.axhline(float(g[(g["regime"] == "isolated_numa0") & (g["arm"] == "noop")]["total_cpu_ms"].iloc[0]) / 1000.0,
                 color=PAL["ref"], linestyle="--", linewidth=0.9, zorder=0)
     ax1.set_xticks(x)
-    ax1.set_xticklabels(r_labels, fontsize=8.2)
-    ax1.set_ylabel("Total CPU Time (s)", fontsize=8.8)
+    ax1.set_xticklabels(r_labels, fontsize=9.2)
+    ax1.set_ylabel("Total CPU Time (s)", fontsize=10.0)
     ax1.set_xlim(-0.68, 4.55)
-    ax1.set_ylim(0, 395)
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=3, fontsize=8.0, columnspacing=0.6, handlelength=0.9)
+    ax1.set_ylim(0, 405)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=3, fontsize=9.0, columnspacing=0.55, handlelength=0.85)
 
     p95_noop = [float(g[(g["regime"] == r) & (g["arm"] == "noop")]["mean_p95_us"].iloc[0]) / 1000.0 for r in regimes]
     p99_noop = [float(g[(g["regime"] == r) & (g["arm"] == "noop")]["mean_p99_us"].iloc[0]) / 1000.0 for r in regimes]
@@ -238,21 +238,21 @@ def make_fig3() -> Path:
     ax2.plot(x, p99_noop, marker="o", markersize=4.4, linewidth=1.6, color=PAL["rose_edge"], label="No-Op p99")
     ax2.plot(x, p95_noop, marker="s", markersize=3.8, linewidth=1.3, linestyle="--", color=PAL["apri_edge"], label="No-Op p95")
     ax2.plot(x, p99_pq, marker="^", markersize=4.4, linewidth=1.5, color=PAL["mint_edge"], label="PQ p99")
-    ax2.annotate(f"{p99_noop[0]:.1f} ms", xy=(0, p99_noop[0]), xytext=(0.65, 2.5),
-                 fontsize=8.2, color=PAL["ink"], fontweight="bold",
+    ax2.annotate(f"{p99_noop[0]:.1f} ms", xy=(0, p99_noop[0]), xytext=(0.75, 2.0),
+                 fontsize=9.2, color=PAL["ink"], fontweight="bold",
                  arrowprops=dict(arrowstyle="->", color=PAL["ink"], lw=0.75))
     ax2.annotate(f"Sym. flip\n({p99_pq[3]:.1f} > {p99_noop[3]:.1f})", xy=(3, p99_pq[3]),
-                 xytext=(1.70, 96.0), ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=PAL["mint_edge"],
+                 xytext=(1.60, 96.0), ha="center", va="bottom", fontsize=9.0, fontweight="bold", color=PAL["mint_edge"],
                  arrowprops=dict(arrowstyle="->", color=PAL["mint_edge"], lw=0.75))
     ax2.annotate(f"{p99_noop[4]:.1f} ms\n({p99_noop[4]/p99_noop[0]:.1f}\u00d7)", xy=(4, p99_noop[4]),
-                 xytext=(3.35, 114.0), ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=PAL["rose_edge"],
+                 xytext=(3.32, 114.0), ha="center", va="bottom", fontsize=9.2, fontweight="bold", color=PAL["rose_edge"],
                  arrowprops=dict(arrowstyle="->", color=PAL["rose_edge"], lw=0.8))
     ax2.set_xticks(x)
-    ax2.set_xticklabels(r_labels, fontsize=8.2)
-    ax2.set_ylabel("Query Tail Latency (ms)", fontsize=8.8)
+    ax2.set_xticklabels(r_labels, fontsize=9.2)
+    ax2.set_ylabel("Query Tail Latency (ms)", fontsize=10.0)
     ax2.set_xlim(-0.35, 4.45)
-    ax2.set_ylim(-6, 150)
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=2, fontsize=8.0, columnspacing=0.6, handlelength=1.0, labelspacing=0.14)
+    ax2.set_ylim(-6, 158)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=2, fontsize=9.0, columnspacing=0.55, handlelength=0.95, labelspacing=0.12)
 
     tsws = [16, 24, 28]
     y_rows = np.arange(len(tsws))
@@ -272,18 +272,18 @@ def make_fig3() -> Path:
     ax3.scatter(pq_clean, y_rows + 0.14, s=44, marker="D", facecolor=PAL["mint_mid"], edgecolor=PAL["ink"], linewidth=0.7, zorder=5, label="PQ (Clean)")
     ax3.scatter(gb_clean, y_rows - 0.14, s=42, marker="s", facecolor=PAL["peri_mid"], edgecolor=PAL["ink"], linewidth=0.7, zorder=4, label="GBRT (Idle)")
 
-    ax3.text(pq_dirty[2], 2.34, "951.6s", fontsize=8.2, ha="center", va="bottom", color=PAL["rose_edge"], fontweight="bold")
-    ax3.text(pq_clean[0], 0.34, "507.3s", fontsize=8.2, ha="center", va="bottom", color=PAL["mint_edge"], fontweight="bold")
+    ax3.text(pq_dirty[2], 2.34, "951.6s", fontsize=9.2, ha="center", va="bottom", color=PAL["rose_edge"], fontweight="bold")
+    ax3.text(pq_clean[0], 0.34, "507.3s", fontsize=9.2, ha="center", va="bottom", color=PAL["mint_edge"], fontweight="bold")
     ax3.set_yticks(y_rows)
-    ax3.set_yticklabels([f"$t_{{sw}}={t}$" for t in tsws], fontsize=8.4)
-    ax3.set_xlabel("Abrupt-Switch CPU (s)", fontsize=8.8)
-    ax3.set_xlim(435, 1045)
-    ax3.set_ylim(-0.65, 2.80)
-    ax3.legend(loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, fontsize=8.0, columnspacing=0.5, handlelength=0.9, labelspacing=0.14)
+    ax3.set_yticklabels([f"$t_{{sw}}={t}$" for t in tsws], fontsize=9.4)
+    ax3.set_xlabel("Abrupt-Switch CPU (s)", fontsize=10.0)
+    ax3.set_xlim(435, 1055)
+    ax3.set_ylim(-0.65, 2.88)
+    ax3.legend(loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, fontsize=9.0, columnspacing=0.45, handlelength=0.85, labelspacing=0.12)
 
-    fig.text(0.015, 0.93, "A", fontsize=12.0, fontweight="bold", color=PAL["ink"])
-    fig.text(0.355, 0.93, "B", fontsize=12.0, fontweight="bold", color=PAL["ink"])
-    fig.text(0.675, 0.93, "C", fontsize=12.0, fontweight="bold", color=PAL["ink"])
+    fig.text(0.012, 0.93, "A", fontsize=12.5, fontweight="bold", color=PAL["ink"])
+    fig.text(0.352, 0.93, "B", fontsize=12.5, fontweight="bold", color=PAL["ink"])
+    fig.text(0.675, 0.93, "C", fontsize=12.5, fontweight="bold", color=PAL["ink"])
 
     return save_both(fig, "fig3_trap4_contention")
 
@@ -297,10 +297,10 @@ def make_fig4() -> Path:
     ledger = json.loads((RES / "paper_tables" / "verified_numbers.json").read_text())
     s25 = df2[df2["suite"] == "sift25"].groupby("arm", as_index=False)[["total_cpu_ms", "n_actions", "maint_cpu_ms"]].mean()
 
-    fig = plt.figure(figsize=(9.4, 2.85))
-    gsA = fig.add_gridspec(1, 1, left=0.07, right=0.28, top=0.78, bottom=0.19)
-    gsB = fig.add_gridspec(1, 1, left=0.43, right=0.63, top=0.78, bottom=0.19)
-    gsC = fig.add_gridspec(1, 1, left=0.78, right=0.98, top=0.78, bottom=0.19)
+    fig = plt.figure(figsize=(9.1, 2.50))
+    gsA = fig.add_gridspec(1, 1, left=0.07, right=0.28, top=0.76, bottom=0.20)
+    gsB = fig.add_gridspec(1, 1, left=0.44, right=0.63, top=0.76, bottom=0.20)
+    gsC = fig.add_gridspec(1, 1, left=0.79, right=0.98, top=0.76, bottom=0.20)
     ax1 = fig.add_subplot(gsA[0, 0])
     ax2 = fig.add_subplot(gsB[0, 0])
     ax3 = fig.add_subplot(gsC[0, 0])
@@ -325,17 +325,17 @@ def make_fig4() -> Path:
 
     ax1.annotate(f"Past-QMass\n({pq['n_actions']:.1f} acts, {pq['total_cpu_ms']/1000:.1f}s)",
                  xy=(pq["n_actions"], pq["total_cpu_ms"] / 1000.0),
-                 xytext=(-0.25, 134.5), fontsize=8.0, fontweight="bold", color=PAL["mint_edge"],
+                 xytext=(-0.35, 134.5), fontsize=9.0, fontweight="bold", color=PAL["mint_edge"],
                  arrowprops=dict(arrowstyle="->", color=PAL["mint_edge"], lw=0.85, shrinkB=5))
-    ax1.text(0.45, 175.8, "No-Op (0)", fontsize=8.2, color=PAL["ink"])
-    ax1.text(5.1, 165.0, "c=2", fontsize=8.2, color=PAL["peri_edge"])
-    ax1.text(9.0, 150.5, "c=1", fontsize=8.2, ha="center", color=PAL["peri_edge"])
-    ax1.set_xlabel("Executed Actions (4-Block)", fontsize=8.8)
-    ax1.set_ylabel("Total CPU Time (s)", fontsize=8.8)
+    ax1.text(0.45, 175.8, "No-Op (0)", fontsize=9.2, color=PAL["ink"])
+    ax1.text(5.1, 165.0, "c=2", fontsize=9.2, color=PAL["peri_edge"])
+    ax1.text(9.0, 150.5, "c=1", fontsize=9.2, ha="center", color=PAL["peri_edge"])
+    ax1.set_xlabel("Executed Actions (4-Block)", fontsize=10.0)
+    ax1.set_ylabel("Total CPU Time (s)", fontsize=10.0)
     ax1.set_xlim(-0.7, 10.0)
-    ax1.set_ylim(119, 187)
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=2, fontsize=8.0,
-               columnspacing=0.6, handlelength=0.95, labelspacing=0.16)
+    ax1.set_ylim(119, 189)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=2, fontsize=9.0,
+               columnspacing=0.5, handlelength=0.9, labelspacing=0.12)
 
     rhos = diag["clock_leak_audit"]["gbrt_leaky"]["all_rhos"]
     items = sorted(rhos.items(), key=lambda kv: abs(kv[1]))
@@ -358,16 +358,16 @@ def make_fig4() -> Path:
     yp = np.arange(len(names))
     bars = ax2.barh(yp, vals, height=0.62, color=colors, edgecolor=PAL["ink"], linewidth=0.6)
     ax2.axvline(0.70, color=PAL["rose_edge"], linestyle="--", linewidth=1.1)
-    ax2.text(0.75, 0.85, "Check S\n(|\u03c1|=0.70)", ha="left", va="bottom", fontsize=8.2,
+    ax2.text(0.75, 0.85, "Check S\n(|\u03c1|=0.70)", ha="left", va="bottom", fontsize=9.2,
              fontweight="bold", color=PAL["rose_edge"])
     for b, v, ec in zip(bars, vals, edges):
         ax2.text(v + 0.04, b.get_y() + b.get_height() / 2, f"{v:.3f}",
-                 va="center", ha="left", fontsize=8.2, color=ec if v >= 0.70 else PAL["ink"],
+                 va="center", ha="left", fontsize=9.2, color=ec if v >= 0.70 else PAL["ink"],
                  fontweight="bold" if v >= 0.70 else "normal")
     ax2.set_yticks(yp)
-    ax2.set_yticklabels(names, fontsize=8.2)
-    ax2.set_xlabel(r"Spearman $|\rho(f, j)|$", fontsize=8.8)
-    ax2.set_xlim(0, 1.58)
+    ax2.set_yticklabels(names, fontsize=9.2)
+    ax2.set_xlabel(r"Spearman $|\rho(f, j)|$", fontsize=10.0)
+    ax2.set_xlim(0, 1.68)
 
     cf = ledger["gate3_stats"]["track_cf_1w_vs_4w"]
     trace_disp = {
@@ -384,17 +384,17 @@ def make_fig4() -> Path:
     ax3.scatter(flips, yc, s=48, facecolor=PAL["apri_mid"], edgecolor=PAL["ink"], linewidth=0.7, zorder=4)
     for idx, r in enumerate(cf_sorted):
         ax3.text(r["pair_flip_pct"] + 4.5, idx, f"{r['pair_flip_pct']:.1f}% ({r['best_action_match']})",
-                 va="center", ha="left", fontsize=8.2, color=PAL["ink"])
-    ax3.text(112, 0.85, "4.4\u20134.5\u00d7\n(4w / 1w)", fontsize=8.2, ha="right", va="center", color=PAL["gray_edge"], style="italic")
+                 va="center", ha="left", fontsize=9.2, color=PAL["ink"])
+    ax3.text(122, 0.85, "4.4\u20134.5\u00d7\n(4w / 1w)", fontsize=9.2, ha="right", va="center", color=PAL["gray_edge"], style="italic")
     ax3.set_yticks(yc)
-    ax3.set_yticklabels([trace_disp[r["trace"]] for r in cf_sorted], fontsize=8.2)
-    ax3.set_xlabel("1w vs. 4w Flip (%)", fontsize=8.8)
-    ax3.set_xlim(0, 114)
+    ax3.set_yticklabels([trace_disp[r["trace"]] for r in cf_sorted], fontsize=9.2)
+    ax3.set_xlabel("1w vs. 4w Flip (%)", fontsize=10.0)
+    ax3.set_xlim(0, 125)
     ax3.set_ylim(-0.6, 4.6)
 
-    fig.text(0.015, 0.93, "A", fontsize=12.0, fontweight="bold", color=PAL["ink"])
-    fig.text(0.325, 0.93, "B", fontsize=12.0, fontweight="bold", color=PAL["ink"])
-    fig.text(0.665, 0.93, "C", fontsize=12.0, fontweight="bold", color=PAL["ink"])
+    fig.text(0.012, 0.93, "A", fontsize=12.5, fontweight="bold", color=PAL["ink"])
+    fig.text(0.320, 0.93, "B", fontsize=12.5, fontweight="bold", color=PAL["ink"])
+    fig.text(0.665, 0.93, "C", fontsize=12.5, fontweight="bold", color=PAL["ink"])
 
     return save_both(fig, "fig4_traps123_hygiene")
 
@@ -739,9 +739,9 @@ def make_fig7() -> Path:
     r1_a4_g = r1_a4_g.rename(columns={"engine": "system", "config": "param_tag", "att_0965_pct": "attainment_0965_pct"})
     a4_plot = pd.concat([a4, r1_a4_g[r1_a4_g["system"] == "usearch_rust"]], ignore_index=True)
 
-    fig = plt.figure(figsize=(9.6, 3.00))
-    gs1 = fig.add_gridspec(1, 2, left=0.06, right=0.56, top=0.78, bottom=0.19, wspace=0.32, width_ratios=[1.14, 1.02])
-    gs2 = fig.add_gridspec(1, 1, left=0.69, right=0.98, top=0.78, bottom=0.19)
+    fig = plt.figure(figsize=(9.2, 2.86))
+    gs1 = fig.add_gridspec(1, 2, left=0.06, right=0.56, top=0.77, bottom=0.19, wspace=0.35, width_ratios=[1.14, 1.02])
+    gs2 = fig.add_gridspec(1, 1, left=0.71, right=0.98, top=0.77, bottom=0.19)
     ax1 = fig.add_subplot(gs1[0, 0])
     ax2 = fig.add_subplot(gs1[0, 1])
     ax3 = fig.add_subplot(gs2[0, 0])
@@ -764,7 +764,7 @@ def make_fig7() -> Path:
         ("faiss_ivf", "np16"): ("np16", (12, 72), "center"),
         ("faiss_ivf", "np24"): ("np24\n(1.1k)", (42, 111), "center"),
         ("diskann", "L64"): ("DiskANN\nL64 (5.4k)", (192, 111), "center"),
-        ("hnswlib", "ef96"): ("hnswlib ef96 (7.1k)", (175, 22), "center"),
+        ("hnswlib", "ef96"): ("hnswlib ef96 (7.1k)", (168, 26), "center"),
         ("hnswlib", "ef64"): ("ef64 (70.8%)", (76, 52), "center"),
         ("usearch_rust", "ef96"): ("US-R\nef96", (348, 111), "center"),
         ("usearch", "ef64"): ("ef64 (71.7%)", (354, 54), "center"),
@@ -774,19 +774,19 @@ def make_fig7() -> Path:
         if k in a4_ann:
             txt, xyt, ha_v = a4_ann[k]
             ax1.annotate(txt, xy=(r["total_cpu_ms"] / 1000.0, r["attainment_0965_pct"]), xytext=xyt,
-                         fontsize=7.9, ha=ha_v, va="center", color=PAL["ink"], bbox=PAD_BOX, zorder=6,
+                         fontsize=9.2, ha=ha_v, va="center", color=PAL["ink"], bbox=PAD_BOX, zorder=6,
                          arrowprops=dict(arrowstyle="-", color=PAL["gray_edge"], lw=0.6, shrinkA=0, shrinkB=4))
 
     ax1.axhline(95.0, color=PAL["rose_edge"], linestyle="--", linewidth=0.95, zorder=3)
-    ax1.text(398, 88.0, "95% Floor", fontsize=8.2, color=PAL["rose_edge"], fontweight="bold",
+    ax1.text(398, 88.0, "95% Floor", fontsize=9.2, color=PAL["rose_edge"], fontweight="bold",
              ha="right", va="top", bbox=PAD_BOX, zorder=6)
-    ax1.set_xlabel("Xeon Core-0 CPU (s)", fontsize=8.8)
-    ax1.set_ylabel("Attainment % (@0.965)", fontsize=8.8)
+    ax1.set_xlabel("Xeon Core-0 CPU (s)", fontsize=10.0)
+    ax1.set_ylabel("Attainment % (@0.965)", fontsize=10.0)
     ax1.set_xlim(-20, 412)
-    ax1.set_ylim(0, 122)
+    ax1.set_ylim(0, 124)
     ax1.set_yticks([0, 20, 40, 60, 80, 100])
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=3, fontsize=7.8,
-               columnspacing=0.45, handlelength=0.85, labelspacing=0.14)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=3, fontsize=9.0,
+               columnspacing=0.38, handlelength=0.80, labelspacing=0.12)
 
     g1d = a1d.groupby(["regime", "system"], as_index=False)[["cpu_inflation_vs_iso", "p99_inflation_vs_iso"]].mean()
     r1_g = r1_a1d.groupby(["engine", "regime"], as_index=False)[["total_cpu_s", "p99_us"]].mean()
@@ -826,21 +826,21 @@ def make_fig7() -> Path:
                 ax2.annotate(
                     f"{rv:.1f}\u00d7 (max 31.2\u00d7)",
                     xy=(bx, cap_y),
-                    xytext=(3.65, 2.94),
-                    ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=PAL["rose_edge"],
+                    xytext=(3.55, 2.94),
+                    ha="center", va="bottom", fontsize=9.2, fontweight="bold", color=PAL["rose_edge"],
                     arrowprops=dict(arrowstyle="->", color=PAL["rose_edge"], lw=0.8, shrinkA=0, shrinkB=2),
                 )
             elif col == "cpu_inflation_vs_iso" and reg == "ht_sibling_2w" and s_idx in (0, 2, 5):
                 ax2.text(b.get_x() + b.get_width() / 2.0, rv + 0.08, f"{rv:.2f}\u00d7",
-                         ha="center", va="bottom", fontsize=8.0, color=PAL["ink"], rotation=90)
+                         ha="center", va="bottom", fontsize=9.2, color=PAL["ink"], rotation=90)
 
     ax2.axhline(1.0, color=PAL["ref"], linestyle="--", linewidth=0.8)
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(sys_lbls, fontsize=8.1, rotation=45, ha="right", rotation_mode="anchor")
-    ax2.set_ylabel("Inflation vs. Iso-1w (\u00d7)", fontsize=8.8)
-    ax2.set_ylim(0, 3.55)
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=2, fontsize=7.8,
-               columnspacing=0.45, handlelength=0.85, labelspacing=0.14)
+    ax2.set_xticklabels(sys_lbls, fontsize=9.2, rotation=40, ha="right", rotation_mode="anchor")
+    ax2.set_ylabel("Inflation vs. Iso-1w (\u00d7)", fontsize=10.0)
+    ax2.set_ylim(0, 3.65)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=2, fontsize=9.0,
+               columnspacing=0.40, handlelength=0.80, labelspacing=0.12)
 
     s2_10m = pd.concat([
         pd.read_csv(RES / "exp9_rust_and_scale" / "s2_scale_1m_to_10m.csv"),
@@ -858,7 +858,7 @@ def make_fig7() -> Path:
     for df_src, tr_n, picks in [
         (s1_1m, "bigann_1m_drift", [("faiss_ivf", "np32", "1M IVF np32"), ("hnswlib", "ef128", "1M hnswlib"), ("usearch_rust", "ef128", "1M US-R")]),
         (s1_1m, "bigann_1m_crud20", [("faiss_ivf", "np64", "1M-C IVF np64"), ("usearch_rust", "ef128", "1M-C US-R"), ("hnswlib", "ef128", "1M-C hnswlib")]),
-        (s2_10m, "bigann_10m_drift", [("faiss_ivf", "np64", "10M IVF np64"), ("hnswlib", "ef192", "10M hnswlib ef192"), ("usearch_rust", "ef192", "10M US-R ef192")]),
+        (s2_10m, "bigann_10m_drift", [("faiss_ivf", "np64", "10M IVF np64"), ("hnswlib", "ef192", "10M hnswlib"), ("usearch_rust", "ef192", "10M US-R")]),
     ]:
         for sy, pt, lbl in picks:
             m = df_src[(df_src["trace"] == tr_n) & (df_src["engine"] == sy) & (df_src["config"] == pt)].iloc[-1]
@@ -870,22 +870,22 @@ def make_fig7() -> Path:
     ax3.barh(yc, q_pct, height=0.62, facecolor=PAL["peri_fill"], edgecolor=PAL["ink"], linewidth=0.58, label="Query %")
     ax3.barh(yc, m_pct, left=q_pct, height=0.62, facecolor=PAL["mint_fill"], edgecolor=PAL["ink"], linewidth=0.58, label="Maint %")
     for idx, (_, _, _, tag_str) in enumerate(rows_c):
-        ax3.text(104.0, idx, tag_str, va="center", ha="left", fontsize=8.1, color=PAL["ink"])
+        ax3.text(104.0, idx, tag_str, va="center", ha="left", fontsize=9.0, color=PAL["ink"])
     ax3.axhline(3.5, color=PAL["ref"], linestyle=":", linewidth=0.8)
     ax3.axhline(6.5, color=PAL["ref"], linestyle=":", linewidth=0.8)
     ax3.axhline(9.5, color=PAL["ref"], linestyle=":", linewidth=0.8)
     ax3.set_yticks(yc)
-    ax3.set_yticklabels([r[0] for r in rows_c], fontsize=8.0)
+    ax3.set_yticklabels([r[0] for r in rows_c], fontsize=9.0)
     ax3.set_xticks([0, 25, 50, 75, 100])
-    ax3.set_xticklabels(["0", "25", "50", "75", "100"], fontsize=8.1)
-    ax3.set_xlabel("CPU Split (%) [CPU, Att.]", fontsize=8.8)
-    ax3.set_xlim(0, 226)
-    ax3.legend(loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, fontsize=8.0,
-               columnspacing=0.45, handlelength=0.85, labelspacing=0.14)
+    ax3.set_xticklabels(["0", "25", "50", "75", "100"], fontsize=9.2)
+    ax3.set_xlabel("CPU Split (%) [CPU, Att.]", fontsize=10.0)
+    ax3.set_xlim(0, 236)
+    ax3.legend(loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, fontsize=9.0,
+               columnspacing=0.45, handlelength=0.85, labelspacing=0.12)
 
-    fig.text(0.012, 0.93, "A", fontsize=12.0, fontweight="bold", color=PAL["ink"])
-    fig.text(0.320, 0.93, "B", fontsize=12.0, fontweight="bold", color=PAL["ink"])
-    fig.text(0.605, 0.93, "C", fontsize=12.0, fontweight="bold", color=PAL["ink"])
+    fig.text(0.010, 0.93, "A", fontsize=12.5, fontweight="bold", color=PAL["ink"])
+    fig.text(0.320, 0.93, "B", fontsize=12.5, fontweight="bold", color=PAL["ink"])
+    fig.text(0.610, 0.93, "C", fontsize=12.5, fontweight="bold", color=PAL["ink"])
 
     return save_both(fig, "fig7_real_engines_1m_arxiv")
 

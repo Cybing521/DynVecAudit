@@ -3,8 +3,8 @@
 
 Checks:
   1. All required packaged CSV/JSON/JSONL/NPZ inputs exist under results/.
-  2. Computes exact audited run counts matching the paper's 6,451-run corpus ledger
-     (6,218 bare-metal + 233 cloud VM ratio runs) and 3,120+ replay traces.
+  2. Computes exact audited run counts matching the paper's 6,658-run corpus ledger
+     (6,425 bare-metal + 233 cloud VM ratio runs) and 3,120+ replay traces.
   3. Verifies zero private host/user/path strings leaked into packaged results/.
 """
 from __future__ import annotations
